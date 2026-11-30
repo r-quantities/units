@@ -158,6 +158,10 @@ drop_units.mixed_units = function(x) {
 Ops.mixed_units = function(e1, e2) {
 	if (inherits(e2, "units"))
 		e2 = mixed_units(e2)
+  if (!missing(e2) && .Generic %in% c("==", "!=", "*", "/", "+", "-")) {
+    grouped <- .mixed_ops_grouped(e1, e2, .Generic)
+    if (!is.null(grouped)) return(grouped)
+  }
     ret = switch(.Generic,
 			"==" = mapply(function(x, y) { x == y }, e1, e2, SIMPLIFY = TRUE),
 			"!=" = mapply(function(x, y) { x != y }, e1, e2, SIMPLIFY = TRUE),
@@ -170,6 +174,66 @@ Ops.mixed_units = function(e1, e2) {
 	if (is.list(ret))
 		ret = .as.mixed_units(ret)
 	ret
+}
+
+# Group only ordinary operands. All unit policy remains in the ordinary methods;
+# diagnostics or unsupported data cause a replay through the original method.
+.mixed_ops_grouped <- function(e1, e2, op) {
+  n1 <- length(e1)
+  n2 <- length(e2)
+  if (!n1 || !n2 || max(n1, n2) < 2L || max(n1, n2) %% min(n1, n2)) return(NULL)
+  operand <- function(x) {
+    if (identical(class(x), c("mixed_units", "list")))
+      return(mixed_prepare(unclass(x)))
+    if (!is.object(x) && (is.numeric(x) || is.logical(x)) && !is.complex(x) &&
+        all(names(attributes(x)) %in% "names")) {
+      attributes(x) <- NULL
+      return(list(values = x, id = rep.int(0L, length(x)), units = list()))
+    }
+    NULL
+  }
+  tryCatch(withCallingHandlers({
+    a <- operand(e1)
+    if (is.null(a)) return(NULL)
+    b <- operand(e2)
+    if (is.null(b)) return(NULL)
+    n <- max(n1, n2)
+    a$values <- rep_len(a$values, n)
+    a$id <- rep_len(a$id, n)
+    b$values <- rep_len(b$values, n)
+    b$id <- rep_len(b$id, n)
+    groups <- ud_pairs(a$id, b$id)
+    # Scalar reconstruction and per-group dispatch outweigh batching when unit
+    # pairs are scarcely reused. Keep at least two elements per group on average.
+    if (2 * length(groups) > n) return(NULL)
+    comparison <- op %in% c("==", "!=")
+    out <- if (comparison) logical(n) else vector("list", n)
+    for (i in groups) {
+      left <- a$values[i]
+      right <- b$values[i]
+      ua <- a$id[i[1L]]
+      ub <- b$id[i[1L]]
+      if (ua) left <- .as.units(left, a$units[[ua]])
+      if (ub) right <- .as.units(right, b$units[[ub]])
+      result <- do.call(op, list(left, right))
+      if (length(result) != length(i)) return(NULL)
+      if (comparison) {
+        if (!is.logical(result) || length(attributes(result))) return(NULL)
+        out[i] <- result
+      }
+      else {
+        # Reject unexpected method results rather than discard their attributes.
+        if (!identical(class(result), "units") ||
+            !all(names(attributes(result)) %in% c("class", "units"))) return(NULL)
+        out[i] <- lapply(drop_units(result), .as.units, value = units(result))
+      }
+    }
+    # mapply() uses names from the first operand, padding with NA on recycling.
+    names(out) <- names(e1)
+    if (comparison) out else .as.mixed_units(out)
+  }, warning = function(w) stop("use element-wise arithmetic"),
+     message = function(m) stop("use element-wise arithmetic")),
+  error = function(e) NULL)
 }
 
 #' @export

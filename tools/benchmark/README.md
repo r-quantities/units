@@ -2,6 +2,8 @@
 
 The separate [unit-discovery study](baseline/unit-discovery/README.md) compares
 pure-R and temporary native prototypes without changing package implementation.
+The [structural-arithmetic experiment](structural-arithmetic/README.md) records
+the first package implementation, whole-operation results and validation.
 
 `mixed-compatibility.R` records public behavior without changing package code.
 Run the **same runner** in separate R sessions against installations of unchanged

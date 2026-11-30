@@ -1,5 +1,9 @@
 # version devel
 
+* Batch arithmetic and equality comparisons on ordinary `mixed_units` scalars
+  by structurally identical unit pairs, retaining list storage and element-wise
+  dispatch for errors, other metadata and workloads with little unit-pair reuse.
+
 * Document label parsing in `scale_{type}_units()`; #431
 
 * Add `[<-.mixed_units` method; #432
