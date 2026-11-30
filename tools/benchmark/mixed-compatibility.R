@@ -1,12 +1,17 @@
-# Separate sessions: Rscript tools/benchmark/mixed-compatibility.R LIBRARY OUTPUT [BASELINE]
+# Separate sessions: Rscript --vanilla tools/benchmark/mixed-compatibility.R LIBRARY OUTPUT [BASELINE] [--deps=LIBRARY] [--require-optional]
 # OUTPUT and BASELINE are RDS files. A comparison exits nonzero on differences.
 args <- commandArgs(TRUE)
+require_optional <- "--require-optional" %in% args
+dep_arg <- grep("^--deps=", args, value = TRUE)
+if (length(dep_arg) > 1L) stop("supply --deps only once")
+deps <- if (length(dep_arg)) normalizePath(sub("^--deps=", "", dep_arg), mustWork = TRUE) else character()
+args <- args[!grepl("^--deps=", args) & args != "--require-optional"]
 if (length(args) < 2L || length(args) > 3L)
   stop("usage: mixed-compatibility.R LIBRARY OUTPUT [BASELINE]")
 if (length(args) == 3L && identical(normalizePath(args[2], mustWork = FALSE),
                                    normalizePath(args[3], mustWork = TRUE)))
   stop("OUTPUT must differ from BASELINE")
-.libPaths(c(normalizePath(args[1], mustWork = TRUE), .libPaths()))
+.libPaths(c(normalizePath(args[1], mustWork = TRUE), deps, .libPaths()))
 library(units)
 if (!identical(normalizePath(dirname(find.package("units"))),
                normalizePath(args[1]))) stop("units was not loaded from LIBRARY")
@@ -101,6 +106,31 @@ for (expr in alist(q * 2, 2 * q, q + q, q * q, set_units(q, "cm"),
 }
 
 condition_record <- function(c) list(class = class(c), message = conditionMessage(c))
+# errors uses environments as identity tokens (sometimes with a finalizer flag). Preserve which elements
+# share an ID, but compare traversal-order IDs across independent R sessions.
+# Raw objects, including the original environments, remain in the RDS report.
+comparison_record <- function(record) {
+  ids <- list()
+  walk <- function(x) {
+    at <- attributes(x)
+    if (inherits(x, "errors") && is.environment(at$id) &&
+        identical(parent.env(at$id), emptyenv()) &&
+        all(ls(at$id, all.names = TRUE) %in% "finalizer")) {
+      found <- which(vapply(ids, identical, TRUE, y = at$id))
+      if (!length(found)) {
+        ids[[length(ids) + 1L]] <<- at$id
+        found <- length(ids)
+      }
+      at$id <- structure(list(token = as.integer(found), bindings = as.list(at$id)),
+                         class = "benchmark_errors_id")
+    }
+    attributes(x) <- NULL
+    if (is.list(x)) x <- lapply(x, walk)
+    attributes(x) <- lapply(at, walk)
+    x
+  }
+  walk(record)
+}
 capture_case <- function(case, env) {
   missing <- case$packages[!vapply(case$packages, requireNamespace, TRUE, quietly = TRUE)]
   if (length(missing)) return(list(status = "skip", missing = missing))
@@ -123,8 +153,14 @@ for (expr in alist(x[1], x[[1]], x * 2, as.numeric(x), units(x), as_units(h))) {
   name <- paste0("persistence/", paste(deparse(expr), collapse = " "))
   results[[name]] <- capture_case(list(expr = expr, packages = character()), persist)
 }
+dependency_names <- c("units", "quantities", "errors", "dplyr", "bench", "lobstr")
+dependencies <- lapply(setNames(dependency_names, dependency_names), function(p) {
+  path <- find.package(p, quiet = TRUE)
+  if (!length(path)) return(NULL)
+  list(version = as.character(packageVersion(p)), path = path)
+})
 report <- list(schema = 1L, cases = cases, results = results, saved_fixture = saved_fixture,
-               library = find.package("units"), session = sessionInfo())
+               library = find.package("units"), dependencies = dependencies, session = sessionInfo())
 saveRDS(report, args[2])
 statuses <- vapply(results, `[[`, "", "status")
 print(table(statuses))
@@ -139,7 +175,7 @@ if (length(args) == 3L) {
   for (name in names(results)) {
     before <- baseline$results[[name]]
     after <- results[[name]]
-    if (!identical(before, after)) {
+    if (!identical(comparison_record(before), comparison_record(after))) {
       failed <- TRUE
       cat("\nDIFFERENCE:", name, "\n")
       cat(paste(capture.output(str(before)), collapse = "\n"), "\n ->\n")
@@ -147,5 +183,6 @@ if (length(args) == 3L) {
     }
   }
   if (failed) quit(status = 1L)
-  cat("All captured results match exactly (including diagnostics and attributes).\n")
+  cat("All captured results match (including diagnostics and attributes; errors IDs compared by sharing).\n")
 }
+if (require_optional && any(statuses == "skip")) quit(status = 2L)
