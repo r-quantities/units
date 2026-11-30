@@ -1,0 +1,7 @@
+Platform: linux/arm64
+Base index: rocker/r2u@sha256:cf1c8151046db092ec3d4c45bdc67488f0221263f9e857390f367a41b20c953c
+Targeted image: sha256:505bae55290dec078163a0ed4447912df1c6c709145af3d88c82f8b60b12330a
+Broad image: sha256:b4de53ecc49603b6d2a400df3121925cbc8e2c8daab515a22e52145416124295
+Initial Rust retry image (toolchain not exported across isolated homes): sha256:5e3ababb73415eaa2e9beb95ae5c25314c65c44163f2c3403d261d6cdca692ee
+Corrected Rust retry image: sha256:d8f24fbdcd484d32eee65ffc6635a542adce786bc6978808a576622b6b676801
+Rust: rustc 1.100.1 (20ddd0171 2026-11-25), cargo 1.100.1 (3acc79c0c 2026-11-05)

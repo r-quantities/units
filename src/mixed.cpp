@@ -1,4 +1,5 @@
 #include <Rcpp.h>
+#include <Rversion.h>
 #include <unordered_map>
 #include <string>
 #include <vector>
@@ -9,21 +10,36 @@ using namespace Rcpp;
 namespace {
 
 bool only_attributes(SEXP x, SEXP first, SEXP second) {
+#if R_VERSION >= R_Version(4, 6, 0)
+  // R 4.6 no longer exposes the attribute pairlist through ATTRIB().
+  R_xlen_t allowed = R_hasAttrib(x, first);
+  if (second != first) allowed += R_hasAttrib(x, second);
+  return R_getAttribCount(x) == allowed;
+#else
   for (SEXP a = ATTRIB(x); a != R_NilValue; a = CDR(a))
     if (TAG(a) != first && TAG(a) != second) return false;
   return true;
+#endif
+}
+
+bool no_attributes(SEXP x) {
+#if R_VERSION >= R_Version(4, 6, 0)
+  return R_getAttribCount(x) == 0;
+#else
+  return ATTRIB(x) == R_NilValue;
+#endif
 }
 
 bool exact_class(SEXP x, const char *name) {
   SEXP cls = Rf_getAttrib(x, R_ClassSymbol);
   return !Rf_isS4(x) && TYPEOF(cls) == STRSXP && XLENGTH(cls) == 1 &&
-    ATTRIB(cls) == R_NilValue && STRING_ELT(cls, 0) != NA_STRING &&
+    no_attributes(cls) && STRING_ELT(cls, 0) != NA_STRING &&
     Rf_getCharCE(STRING_ELT(cls, 0)) != CE_BYTES &&
     std::string(CHAR(STRING_ELT(cls, 0))) == name;
 }
 
 bool append_terms(std::string &key, SEXP terms) {
-  if (TYPEOF(terms) != STRSXP || ATTRIB(terms) != R_NilValue) return false;
+  if (TYPEOF(terms) != STRSXP || !no_attributes(terms)) return false;
   key += std::to_string(XLENGTH(terms)) + ":";
   for (R_xlen_t j = 0; j < XLENGTH(terms); ++j) {
     SEXP token = STRING_ELT(terms, j);
@@ -60,7 +76,7 @@ SEXP mixed_prepare(List x) {
         !exact_class(u, "symbolic_units") ||
         !only_attributes(u, R_NamesSymbol, R_ClassSymbol)) return R_NilValue;
     SEXP names = Rf_getAttrib(u, R_NamesSymbol);
-    if (TYPEOF(names) != STRSXP || XLENGTH(names) != 2 || ATTRIB(names) != R_NilValue ||
+    if (TYPEOF(names) != STRSXP || XLENGTH(names) != 2 || !no_attributes(names) ||
         STRING_ELT(names, 0) == NA_STRING || STRING_ELT(names, 1) == NA_STRING ||
         Rf_getCharCE(STRING_ELT(names, 0)) == CE_BYTES ||
         Rf_getCharCE(STRING_ELT(names, 1)) == CE_BYTES ||
@@ -94,8 +110,8 @@ List mixed_reconstruct(SEXP values, SEXP unit) {
   if (Rf_isS4(values) ||
       (type != REALSXP && type != INTSXP && type != LGLSXP && type != CPLXSXP))
     stop("expected plain numeric or logical values");
-  for (SEXP a = ATTRIB(values); a != R_NilValue; a = CDR(a))
-    if (TAG(a) != R_NamesSymbol) stop("unsupported value attributes");
+  if (!only_attributes(values, R_NamesSymbol, R_NamesSymbol))
+    stop("unsupported value attributes");
   R_xlen_t n = XLENGTH(values);
   List out(n);
   Shield<SEXP> cls(Rf_mkString("units"));

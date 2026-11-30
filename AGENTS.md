@@ -155,15 +155,29 @@ Status at 2026-11-30; update this section as milestones are completed:
   many-unit scaling has an unfavorable result that must remain visible.
 - The reconstruction experiment shows strong additional gains with few unit types;
   many-unit results are less consistent and include an unfavorable scaling run.
-- Full reverse-dependency validation is still outstanding.
+- Targeted paired reverse-dependency checks are complete: quantities and hydraulics
+  pass cleanly; constructive and ECOTOXr have identical failures on main and the
+  candidate. ECOTOXr skips 15 tests requiring its external database. See
+  `revdep/list-optimization/` for versions, diagnostics and raw-output locations.
+- Those checks exposed a candidate-only R 4.6 compilation failure from ATTRIB().
+  The native helpers now use the supported R 4.6 attribute APIs, with an older-R
+  compatibility branch. Package tests pass on R 4.5 and R 4.6; all 163 compatibility
+  cases still match main on both R versions.
+- All 166 direct CRAN reverse dependencies have now been attempted. The original
+  bulk run's PKbioanalysis database-lock flag is resolved by isolated sequential
+  repeats; WISP.data's registration failure reproduces on unchanged main. Rust
+  and compiler-memory gaps were retried: osmnxr and tinyVAST pass on both versions;
+  a5R passes tests but has the same vignette plotting error on both. No new failure
+  was traced to this optimization. Retain the original failures and test skips in
+  `revdep/list-optimization/`; external-data and optional-test coverage remains
+  limited as documented there.
 
 Next steps, in order:
 
-1. Run targeted reverse-dependency checks, then the broader checks needed for a PR.
-2. Streamline `set_units.mixed_units()` bookkeeping: preallocate list output and
+1. Streamline `set_units.mixed_units()` bookkeeping: preallocate list output and
    assign groups directly instead of building data frames with `by()`/`rbind()`
    and sorting. Preserve ordinary conversion delegation and metadata behavior.
-3. Investigate `drop_units()` and construction from ordinary `units`; consider
+2. Investigate `drop_units()` and construction from ordinary `units`; consider
    `as_units()` afterward while retaining delegation to `c.units`.
 
 Finish and validate arithmetic as a reviewable change before expanding conversion

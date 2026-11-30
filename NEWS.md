@@ -1,5 +1,7 @@
 # version devel
 
+* Use the supported attribute APIs on R 4.6 in the native mixed-unit helpers.
+
 * Reconstruct ordinary grouped arithmetic results as scalar `units` lists in
   native code, preserving types and metadata while avoiding per-element R calls.
 

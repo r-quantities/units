@@ -1,0 +1,8 @@
+FROM units-list-revdep:broad
+# Same Rust installer as the repository's existing revdep/Dockerfile. Rust is
+# needed when checking source tarballs, even if r2u supplied installed binaries.
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup-init.sh \
+    && sh /tmp/rustup-init.sh -y --profile minimal
+ENV PATH="/root/.cargo/bin:${PATH}" \
+    CARGO_HOME="/root/.cargo" RUSTUP_HOME="/root/.rustup"
+RUN rustc --version && cargo --version
