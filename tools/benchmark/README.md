@@ -62,5 +62,95 @@ No tidyr cases are currently included. The runner is not a reverse-dependency
 check, and the finite case list is not a claim of overall compatibility.
 
 Generated RDS reports belong outside the repository; local RDS files and the
-`results/` directory are ignored. Performance measurements will be added
-separately, before optimizing arithmetic.
+`results/` directory are ignored.
+
+## Performance benchmark
+
+The recorded unchanged-main measurements are in the [baseline summary](baseline/README.md).
+
+`mixed.R` requires quantities/errors, bench and lobstr; it fails if they are
+unavailable. Run from the repository root, using the same dependency library as
+the compatibility runner:
+
+```sh
+Rscript --vanilla tools/benchmark/mixed.R /tmp/lib-main \
+  tools/benchmark/results/main "$dependency_library" \
+  d01bffe2afbb8a3b48ded76963fdc0d463eda0bc
+```
+
+Build the baseline from an archive of the supplied commit into its own library,
+and the candidate into a separate library. The commit argument is provenance
+supplied by the caller, not inferred from the installed package version. Verify
+that it matches the source you installed. Record candidate changes as well as
+its commit if benchmarking an uncommitted working tree. Do not run baseline and
+candidate benchmarks concurrently.
+
+For example, to build the exact baseline without changing the working tree:
+
+```sh
+baseline_dir="$(mktemp -d)"
+mkdir -p "$baseline_dir/source" "$baseline_dir/library"
+git archive d01bffe2afbb8a3b48ded76963fdc0d463eda0bc | tar -x -C "$baseline_dir/source"
+R_LIBS_USER="$dependency_library" R CMD INSTALL \
+  --library="$baseline_dir/library" "$baseline_dir/source"
+Rscript --vanilla tools/benchmark/mixed.R "$baseline_dir/library" \
+  tools/benchmark/results/main "$dependency_library" \
+  d01bffe2afbb8a3b48ded76963fdc0d463eda0bc
+```
+
+The selected scenarios are:
+
+| Scenario | Elements | Distinct units |
+| --- | ---: | ---: |
+| Empty | 0 | 0 |
+| Scalar | 1 | 1 |
+| Small | 10 | 2, 8 |
+| Medium | 100 | 2, 8 |
+| Large | 10,000 | 1, 2, 8, 2,000 |
+| Quantities with errors | 100 | 2 |
+
+Fixtures are balanced and shuffled with a fixed seed. Actual symbolic unit counts
+are asserted and actual matched/shuffled pair counts are recorded. The 2,000-unit
+case uses products of m, s, kg and L with exponents from 0 to 6; conversion targets
+use cm, min, g and mL. These are genuinely distinct symbolic products, with bounded
+unit complexity. Results also depend on unit complexity, not just group count.
+
+Workloads cover construction, conversion, arithmetic and comparisons, half-vector
+subsetting, concatenation, repetition, replacement, duplicate detection,
+`drop_units()` and `as_units()`. Scalar extraction and subsetting are measured
+individually and in loops of 100 operations. Replacement loops start with a local
+copy of the input and perform 100 assignments, retaining the normal copy costs.
+The quantities scenario includes arithmetic, conversion, coercion and basic list
+operations. Known-unit NA and unknown-unit NULL elements have separate arithmetic
+workloads. Empty conversions that currently error remain in compatibility checks.
+`as_units()` always uses a separate convertible m/cm fixture, regardless of the
+main fixture's unit count; its groups column is intentionally unspecified.
+Construction always measures plain numeric input, including in the quantities
+scenario. All fixtures and replacement values are prepared outside timing.
+
+Every arithmetic and construction workload, plus ordinary mixed conversion, is checked against its element-wise
+reference before timing. `--check-only` runs the fixtures/checks without timing.
+The RDS diagnostic results preserve types, values, units, uncertainty values and
+other attributes, omitting errors identity tokens. Use the compatibility runner
+for those identity relationships and full diagnostics. Candidate diagnostic
+results can be compared with `identical(readRDS(...), readRDS(...))`; this finite
+workload comparison is not overall API compatibility.
+
+Timing uses `bench::mark()` with a 0.2-second target, at least five iterations and
+at most 2,000. Slow operations may exceed the target; very cheap operations may
+hit the iteration cap first. GC iterations are included. CSVs record medians,
+iteration and GC counts, allocation per invocation, and time per operation for
+loops. Retained object size is measured separately with lobstr. Allocation figures
+are profiler estimates, not retained or peak memory, and can undercount small
+allocations. Microsecond results include function-call/loop overhead and should
+be interpreted with their absolute costs, not only ratios.
+
+Each run writes `-timings.csv`, `-sizes.csv`, `-checks.rds` and `-session.txt`.
+Timings are checkpointed after each workload; the other files and the final
+completion message distinguish a finished run. Metadata includes the supplied
+source commit, runner and lockfile hashes, UTC timestamps and session versions.
+Use a fresh output prefix for each run to avoid confusing old metadata with an
+interrupted rerun. The groups field on missing-value workloads describes the
+original source fixture before elements were replaced with missing values.
+Compact baseline CSVs and session metadata may be retained in `baseline/`;
+generated RDS reports are never committed.
