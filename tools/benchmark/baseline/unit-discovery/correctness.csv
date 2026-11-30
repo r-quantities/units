@@ -1,0 +1,41 @@
+"case","method","correct","outcome","expected_groups","observed_groups"
+"edge_symbols","public_pretty",FALSE,"returned IDs",15,13
+"edge_symbols","public_ud_char",FALSE,"returned IDs",15,11
+"edge_symbols","direct_ud_char",FALSE,"returned IDs",15,11
+"edge_symbols","public_list_match",TRUE,"returned IDs",15,15
+"edge_symbols","direct_list_match",TRUE,"returned IDs",15,15
+"edge_symbols","native_structural",TRUE,"returned IDs",15,15
+"edge_symbols","native_cached",TRUE,"returned IDs",15,15
+"edge_symbols","pointer_only",TRUE,"returned IDs",15,15
+"independent_objects","public_pretty",TRUE,"returned IDs",3,3
+"independent_objects","public_ud_char",TRUE,"returned IDs",3,3
+"independent_objects","direct_ud_char",TRUE,"returned IDs",3,3
+"independent_objects","public_list_match",TRUE,"returned IDs",3,3
+"independent_objects","direct_list_match",TRUE,"returned IDs",3,3
+"independent_objects","native_structural",TRUE,"returned IDs",3,3
+"independent_objects","native_cached",TRUE,"returned IDs",3,3
+"independent_objects","pointer_only",FALSE,"returned IDs",3,30
+"empty","public_pretty",TRUE,"returned IDs",0,0
+"empty","public_ud_char",TRUE,"returned IDs",0,0
+"empty","direct_ud_char",TRUE,"returned IDs",0,0
+"empty","public_list_match",TRUE,"returned IDs",0,0
+"empty","direct_list_match",TRUE,"returned IDs",0,0
+"empty","native_structural",TRUE,"returned IDs",0,0
+"empty","native_cached",TRUE,"returned IDs",0,0
+"empty","pointer_only",TRUE,"returned IDs",0,0
+"null_and_unitless","public_pretty",TRUE,"returned IDs",2,2
+"null_and_unitless","public_ud_char",TRUE,"returned IDs",2,2
+"null_and_unitless","direct_ud_char",TRUE,"returned IDs",2,2
+"null_and_unitless","public_list_match",TRUE,"returned IDs",2,2
+"null_and_unitless","direct_list_match",TRUE,"returned IDs",2,2
+"null_and_unitless","native_structural",TRUE,"returned IDs",2,2
+"null_and_unitless","native_cached",TRUE,"returned IDs",2,2
+"null_and_unitless","pointer_only",TRUE,"returned IDs",2,2
+"additional_unit_attributes","public_pretty",FALSE,"returned IDs",2,1
+"additional_unit_attributes","public_ud_char",FALSE,"returned IDs",2,1
+"additional_unit_attributes","direct_ud_char",FALSE,"returned IDs",2,1
+"additional_unit_attributes","public_list_match",FALSE,"returned IDs",2,1
+"additional_unit_attributes","direct_list_match",FALSE,"returned IDs",2,1
+"additional_unit_attributes","native_structural",FALSE,"prototype does not support additional unit attributes",2,NA
+"additional_unit_attributes","native_cached",FALSE,"prototype does not support additional unit attributes",2,NA
+"additional_unit_attributes","pointer_only",TRUE,"returned IDs",2,2

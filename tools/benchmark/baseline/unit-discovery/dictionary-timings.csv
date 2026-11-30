@@ -1,0 +1,17 @@
+"scenario","n","groups","method","median_ms","allocated_bytes","iterations","gc"
+"large-2",10000,2,"public_unique",10.7251285080565,251216,14,9
+"large-2",10000,2,"direct_unique",1.7854270117823,251216,80,10
+"large-2",10000,2,"unique_precomputed_units",0.252969999564812,171168,579,1
+"large-2",10000,2,"native_dictionary",0.259612017543986,296616,539,3
+"large-8",10000,8,"public_unique",10.6019850063603,251216,15,10
+"large-8",10000,8,"direct_unique",1.90268700680463,251216,76,10
+"large-8",10000,8,"unique_precomputed_units",0.356577002094127,171168,413,1
+"large-8",10000,8,"native_dictionary",0.262666508206166,291320,526,3
+"large-2000",10000,2000,"public_unique",11.6455170064,267264,13,11
+"large-2000",10000,2000,"direct_unique",2.46606800646987,267264,55,8
+"large-2000",10000,2000,"unique_precomputed_units",0.849192001624033,187216,177,0
+"large-2000",10000,2000,"native_dictionary",2.02601500495803,331464,70,2
+"independent-8",10000,8,"public_unique",12.2211159905419,251216,13,9
+"independent-8",10000,8,"direct_unique",2.81448600435397,251216,52,7
+"independent-8",10000,8,"unique_precomputed_units",0.985271006356925,171168,147,0
+"independent-8",10000,8,"native_dictionary",2.91266049316619,291320,52,0

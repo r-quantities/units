@@ -1,5 +1,8 @@
 # Mixed-units compatibility experiment
 
+The separate [unit-discovery study](baseline/unit-discovery/README.md) compares
+pure-R and temporary native prototypes without changing package implementation.
+
 `mixed-compatibility.R` records public behavior without changing package code.
 Run the **same runner** in separate R sessions against installations of unchanged
 `main` and the candidate. Its first argument must be the library containing the
