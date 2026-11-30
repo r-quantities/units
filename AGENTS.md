@@ -1,0 +1,196 @@
+# List-based `mixed_units` optimization
+
+These instructions apply throughout this repository. They capture the maintainer's
+review of the earlier dictionary redesign and the implementation direction agreed
+with the user. Preserve these constraints when continuing the experiment.
+
+## Agreed direction
+
+Keep the existing list-of-scalar-units representation and public API. Accelerate
+expensive operations by grouping ordinary elements by their symbolic units or unit
+pairs. Temporary native dictionaries are implementation details of a single call;
+do not attach a dictionary or cache to mixed objects or introduce another storage
+representation. Basic list operations should retain their existing implementation
+and performance.
+
+The user accepts a slight performance penalty with many distinct unit types if it
+is not excessive. No numerical acceptance threshold has been agreed. Measure and
+report the overhead in absolute and relative terms, including small vectors and
+repeated operations; do not interpret this tolerance as permission for substantial
+regressions or a representation change.
+
+## Maintainer requirements
+
+### Released quantities and per-element metadata
+
+The maintainer's hard requirement is: **"either the released quantities keeps
+working unchanged, or the PR comes with a concrete plan."**
+
+For this list-based route, preserve compatibility with released quantities without
+requiring changes or a coordinated release. Each element must remain capable of
+carrying its own errors and other attributes. Use the existing element-wise path
+when batching cannot preserve them. Do not strip errors to obtain a speedup.
+
+Explicitly validate these review examples with released quantities/errors:
+
+```r
+library(quantities)
+x <- mixed_units(c(1, 100), c("m", "cm"))
+errors::set_errors(x, 0.1)
+parse_quantities(c("1(1) m", "2(1) s"))
+```
+
+Also test arithmetic, conversion, extraction and reconstruction of elements with
+errors, including error values and identity-sharing relationships where relevant.
+Correctly discovering their units does not make enriched elements eligible for
+batched arithmetic.
+
+If a future representation change is proposed, it needs an explicit design first:
+per-element error representation, changes to quantities, and release ordering in
+which quantities supports both representations before the new units release.
+It also needs a transition for constructive and other affected reverse dependencies,
+an answer for basic-operation regressions, and a nonnumeric base representation
+(`is.numeric(x)` must remain FALSE). Do not pursue that alternative implicitly.
+
+### One source of unit policy
+
+The other hard requirement is: **"I don't want two paths that can diverge."**
+
+- Delegate grouped arithmetic to the existing ordinary operators and `Ops.units`.
+  Delegate conversion to the ordinary `units` conversion/replacement methods.
+- Do not duplicate the "both operands ... units objects" guard or other unit
+  compatibility, conversion or simplification rules in mixed methods. Changes to
+  the ordinary method's policy must also affect mixed operations. Keep regression
+  coverage demonstrating delegation, including method overrides.
+- Preserve `as_units.mixed_units()` delegation through `c.units` and equality
+  checking through `all.equal.units`. Do not replace these with independent
+  conversion/equality policies for mixed objects.
+- Keep the dependency direction mixed methods -> ordinary units methods.
+  `Ops.units` must not acquire mixed-storage knowledge or manually imitate base
+  R's "Incompatible methods" warning.
+- Do not introduce a new dimensionless interpretation for bare numeric or NA
+  replacements/concatenation. Preserve main's behavior and ordinary-method policy;
+  mixed lists can contain elements that require the legacy path.
+- Native helpers may extract/classify data or reconstruct already computed results.
+  They must not implement separate arithmetic or conversion rules. Reconstructed
+  objects must match the existing R constructor in types, classes, attributes,
+  names and mutation behavior. Retain guards/fallbacks for unsupported shapes.
+
+### Public behavior and representation
+
+Preserve list subsetting, `[[`, concatenation, replacement, repetition, `$`, names,
+iteration, coercion, recycling and missing-element behavior. In particular:
+
+- Keep unknown-unit NULL elements distinct from known-unit NA values.
+- Maintain compatibility with objects serialized by main. Any incompatible future
+  change requires a migration path or a clear error, not opaque failures.
+- Do not make base functions operate silently on raw mixed measurements. Averaging
+  `1 m` and `100 cm` as raw numbers to obtain `50.5` is unacceptable. Include
+  `mean`, `var`, `scale` and `lm` in behavioral checks.
+- Preserve matrix/other-class operand behavior, including the main-supported
+  `x * matrix(1:3)` pattern, via fallback where necessary.
+- Do not introduce raw-value ordering through `dplyr::arrange()` or dictionary-order
+  dependence in `identical()`/waldo comparisons.
+- Do not manufacture accidental errors using irrelevant computations merely to
+  reproduce wording. Preserve existing diagnostics where practical; any intentional
+  improvement to an accidental error should be explicit, clear and tested.
+
+## Validation and benchmark requirements
+
+The maintainer explicitly requested:
+
+1. Element-wise access, small vectors and many distinct units in the benchmark.
+2. A reverse-dependency check, with quantities explicitly covered.
+3. Any vctrs integration in a **separate PR**.
+4. No committed `.rds` benchmark results; remove/squash those binaries from a PR's
+   history if that PR contains them. Do not rewrite unrelated branch history.
+
+Apply those requirements as follows:
+
+- Preserve the expanded compatibility cases. Do not delete divergent cases to
+  make compatibility claims pass. Include bare-number concatenation/replacement,
+  `length<-`, `$`, `is.na`, summaries, serialization and other-class operands.
+- Compare types, structure, classes, attributes, names and diagnostics as well as
+  decoded values/units. Keep raw observations available outside version control.
+  The runner's explicit normalization of errors identity tokens preserves sharing
+  relationships; do not broadly normalize away incompatibilities.
+- Benchmark few-unit and many-unit cases, actual unit-pair counts, both operand
+  orders, comparisons, missing elements, repeated scalar access/replacement and
+  quantities fallback workloads. Include allocation/GC context and absolute costs.
+- Use the pinned benchmark dependencies and separate installed libraries. Run
+  performance comparisons sequentially in fresh sessions, preferably in balanced
+  R/native/native/R or baseline/candidate/candidate/baseline order. Keep fixtures,
+  runner, dependencies and sampling fixed when attributing changes to code.
+- Retain unfavorable results and distinguish component timings from complete
+  operations. Do not claim overall compatibility from a finite decoded workload
+  comparison, or multiply speedups from different sessions into a precise claim.
+- Report missing dependencies and skips explicitly. Declare packages used by
+  optional package tests in Suggests. quantities/errors are already declared;
+  add tidyr if introducing tests that use it, rather than silently skipping them.
+- Run the package suite, compatibility runner and appropriate package checks for
+  implementation changes. Record limitations and pre-existing warnings accurately.
+- Before a release/PR, include reverse-dependency results. Start with quantities,
+  constructive, hydraulics and ECOTOXr, but a source search is not a substitute for
+  a proper broader check: callers may receive mixed objects via `allow_mixed=TRUE`.
+  Check constructive's list-type assumptions and snapshots, hydraulics' named
+  access/data-frame formatting/transposition, and ECOTOXr's list/arithmetic patterns.
+
+## Current status and implementation order
+
+Status at 2026-11-30; update this section as milestones are completed:
+
+- Structural hashing, conservative eligibility checks and grouped basic arithmetic
+  are integrated. There is no pointer cache. Low unit-pair reuse and unsupported
+  data use the original element-wise path.
+- Native scalar-result reconstruction is integrated as `mixed_reconstruct()` in
+  `src/mixed.cpp`, called from the existing guarded arithmetic path in `R/mixed.R`.
+  Ordinary unit operations and metadata getters remain in R. The benchmark setup
+  now selects the installed helper when available and retains the historical
+  sourceCpp prototype for older package versions.
+- Integrated validation passes 1,049 package test expectations, all 163 compatibility
+  cases without skips, and all 306 saved workload results against the main baseline.
+  Package check has no errors or notes and the three previously documented warnings.
+- Focused installed before/after controls are recorded in
+  `tools/benchmark/reconstruction-integrated/`. Few-unit gains are substantial;
+  many-unit scaling has an unfavorable result that must remain visible.
+- The reconstruction experiment shows strong additional gains with few unit types;
+  many-unit results are less consistent and include an unfavorable scaling run.
+- Full reverse-dependency validation is still outstanding.
+
+Next steps, in order:
+
+1. Run targeted reverse-dependency checks, then the broader checks needed for a PR.
+2. Streamline `set_units.mixed_units()` bookkeeping: preallocate list output and
+   assign groups directly instead of building data frames with `by()`/`rbind()`
+   and sorting. Preserve ordinary conversion delegation and metadata behavior.
+3. Investigate `drop_units()` and construction from ordinary `units`; consider
+   `as_units()` afterward while retaining delegation to `c.units`.
+
+Finish and validate arithmetic as a reviewable change before expanding conversion
+scope. Keep vctrs work separate. Further optimizations, including pointer caching,
+should follow whole-operation profiling rather than component speed alone.
+
+## Existing tools and evidence
+
+- `tools/benchmark/README.md`: environment setup, runner usage and experiment links.
+- `tools/benchmark/environment/`: isolated renv lockfile, activation and restore script.
+- `tools/benchmark/mixed-compatibility.R`: 163 behavioral cases, optional-dependency
+  enforcement, diagnostics and baseline-persistence checks.
+- `tools/benchmark/mixed.R`: 306 workloads across 11 scenarios.
+- `tools/benchmark/arithmetic-controls.R`: focused fresh-session comparisons.
+- `tools/benchmark/baseline/`: baseline from unchanged main `d01bffe` and controlled
+  comparison with the previous benchmark commit `a823fef`.
+- `tools/benchmark/baseline/unit-discovery/`: structural grouping experiments.
+- `tools/benchmark/structural-arithmetic/`: integrated arithmetic results/checks.
+- `tools/benchmark/reconstruction-results/`: reconstruction prototype, whole-operation
+  results, unfavorable cases, repeat experiment and validation logs.
+- `tools/benchmark/reconstruction-integrated/`: installed integration timings and
+  validation, including small/many-unit controls and package-check output.
+- `tests/testthat/test_mixed_grouped.R`: structural distinctions, eligibility,
+  method delegation, diagnostics, recycling, names and quantities regressions.
+- `revdep/`: existing broader reverse-dependency workflow.
+
+Generated RDS files belong in ignored output directories or outside the repository.
+Commit only scripts, concise reports, CSVs and useful text metadata/logs. Historical
+baseline revisions above identify experiments, not a claim that remote main will
+remain at those revisions.

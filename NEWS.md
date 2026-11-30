@@ -1,5 +1,8 @@
 # version devel
 
+* Reconstruct ordinary grouped arithmetic results as scalar `units` lists in
+  native code, preserving types and metadata while avoiding per-element R calls.
+
 * Batch arithmetic and equality comparisons on ordinary `mixed_units` scalars
   by structurally identical unit pairs, retaining list storage and element-wise
   dispatch for errors, other metadata and workloads with little unit-pair reuse.

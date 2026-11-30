@@ -5,6 +5,10 @@ mixed_prepare <- function(x) {
     .Call('_units_mixed_prepare', PACKAGE = 'units', x)
 }
 
+mixed_reconstruct <- function(values, unit) {
+    .Call('_units_mixed_reconstruct', PACKAGE = 'units', values, unit)
+}
+
 parse_unit <- function(x, strict = FALSE) {
     .Call('_units_parse_unit', PACKAGE = 'units', x, strict)
 }

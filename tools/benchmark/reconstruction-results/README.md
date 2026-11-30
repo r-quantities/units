@@ -1,5 +1,10 @@
 # Native scalar-result reconstruction
 
+These are historical prototype measurements. The helper is now integrated into
+the package; see the [integration validation](../reconstruction-integrated/README.md).
+The benchmark setup uses the installed helper when available, with the original
+sourceCpp prototype retained for older versions.
+
 The prototype removes per-scalar R calls from reconstruction while preserving the
 list-of-units representation. It gives large additional gains when arithmetic has
 few unit groups. Many-unit results are smaller and less consistent.

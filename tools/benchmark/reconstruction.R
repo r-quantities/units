@@ -50,8 +50,10 @@ for (n in c(0L, 1L, 5L, 10L, 100L, 1250L, 10000L, 100000L)) {
 }
 write.csv(do.call(rbind, rows), paste0(args[3], "-timings.csv"), row.names = FALSE)
 writeLines(c("Scalar reconstruction only; gctorture, types, names, metadata and aliasing checks passed.",
+  paste("Implementation:", helpers$implementation),
   paste("Completed:", format(Sys.time(), tz = "UTC", usetz = TRUE)),
   paste("Prototype MD5:", tools::md5sum("tools/benchmark/reconstruction.cpp")),
+  paste("Working-tree package helper source MD5:", tools::md5sum("src/mixed.cpp")),
   paste("Setup MD5:", tools::md5sum("tools/benchmark/reconstruction-setup.R")),
   paste("Runner MD5:", tools::md5sum("tools/benchmark/reconstruction.R")),
   capture.output(sessionInfo())), paste0(args[3], "-session.txt"))

@@ -225,7 +225,7 @@ Ops.mixed_units = function(e1, e2) {
         # Reject unexpected method results rather than discard their attributes.
         if (!identical(class(result), "units") ||
             !all(names(attributes(result)) %in% c("class", "units"))) return(NULL)
-        out[i] <- lapply(drop_units(result), .as.units, value = units(result))
+        out[i] <- mixed_reconstruct(drop_units(result), units(result))
       }
     }
     # mapply() uses names from the first operand, padding with NA on recycling.
