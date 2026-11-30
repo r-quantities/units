@@ -1,5 +1,8 @@
 # List-based mixed_units baseline
 
+For an isolated comparison of the four commits since the previous benchmark, see
+the [controlled commit comparison](commit-comparison/README.md).
+
 Recorded on 2026-11-30 using unchanged main `d01bffe2afbb8a3b48ded76963fdc0d463eda0bc`,
 installed from a Git archive into a separate library. Dependencies come from the
 benchmark renv lockfile (including quantities 0.2.4 and errors 0.4.5). R 4.5.2, arm64 macOS.

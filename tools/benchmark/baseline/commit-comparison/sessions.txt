@@ -1,0 +1,117 @@
+Recorded 2026-11-30. Original benchmark, sequential fresh R sessions.
+Order: old-1, new-1, new-2, old-2
+old a823fef46d92ee4e1b2e2fa28ddf4c19d67cefb6
+new d01bffe2afbb8a3b48ded76963fdc0d463eda0bc
+Runner: git show a684d22cee7bc43cd7bb0de564b0378a1996f2ec:tools/benchmark/mixed.R
+Runner MD5: 4e917c70648a6844adc5229dbb19a24c
+Dependency lockfile MD5: 1fc640fbbd9cdf7603fd9c119e5fca5b
+All 32 decoded workload results and retained sizes identical across all four runs.
+No custom-unit installation/removal or str() calls are timed by this benchmark.
+
+Session: old-1
+R version 4.5.2 (2025-10-31)
+Platform: aarch64-apple-darwin20
+Running under: macOS Tahoe 26.7.3
+
+Matrix products: default
+BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+
+time zone: Europe/Berlin
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] units_1.0-1.6
+
+loaded via a namespace (and not attached):
+ [1] compiler_4.5.2  magrittr_2.0.5  lobstr_1.2.2    bench_1.1.4    
+ [5] cli_3.6.6       tools_4.5.2     pillar_1.11.1   glue_1.8.1     
+ [9] tibble_3.3.1    Rcpp_1.1.2      vctrs_0.7.3     lifecycle_1.0.5
+[13] pkgconfig_2.0.3 rlang_1.3.0     profmem_0.7.0  
+
+Session: new-1
+R version 4.5.2 (2025-10-31)
+Platform: aarch64-apple-darwin20
+Running under: macOS Tahoe 26.7.3
+
+Matrix products: default
+BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+
+time zone: Europe/Berlin
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] units_1.0-1.7
+
+loaded via a namespace (and not attached):
+ [1] compiler_4.5.2  magrittr_2.0.5  lobstr_1.2.2    bench_1.1.4    
+ [5] cli_3.6.6       tools_4.5.2     pillar_1.11.1   glue_1.8.1     
+ [9] tibble_3.3.1    Rcpp_1.1.2      vctrs_0.7.3     lifecycle_1.0.5
+[13] pkgconfig_2.0.3 rlang_1.3.0     profmem_0.7.0  
+
+Session: new-2
+R version 4.5.2 (2025-10-31)
+Platform: aarch64-apple-darwin20
+Running under: macOS Tahoe 26.7.3
+
+Matrix products: default
+BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+
+time zone: Europe/Berlin
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] units_1.0-1.7
+
+loaded via a namespace (and not attached):
+ [1] compiler_4.5.2  magrittr_2.0.5  lobstr_1.2.2    bench_1.1.4    
+ [5] cli_3.6.6       tools_4.5.2     pillar_1.11.1   glue_1.8.1     
+ [9] tibble_3.3.1    Rcpp_1.1.2      vctrs_0.7.3     lifecycle_1.0.5
+[13] pkgconfig_2.0.3 rlang_1.3.0     profmem_0.7.0  
+
+Session: old-2
+R version 4.5.2 (2025-10-31)
+Platform: aarch64-apple-darwin20
+Running under: macOS Tahoe 26.7.3
+
+Matrix products: default
+BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+
+time zone: Europe/Berlin
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] units_1.0-1.6
+
+loaded via a namespace (and not attached):
+ [1] compiler_4.5.2  magrittr_2.0.5  lobstr_1.2.2    bench_1.1.4    
+ [5] cli_3.6.6       tools_4.5.2     pillar_1.11.1   glue_1.8.1     
+ [9] tibble_3.3.1    Rcpp_1.1.2      vctrs_0.7.3     lifecycle_1.0.5
+[13] pkgconfig_2.0.3 rlang_1.3.0     profmem_0.7.0  
