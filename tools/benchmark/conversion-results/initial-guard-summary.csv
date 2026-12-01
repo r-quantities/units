@@ -1,0 +1,16 @@
+"scenario","variant","median_ms","allocated_bytes"
+"large-2000","baseline",1284.18117200636,577546136
+"large-8","baseline",59.4043465098366,5586912
+"quantities","baseline",1.26068851386662,53160
+"scalar","baseline",0.421172509959434,0
+"small-8","baseline",2.37255726096919,0
+"large-2000","bookkeeping",1270.15445701546,577757352
+"large-8","bookkeeping",59.5901175038307,2653168
+"quantities","bookkeeping",1.36504375404911,54456
+"scalar","bookkeeping",0.239419510762672,0
+"small-8","bookkeeping",1.75108950497815,0
+"large-2000","native",1407.25755499443,577757352
+"large-8","native",4.99677249536034,1967696
+"quantities","native",1.21693124674493,54456
+"scalar","native",0.228985009016469,0
+"small-8","native",1.65506749908672,0

@@ -105,6 +105,40 @@ for (expr in alist(q * 2, 2 * q, q + q, q * q, set_units(q, "cm"),
     packages = c("quantities", "errors"))
 }
 
+# Conversion-specific cases: compare raw structure and diagnostics, not just values.
+for (expr in alist(
+  set_units(h, "cm"), set_units(h, c("cm", "m")),
+  set_units(h, rep(c("cm", "m"), 2)), set_units(h, c("cm", "m", "km")),
+  set_units(h[FALSE], character()), set_units(h[FALSE], "m"),
+  set_units(h, character()), set_units(h, NA_character_),
+  set_units(h, "not_a_real_unit"), set_units(h, "s"), set_units(h, 1),
+  {z <- h; names(z) <- c("a", "a"); set_units(z, "cm")},
+  {z <- h; names(z) <- c("", "b"); set_units(z, "cm")},
+  set_units(unname(h), setNames(c("cm", "m"), c("a", NA_character_))),
+  set_units(h, c(a = "cm", b = "m")), set_units(h, matrix(c("cm", "m"))),
+  set_units(h, structure("cm", class = "AsIs")),
+  set_units(h, "cm", mode = "symbols"),
+  {z <- h; names(z) <- c("", NA_character_); set_units(z, "cm")},
+  {z <- h; attr(z, "note") <- "outer"; set_units(z, "cm")},
+  {z <- h; attr(z[[1]], "note") <- "inner"; set_units(z, "cm")},
+  set_units(h[c(1, NA)], "cm"),
+  set_units(mixed_units(c(NA_real_, NaN, Inf, -Inf), "m"), "cm"),
+  set_units(mixed_units(c(0, 100), c("degC", "degC")), "K"),
+  set_units(mixed_units(1:4, "m/s"), "km/h"),
+  set_units(mixed_units(1:4, "m^2"), "cm*cm"),
+  set_units(mixed_units(1:4, "1"), ""),
+  set_units(mixed_units(1:4, "m"), "100 m"),
+  set_units(mixed_units(1:4, "m"), "meter"))) {
+  cases[[paste0("conversion/", paste(deparse(expr), collapse = " "))]] <-
+    list(expr = expr, packages = character())
+}
+for (expr in alist(set_units(q, "cm"), set_units(q, c("cm", "m")),
+                  set_units(q, rep("cm", 4)), set_units(q[FALSE], "cm"))) {
+  cases[[paste0("conversion/quantities/", paste(deparse(expr), collapse = " "))]] <- list(
+    expr = substitute({q <- errors::set_errors(h, 0.1); EXPR}, list(EXPR = expr)),
+    packages = c("quantities", "errors"))
+}
+
 condition_record <- function(c) list(class = class(c), message = conditionMessage(c))
 # errors uses environments as identity tokens (sometimes with a finalizer flag). Preserve which elements
 # share an ID, but compare traversal-order IDs across independent R sessions.

@@ -1,0 +1,12 @@
+udunits database from /private/tmp/units-conversion/native-lib/units/share/udunits/udunits2.xml
+scalar
+small-8
+large-8
+large-2000
+quantities
+# A tibble: 3 × 5
+  expression   median mem_alloc n_itr  n_gc
+  <bch:expr> <bch:tm> <bch:byt> <int> <dbl>
+1 original     1.17ms    51.9KB   321    23
+2 private      1.19ms    51.9KB   378    25
+3 current      1.23ms    53.2KB   356    24

@@ -172,12 +172,22 @@ Status at 2026-11-30; update this section as milestones are completed:
   `revdep/list-optimization/`; external-data and optional-test coverage remains
   limited as documented there.
 
+- `set_units.mixed_units()` now has a conservative direct-list fast path using
+  structural preparation and native reconstruction. Ordinary source assignment,
+  target conversion and constructor normalization remain delegated. The original
+  method is retained for unsupported inputs and diagnostic replay.
+- Conversion validation passes all 196 compatibility cases on R 4.5 and R 4.6,
+  the package suite and checks (only the previously documented warnings), and a
+  clean released-quantities reverse-dependency check. The broader 166-package run
+  above predates this conversion change; rerun it before a PR after follow-up work.
+- Balanced conversion controls show roughly 12x gains for 10,000 values / 8 pairs
+  and 1.46x for 2,000 pairs. Unfavorable short-window quantities timings remain
+  visible alongside near-baseline isolated/context repeats; do not claim uniform
+  negligible overhead. See `tools/benchmark/conversion-results/`.
+
 Next steps, in order:
 
-1. Streamline `set_units.mixed_units()` bookkeeping: preallocate list output and
-   assign groups directly instead of building data frames with `by()`/`rbind()`
-   and sorting. Preserve ordinary conversion delegation and metadata behavior.
-2. Investigate `drop_units()` and construction from ordinary `units`; consider
+1. Investigate `drop_units()` and construction from ordinary `units`; consider
    `as_units()` afterward while retaining delegation to `c.units`.
 
 Finish and validate arithmetic as a reviewable change before expanding conversion
@@ -188,7 +198,7 @@ should follow whole-operation profiling rather than component speed alone.
 
 - `tools/benchmark/README.md`: environment setup, runner usage and experiment links.
 - `tools/benchmark/environment/`: isolated renv lockfile, activation and restore script.
-- `tools/benchmark/mixed-compatibility.R`: 163 behavioral cases, optional-dependency
+- `tools/benchmark/mixed-compatibility.R`: 196 behavioral cases, optional-dependency
   enforcement, diagnostics and baseline-persistence checks.
 - `tools/benchmark/mixed.R`: 306 workloads across 11 scenarios.
 - `tools/benchmark/arithmetic-controls.R`: focused fresh-session comparisons.
@@ -200,6 +210,10 @@ should follow whole-operation profiling rather than component speed alone.
   results, unfavorable cases, repeat experiment and validation logs.
 - `tools/benchmark/reconstruction-integrated/`: installed integration timings and
   validation, including small/many-unit controls and package-check output.
+- `tools/benchmark/conversion-results/`: staged conversion measurements, validation
+  and unfavorable/context-dependent fallback results.
+- `tests/testthat/test_mixed_conversion.R`: conversion policy, normalization,
+  legacy grouping behavior and fallback regressions.
 - `tests/testthat/test_mixed_grouped.R`: structural distinctions, eligibility,
   method delegation, diagnostics, recycling, names and quantities regressions.
 - `revdep/`: existing broader reverse-dependency workflow.

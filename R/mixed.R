@@ -84,8 +84,63 @@ c.mixed_units = function(...) {
 
 #' @export
 set_units.mixed_units = function(x, value, ..., mode = "standard") {
-	if (! is.character(value))
-		stop("use character string to denote target unit") # FIXME: rlang::quo stuff needed here?
+  if (!is.character(value))
+    stop("use character string to denote target unit") # FIXME: rlang::quo stuff needed here?
+  grouped <- .mixed_set_units_grouped(x, value)
+  if (!is.null(grouped)) return(grouped)
+  .mixed_set_units_legacy(x, value)
+}
+
+# Conservative fast path. Conversion policy stays in ordinary set_units methods.
+.mixed_set_units_grouped <- function(x, value) {
+  if (!identical(class(x), c("mixed_units", "list")) ||
+      !all(names(attributes(x)) %in% c("class", "names")) ||
+      is.object(value) || !all(names(attributes(value)) %in% "names") ||
+      !ud_recycles(x, value) || length(value) > length(x)) return(NULL)
+  # data.frame() can reject invalid row names even though the result is unnamed.
+  for (nm in list(names(x), names(value)))
+    if (!is.null(nm) && anyNA(nm))
+      return(NULL)
+  prepared <- mixed_prepare(unclass(x))
+  if (is.null(prepared)) return(NULL)
+  tryCatch(withCallingHandlers({
+    values <- prepared$values
+    from <- prepared$units
+    to <- rep_len(value, length(x))
+    # Preserve the legacy key's equivalence, including structurally different
+    # symbolic units with the same ud_char(), but encode each dictionary entry once.
+    keys <- vapply(from, .mixed_units_key, "")
+    from_id <- match(keys, unique(keys))[prepared$id]
+    groups <- ud_pairs(from_id, to)
+    first <- vapply(groups, function(i) i[1L], 1L)
+    # Legacy pasted keys can collide across different pairs. Preserve that old
+    # behavior by replaying the original implementation for those unusual inputs.
+    if (anyDuplicated(paste(keys[prepared$id[first]], to[first], sep = ".")))
+      return(NULL)
+    out <- vector("list", length(x))
+    for (i in groups) {
+      u <- set_units(values[i], from[[prepared$id[i[1L]]]], mode = "standard")
+      converted <- set_units(u, to[i[1L]], mode = "standard")
+      plain <- function(z) identical(class(z), "units") &&
+        typeof(z) == "double" && length(z) == length(i) &&
+        all(names(attributes(z)) %in% c("class", "units"))
+      if (!plain(converted)) return(NULL)
+      # mixed_units.units() reparses the printable unit through its numeric
+      # constructor. Keep that ordinary assignment/normalization step, including
+      # registered set_units.numeric policy, before native scalar allocation.
+      rebuilt <- set_units(as.numeric(converted), as.character(units(converted)),
+                           mode = "standard")
+      if (!plain(rebuilt)) return(NULL)
+      out[i] <- mixed_reconstruct(as.numeric(rebuilt), units(rebuilt))
+    }
+    .as.mixed_units(out)
+  }, warning = function(w) stop("use original conversion"),
+     message = function(m) stop("use original conversion")),
+  error = function(e) NULL)
+}
+
+# Unusual shapes, enriched elements and diagnostic replay retain the original path.
+.mixed_set_units_legacy <- function(x, value) {
 
   # conversion data frame and split
   cv <- data.frame(

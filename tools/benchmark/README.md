@@ -8,6 +8,9 @@ The [reconstruction experiment](reconstruction-results/README.md) benchmarks a
 native scalar constructor without changing package sources.
 The [integrated reconstruction](reconstruction-integrated/README.md) records its
 package integration, validation and installed before/after controls.
+The [conversion rewrite](conversion-results/README.md) records direct-list
+assembly, structural preparation, native reconstruction and fallback caveats.
+The compatibility runner now contains 196 cases, including expanded conversions.
 
 `mixed-compatibility.R` records public behavior without changing package code.
 Run the **same runner** in separate R sessions against installations of unchanged

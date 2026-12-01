@@ -1,0 +1,5 @@
+scenario,n,source_units,pairs,median_ms,allocated_bytes,iterations,gc,run
+quantities,100,2,2,1.19879900012165,53160,119,6,1-baseline-timings.csv
+quantities,100,2,2,1.22553100663936,54456,116,6,2-native-timings.csv
+quantities,100,2,2,1.22995900164824,54456,115,6,3-native-timings.csv
+quantities,100,2,2,1.20402650645701,53160,116,6,4-baseline-timings.csv

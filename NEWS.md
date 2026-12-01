@@ -1,5 +1,9 @@
 # version devel
 
+* Assemble ordinary mixed-unit conversions directly into preallocated lists,
+  reusing structural preparation and native scalar reconstruction while retaining
+  ordinary conversion methods and legacy behavior for unsupported inputs.
+
 * Use the supported attribute APIs on R 4.6 in the native mixed-unit helpers.
 
 * Reconstruct ordinary grouped arithmetic results as scalar `units` lists in
