@@ -251,11 +251,46 @@ Status at 2026-12-01; update this section as milestones are completed:
   regressions and existing edge behaviors are retained. No package implementation
   changed in this investigation; its prototype has not had package/revdep validation.
 
+- A read-only preparation/grouping/fallback investigation is recorded in
+  `tools/benchmark/cost-investigation/`. Both process sweeps pass 534 operation/
+  fixture checks across 92 fixtures; focused A/B/B/A controls retain production
+  guards. No package implementation or heuristics changed in that investigation.
+- The current prefix screen misses profitable reuse: guarded dropping takes
+  about 82 -> 53 ms at 10,000 values / 5,000 balanced types, and 82 -> 22 ms
+  with a dominant block last at 2,000 types. At 300 values / 8 types, removing
+  the probe alone gives about 0.203 -> 0.152 ms. Retain the distinct-input costs
+  too; there is no agreed numerical overhead tolerance.
+- Actual joint pairs and ordinary conversion work matter. Guarded arithmetic
+  still benefits at 6,345 pairs / 10,000 values, above the current reuse cutoff.
+  Group-count-only cost models have unfavorable held-out errors. Do not promote
+  exploratory interpolation to production rules or extrapolate missing cells.
+- For arithmetic, investigate counting pairs before allocating index groups and
+  share that work with later partitioning. Drop already exposes exact K via the
+  native dictionary and gates before partitioning; it needs no extra histogram.
+  After preparation is sunk, compare remaining execution costs with fallback.
+- A collision-free simple-random-sample screen is promising for large dropping,
+  conditional on a reliable cost boundary. Its balanced-population upper bound
+  holds under arbitrary frequency skew, but controls cardinality inference, not
+  performance loss from a wrong boundary. Risk/budget values in the study are
+  provisional. A fixed per-call seed does not provide the arbitrary-input
+  probability guarantee. Preserve user RNG state and design reproducible checks.
+- Released errors 0.4.5 shows process-history growth in the fallback controls:
+  fresh inputs and GC alone do not reset it. Read-only inspection found empty
+  covariance-registry entries accumulating after inputs/results were cleared.
+  Match arithmetic histories in fresh R processes; do not attribute sequential
+  quantities timing growth to microsecond native eligibility rejection. Keep
+  the unfavorable bulk observations; do not clear dependency state or strip
+  errors to improve timings. Investigating the dependency itself is separate.
+- Diagnostic replay is another real fallback cost: late incompatibility can
+  discard many completed groups before original error replay. It is not the
+  same as early eligibility rejection; retain these costs and diagnostics.
+
 Next steps, in order:
 
-1. Investigate preparation, grouped and fallback costs across operations, varying
-   vector/sample sizes and unit distributions as described above, before settling
-   probing strategies or reuse thresholds.
+1. Review the cost investigation and agree operation-specific full-classification
+   gates before changing probing strategies. Validate conversion-sensitive pairs,
+   metadata complexity and all-distinct costs; then consider a bounded random
+   screen for large dropping against that improved no-probe baseline.
 2. Settle the current mixed-operation heuristics and repeat broader
    reverse-dependency validation before this PR; the recorded 166-package run
    covers the earlier arithmetic work, not the subsequent changes.

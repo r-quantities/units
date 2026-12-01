@@ -173,3 +173,13 @@ interrupted rerun. The groups field on missing-value workloads describes the
 original source fixture before elements were replaced with missing values.
 Compact baseline CSVs and session metadata may be retained in `baseline/`;
 generated RDS reports are never committed.
+
+
+### Preparation, grouping, fallback and probing
+
+[The cost investigation](cost-investigation/README.md) decomposes current methods
+and compares prefix, spaced, random and stratified samples across vector lengths,
+frequency distributions, orderings and joint operand pairs. It includes guarded
+whole-operation controls, diagnostic replay, quantities history/registry controls,
+and a bounded collision-free sampling proposal. Production heuristics are
+unchanged. See its methods for sequential reproduction and explicit model limits.
