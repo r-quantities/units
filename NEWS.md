@@ -1,5 +1,8 @@
 # version devel
 
+* Batch `drop_units()` for ordinary mixed-unit scalars through the existing units
+  method, retaining element-wise behavior for metadata and irregular elements.
+
 * Assemble ordinary mixed-unit conversions directly into preallocated lists,
   reusing structural preparation and native scalar reconstruction while retaining
   ordinary conversion methods and legacy behavior for unsupported inputs.

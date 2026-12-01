@@ -10,7 +10,10 @@ The [integrated reconstruction](reconstruction-integrated/README.md) records its
 package integration, validation and installed before/after controls.
 The [conversion rewrite](conversion-results/README.md) records direct-list
 assembly, structural preparation, native reconstruction and fallback caveats.
-The compatibility runner now contains 196 cases, including expanded conversions.
+The [drop-units rewrite](drop-results/README.md) records grouped ordinary-method
+delegation and conservative fallback tradeoffs.
+The compatibility runner now contains 215 cases, including expanded conversion
+and drop-units coverage.
 
 `mixed-compatibility.R` records public behavior without changing package code.
 Run the **same runner** in separate R sessions against installations of unchanged

@@ -139,6 +139,34 @@ for (expr in alist(set_units(q, "cm"), set_units(q, c("cm", "m")),
     packages = c("quantities", "errors"))
 }
 
+# Drop-units simplification, names and element-level metadata.
+for (expr in alist(
+  drop_units(x[FALSE]), drop_units(x[1]),
+  drop_units(mixed_units(rep(1, 100), rep(c("m", "s"), 50))),
+  drop_units(mixed_units(c(NA_real_, NaN, Inf, -Inf), "m")),
+  {z <- x; names(z) <- c("", NA_character_, "a", "a"); drop_units(z)},
+  {z <- x; attr(z, "note") <- "outer"; drop_units(z)},
+  {z <- x; attr(z[[1]], "note") <- "inner"; drop_units(z)},
+  {z <- x; names(z[[1]]) <- "inner"; drop_units(z)},
+  {z <- x; z[[1]] <- NULL; drop_units(z)},
+  {z <- x; z[[1]] <- 1; drop_units(z)},
+  {z <- x; z[[1]] <- set_units(1:2, m); drop_units(z)},
+  {z <- x; z[[1]] <- set_units(numeric(), m); drop_units(z)},
+  {z <- x; z[[1]] <- set_units(matrix(1:4, 2), m); drop_units(z)},
+  drop_units(structure(list(structure(1L, class="units", units=units(x[[1]]))),
+                       class=c("mixed_units", "list"))),
+  drop_units(structure(list(structure(1+2i, class="units", units=units(x[[1]]))),
+                       class=c("mixed_units", "list"))))) {
+  cases[[paste0("drop/", paste(deparse(expr), collapse = " "))]] <-
+    list(expr = expr, packages = character())
+}
+for (expr in alist(drop_units(q), drop_units(q[1]), drop_units(q[FALSE]),
+  {z <- q; names(z) <- c("", NA_character_); drop_units(z)})) {
+  cases[[paste0("drop/quantities/", paste(deparse(expr), collapse = " "))]] <- list(
+    expr = substitute({q <- errors::set_errors(h, .1); EXPR}, list(EXPR = expr)),
+    packages = c("quantities", "errors"))
+}
+
 condition_record <- function(c) list(class = class(c), message = conditionMessage(c))
 # errors uses environments as identity tokens (sometimes with a finalizer flag). Preserve which elements
 # share an ID, but compare traversal-order IDs across independent R sessions.

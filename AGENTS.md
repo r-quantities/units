@@ -135,9 +135,35 @@ Apply those requirements as follows:
   Check constructive's list-type assumptions and snapshots, hydraulics' named
   access/data-frame formatting/transposition, and ECOTOXr's list/arithmetic patterns.
 
+### Preparation, grouping and fallback cost investigation
+
+Investigate these costs across the different operations, rather than treating
+probing as specific to `drop_units()`:
+
+- Measure preparation/classification, grouped execution and fallback costs, plus
+  complete operations including preparation that is discarded before fallback.
+  Distinguish element-wise fallbacks (arithmetic and dropping units) from the
+  already-grouped legacy conversion path; probing need not benefit them equally.
+- Make the investigation dependent on total vector length, probe/sample size and
+  their ratio. Do not interpret the distinct fraction in a sample as the full
+  vector's distinct fraction. Existing cutoffs, including 98% probe diversity
+  and two elements per group on average, are provisional performance heuristics,
+  not established optima or correctness requirements.
+- Vary unit counts, frequency distributions and ordering: balanced and strongly
+  imbalanced frequencies, rare/singleton units, shuffled and periodic inputs,
+  stacked homogeneous blocks (including `allow_mixed = TRUE` workflows), and
+  early/late reuse. For arithmetic, investigate joint operand-unit pair counts
+  and frequencies, not just each operand's unit count.
+- Compare prefix, evenly spaced, random and stratified probes, including their
+  own costs, uncertainty, missed speedups and unnecessary preparation. Any random
+  sampling must preserve the user's RNG stream and support reproducible checks.
+- Use the measurements to assess operation-specific break-even rules and whether
+  sampling is worthwhile at all. Sampling only screens profitability; it cannot
+  replace full eligibility validation needed to preserve metadata and behavior.
+
 ## Current status and implementation order
 
-Status at 2026-11-30; update this section as milestones are completed:
+Status at 2026-12-01; update this section as milestones are completed:
 
 - Structural hashing, conservative eligibility checks and grouped basic arithmetic
   are integrated. There is no pointer cache. Low unit-pair reuse and unsupported
@@ -185,10 +211,28 @@ Status at 2026-11-30; update this section as milestones are completed:
   visible alongside near-baseline isolated/context repeats; do not claim uniform
   negligible overhead. See `tools/benchmark/conversion-results/`.
 
+- `drop_units.mixed_units()` now batches eligible plain scalars by structural
+  unit group and delegates each group to the ordinary registered drop method.
+  Small lists and unsupported inputs/results retain sapply(); a bounded prefix
+  probe avoids full preparation for nearly distinct input but may miss late reuse.
+- Drop-units validation passes all 215 compatibility cases on R 4.5 and R 4.6,
+  the full package suite and checks with only known warnings, and a clean released
+  quantities check. The earlier broad reverse-dependency run predates this change.
+- Balanced drop-units controls show about 38x gains for 10,000 elements / 8 types
+  and 3.2x for 2,000 types, at the cost of more measured vector allocation. Full-run
+  fallback timings include unfavorable results; isolated repeats are near baseline.
+  Preserve both and do not claim uniform negligible overhead. See
+  `tools/benchmark/drop-results/`.
+
 Next steps, in order:
 
-1. Investigate `drop_units()` and construction from ordinary `units`; consider
-   `as_units()` afterward while retaining delegation to `c.units`.
+1. Investigate construction from ordinary `units`; consider `as_units()` afterward
+   while retaining delegation to `c.units`.
+2. Investigate preparation, grouped and fallback costs across operations, varying
+   vector/sample sizes and unit distributions as described above, before settling
+   probing strategies or reuse thresholds.
+3. Repeat broader reverse-dependency validation before a PR once follow-up changes
+   are settled; the recorded 166-package run covers the earlier arithmetic work.
 
 Finish and validate arithmetic as a reviewable change before expanding conversion
 scope. Keep vctrs work separate. Further optimizations, including pointer caching,
@@ -198,7 +242,7 @@ should follow whole-operation profiling rather than component speed alone.
 
 - `tools/benchmark/README.md`: environment setup, runner usage and experiment links.
 - `tools/benchmark/environment/`: isolated renv lockfile, activation and restore script.
-- `tools/benchmark/mixed-compatibility.R`: 196 behavioral cases, optional-dependency
+- `tools/benchmark/mixed-compatibility.R`: 215 behavioral cases, optional-dependency
   enforcement, diagnostics and baseline-persistence checks.
 - `tools/benchmark/mixed.R`: 306 workloads across 11 scenarios.
 - `tools/benchmark/arithmetic-controls.R`: focused fresh-session comparisons.
@@ -210,6 +254,10 @@ should follow whole-operation profiling rather than component speed alone.
   results, unfavorable cases, repeat experiment and validation logs.
 - `tools/benchmark/reconstruction-integrated/`: installed integration timings and
   validation, including small/many-unit controls and package-check output.
+- `tools/benchmark/drop-results/`: drop-units performance, conservative eligibility,
+  allocation and fallback tradeoffs, plus validation.
+- `tests/testthat/test_mixed_drop.R`: drop-method delegation, shapes, names,
+  diagnostics, metadata fallback and conservative reuse probing.
 - `tools/benchmark/conversion-results/`: staged conversion measurements, validation
   and unfavorable/context-dependent fallback results.
 - `tests/testthat/test_mixed_conversion.R`: conversion policy, normalization,

@@ -206,7 +206,41 @@ str.mixed_units = function(object, ...) {
 #' @name drop_units
 #' @export
 drop_units.mixed_units = function(x) {
-	sapply(x, drop_units)
+  # Dispatch/preparation costs outweigh batching for very small lists.
+  if (length(x) < 16L) return(sapply(x, drop_units))
+  grouped <- .mixed_drop_units_grouped(x)
+  if (!is.null(grouped)) return(grouped)
+  sapply(x, drop_units)
+}
+
+# Delegate stripping to the ordinary method, without representing mixed units
+# as one homogeneous vector. Only plain scalar inputs/results can be batched.
+.mixed_drop_units_grouped <- function(x) {
+  if (length(x) < 2L || !identical(class(x), c("mixed_units", "list")) ||
+      !all(names(attributes(x)) %in% c("class", "names"))) return(NULL)
+  # Avoid hashing a whole mostly-distinct vector only to replay sapply(). A
+  # bounded probe may conservatively miss a speedup, never change the result.
+  probe_n <- min(length(x), 256L)
+  probe <- mixed_prepare(unclass(x)[seq_len(probe_n)])
+  if (is.null(probe)) return(NULL)
+  if (length(x) > probe_n && length(probe$units) > .98 * probe_n) return(NULL)
+  prepared <- if (length(x) == probe_n) probe else mixed_prepare(unclass(x))
+  if (is.null(prepared) || 2 * length(prepared$units) > length(x)) return(NULL)
+  tryCatch(withCallingHandlers({
+    groups <- split(seq_along(x), prepared$id)
+    out <- numeric(length(x))
+    for (i in groups) {
+      u <- .as.units(prepared$values[i], prepared$units[[prepared$id[i[1L]]]])
+      result <- drop_units(u)
+      if (typeof(result) != "double" || length(result) != length(i) ||
+          length(attributes(result))) return(NULL)
+      out[i] <- result
+    }
+    names(out) <- names(x)
+    out
+  }, warning = function(w) stop("use element-wise drop_units"),
+     message = function(m) stop("use element-wise drop_units")),
+  error = function(e) NULL)
 }
 
 #' @export
