@@ -14,6 +14,8 @@ The [drop-units rewrite](drop-results/README.md) records grouped ordinary-method
 delegation and conservative fallback tradeoffs.
 The [shared constructor reconstruction](constructor-results/README.md) retains
 normalization and public numeric-method delegation while using native assembly.
+The [as_units investigation](as-units-investigation/README.md) profiles the existing
+concatenation path and records an exploratory prototype without package changes.
 The compatibility runner now contains 231 cases, including expanded conversion,
 drop-units and constructor coverage.
 

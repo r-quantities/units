@@ -154,6 +154,9 @@ probing as specific to `drop_units()`:
   stacked homogeneous blocks (including `allow_mixed = TRUE` workflows), and
   early/late reuse. For arithmetic, investigate joint operand-unit pair counts
   and frequencies, not just each operand's unit count.
+- For concatenation/as_units, distinguish argument count from total measurement
+  count, and vary the fraction already in the first argument's reference unit.
+  Hold that reference unit fixed when isolating ordering effects in benchmarks.
 - Compare prefix, evenly spaced, random and stratified probes, including their
   own costs, uncertainty, missed speedups and unnecessary preparation. Any random
   sampling must preserve the user's RNG stream and support reproducible checks.
@@ -235,14 +238,47 @@ Status at 2026-12-01; update this section as milestones are completed:
   values, 23x for eight stacked blocks, and 1.22x for 2,000 short blocks. Measured
   vector allocation is unchanged. See `tools/benchmark/constructor-results/`.
 
+- A read-only `as_units()` investigation is recorded in
+  `tools/benchmark/as-units-investigation/`. On compatible mixed-scalar input,
+  nearly all time is in ordinary `c.units`, not the final unit assignment. Full
+  native preparation is cheap relative to current scalar concatenation on the
+  measured large fixtures; do not import the drop-units probe by analogy.
+- A grouped-argument prototype shows substantial potential but is not production
+  compatible: compression before dispatch changes what registered c.units methods
+  receive. Keep the public as_units call shape/delegation intact and investigate
+  guarded optimization inside shared ordinary c.units. Preserve its naming,
+  NULL/type/diagnostic policy and quantities dispatch. Scalar/all-distinct prototype
+  regressions and existing edge behaviors are retained. No package implementation
+  changed in this investigation; its prototype has not had package/revdep validation.
+
 Next steps, in order:
 
 1. Investigate preparation, grouped and fallback costs across operations, varying
    vector/sample sizes and unit distributions as described above, before settling
    probing strategies or reuse thresholds.
-2. Consider `as_units()` while retaining delegation to `c.units`.
-3. Repeat broader reverse-dependency validation before a PR once follow-up changes
-   are settled; the recorded 166-package run covers the earlier arithmetic work.
+2. Settle the current mixed-operation heuristics and repeat broader
+   reverse-dependency validation before this PR; the recorded 166-package run
+   covers the earlier arithmetic work, not the subsequent changes.
+
+### Separate-PR follow-up: ordinary concatenation
+
+The user explicitly deferred substantive `c.units` optimization to a separate PR.
+Leave `as_units.mixed_units()` delegation and ordinary concatenation unchanged in
+the current mixed-units PR. This follow-up affects ordinary units concatenation
+as well as mixed coercion, and needs its own review, benchmarks and validation.
+
+Start from [the as_units investigation](tools/benchmark/as-units-investigation/README.md).
+Its 10,000-element/eight-type fixture takes about 589 ms in current as_units,
+versus 0.008 ms for the final assignment and 2.37 ms for an exploratory grouped
+prototype. These are opportunity measurements, not validated implementation gains.
+The prototype regresses for scalar/all-distinct inputs and changes argument shape
+before dispatch, so do not adopt it directly.
+
+Investigate a guarded optimization inside shared ordinary `c.units`, retaining
+public call shape, conversion/drop method policy, names, NULL handling, types,
+diagnostics and released quantities/errors behavior. Use the recorded component
+profiles and 19 behavior cases as starting evidence; extend method-override,
+uncertainty/identity-sharing and reverse-dependency coverage for that separate PR.
 
 Finish and validate arithmetic as a reviewable change before expanding conversion
 scope. Keep vctrs work separate. Further optimizations, including pointer caching,
@@ -266,6 +302,8 @@ should follow whole-operation profiling rather than component speed alone.
   validation, including small/many-unit controls and package-check output.
 - `tools/benchmark/constructor-results/`: shared constructor assembly gains,
   public numeric-method delegation, normalization and quantities validation.
+- `tools/benchmark/as-units-investigation/`: read-only concatenation cost profile,
+  grouped-argument prototype limits, regressions and public behavior characterization.
 - `tests/testthat/test_mixed_constructor.R`: constructor normalization, input and
   mutation behavior, numeric-method delegation and ordinary assignment policy.
 - `tools/benchmark/drop-results/`: drop-units performance, conservative eligibility,
