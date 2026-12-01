@@ -44,7 +44,14 @@ mixed_units.numeric = function(x, values, ...) {
 	out <- vector("list", n)
 	for (i in split(seq_len(n), match(values, unique(values)))) {
 		u <- set_units(x[i], values[[i[1L]]], mode = "standard")
-		out[i] <- lapply(as.numeric(u), .as.units, value = units(u))
+    vals <- as.numeric(u)
+    # Share the existing normalization/assignment path. Native code only replaces
+    # scalar assembly after ordinary methods have computed values and metadata.
+    if (!is.object(vals) && typeof(vals) %in% c("double", "integer", "logical", "complex") &&
+        all(names(attributes(vals)) %in% "names"))
+      out[i] <- mixed_reconstruct(vals, units(u))
+    else
+      out[i] <- lapply(vals, .as.units, value = units(u))
 	}
 	names(out) <- nm # as mapply() names its result
 	.as.mixed_units(out)

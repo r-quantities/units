@@ -48,6 +48,7 @@ test_that("grouped arithmetic uses native reconstruction once per unit pair", {
     original(values, unit)
   }, .package = "units")
   x <- mixed_units(1:100, rep(c("m", "s"), 50))
+  calls <- 0L # Construction now shares the native allocator; isolate arithmetic.
   expect_identical(x * 2, units:::.as.mixed_units(
     mapply(function(a, b) a * b, x, 2, SIMPLIFY = FALSE)))
   expect_identical(calls, 2L)

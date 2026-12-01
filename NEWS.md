@@ -1,5 +1,8 @@
 # version devel
 
+* Reuse native scalar reconstruction in the shared mixed-unit constructor while
+  retaining ordinary unit normalization and numeric-constructor delegation.
+
 * Batch `drop_units()` for ordinary mixed-unit scalars through the existing units
   method, retaining element-wise behavior for metadata and irregular elements.
 

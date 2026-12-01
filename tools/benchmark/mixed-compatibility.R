@@ -167,6 +167,25 @@ for (expr in alist(drop_units(q), drop_units(q[1]), drop_units(q[FALSE]),
     packages = c("quantities", "errors"))
 }
 
+for (expr in alist(
+  mixed_units(set_units(c(a=1,b=NA_real_),m)),
+  mixed_units(set_units(numeric(),m)), mixed_units(set_units(1,m)),
+  mixed_units(set_units(c(NA_real_,NaN,Inf,-Inf),m)),
+  mixed_units(set_units(1:10,m/s)), mixed_units(set_units(1:10,"100 m",mode="standard")),
+  mixed_units(set_units(matrix(1:4,2),m)),
+  {z<-set_units(1:10,m); attr(z,"note")<-"extra"; mixed_units(z)},
+  {z<-set_units(1:10,m); names(z)<-rep(c("",NA_character_),5); mixed_units(z)},
+  {z<-set_units(1:10,m); attr(z,"units")<-structure(list(numerator=c("s","m"),denominator=character()),class="symbolic_units"); mixed_units(z)},
+  mixed_units(set_units(1:10,1)), mixed_units(set_units(1:10,degC)),
+  mixed_units(structure(1:5,class="units",units=units(x[[1]]))),
+  mixed_units(structure(c(TRUE,FALSE),class="units",units=units(x[[1]]))),
+  mixed_units(structure(1+2i,class="units",units=units(x[[1]]))))) {
+  cases[[paste0("from-units/",paste(deparse(expr),collapse=" "))]] <-
+    list(expr=expr,packages=character())
+}
+add("from-units/quantities", mixed_units(errors::set_errors(set_units(c(a=1,b=2),m),.1)),
+    c("quantities","errors"))
+
 condition_record <- function(c) list(class = class(c), message = conditionMessage(c))
 # errors uses environments as identity tokens (sometimes with a finalizer flag). Preserve which elements
 # share an ID, but compare traversal-order IDs across independent R sessions.

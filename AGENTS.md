@@ -224,13 +224,23 @@ Status at 2026-12-01; update this section as milestones are completed:
   Preserve both and do not claim uniform negligible overhead. See
   `tools/benchmark/drop-results/`.
 
+- Construction now reuses native scalar assembly in the shared numeric mixed-unit
+  constructor. `mixed_units.units()` still delegates to that public method, and
+  all ordinary assignment, normalization, grouping and naming policy is retained.
+  The existing formatter/parser round-trip is not removed: it was already once
+  per homogeneous input, and directly copying metadata could change behavior.
+- Constructor validation passes all 231 compatibility cases, the package suite
+  and checks on R 4.5/R 4.6 (only known warnings), plus a clean released-quantities
+  check. Balanced installed controls show about 29x for 10,000 ordinary-unit
+  values, 23x for eight stacked blocks, and 1.22x for 2,000 short blocks. Measured
+  vector allocation is unchanged. See `tools/benchmark/constructor-results/`.
+
 Next steps, in order:
 
-1. Investigate construction from ordinary `units`; consider `as_units()` afterward
-   while retaining delegation to `c.units`.
-2. Investigate preparation, grouped and fallback costs across operations, varying
+1. Investigate preparation, grouped and fallback costs across operations, varying
    vector/sample sizes and unit distributions as described above, before settling
    probing strategies or reuse thresholds.
+2. Consider `as_units()` while retaining delegation to `c.units`.
 3. Repeat broader reverse-dependency validation before a PR once follow-up changes
    are settled; the recorded 166-package run covers the earlier arithmetic work.
 
@@ -242,7 +252,7 @@ should follow whole-operation profiling rather than component speed alone.
 
 - `tools/benchmark/README.md`: environment setup, runner usage and experiment links.
 - `tools/benchmark/environment/`: isolated renv lockfile, activation and restore script.
-- `tools/benchmark/mixed-compatibility.R`: 215 behavioral cases, optional-dependency
+- `tools/benchmark/mixed-compatibility.R`: 231 behavioral cases, optional-dependency
   enforcement, diagnostics and baseline-persistence checks.
 - `tools/benchmark/mixed.R`: 306 workloads across 11 scenarios.
 - `tools/benchmark/arithmetic-controls.R`: focused fresh-session comparisons.
@@ -254,6 +264,10 @@ should follow whole-operation profiling rather than component speed alone.
   results, unfavorable cases, repeat experiment and validation logs.
 - `tools/benchmark/reconstruction-integrated/`: installed integration timings and
   validation, including small/many-unit controls and package-check output.
+- `tools/benchmark/constructor-results/`: shared constructor assembly gains,
+  public numeric-method delegation, normalization and quantities validation.
+- `tests/testthat/test_mixed_constructor.R`: constructor normalization, input and
+  mutation behavior, numeric-method delegation and ordinary assignment policy.
 - `tools/benchmark/drop-results/`: drop-units performance, conservative eligibility,
   allocation and fallback tradeoffs, plus validation.
 - `tests/testthat/test_mixed_drop.R`: drop-method delegation, shapes, names,
