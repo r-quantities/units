@@ -309,6 +309,15 @@ Status at 2026-12-02; update this section as milestones are completed:
   grouping gains, retain cheap gates where always grouping regresses, and treat
   sophisticated large-drop probing as optional. No heuristics were implemented.
 
+- First isolated controls for large-2000 unknown-NULL scaling are recorded in
+  `tools/benchmark/full-comparison/null-scaling-diagnosis/`. The first element is
+  NULL: native preparation allocates 120,096 bytes and rejects immediately, with
+  no grouping/execution. Public dispatch and literal fallback on equivalent
+  R/native-built fixtures are about 0.58–0.61 s in this control; the full-run 86%
+  slowdown does not reproduce. Changing class-vector sharing did not explain it.
+  Preserve the original unfavorable timings; profile original full-workflow GC
+  time/levels and retained state before assigning an exact cause or proposing a fix.
+
 Next steps, in order:
 
 1. Investigate the substantial slower cells from the completed full benchmark,

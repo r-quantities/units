@@ -63,6 +63,14 @@ main versus 1,120–1,133 ms on the candidate. Shuffled multiplication was
 467–616 versus 717–735 ms. This full-run evidence does not establish their cause;
 retain it rather than dismissing it because classification itself can be cheap.
 
+A [first isolated diagnostic](null-scaling-diagnosis/README.md) for unknown-NULL
+scaling does not reproduce its 86% full-run slowdown: public dispatch and literal
+fallback are both about 0.58–0.61 seconds on equivalent fixtures. Native
+preparation rejects the first NULL after allocating 120 KB; it performs no
+grouped execution. The original observation remains valid, but its exact cause
+requires profiling the preceding-workload/GC context rather than assuming an
+intrinsic classification or multiplication regression.
+
 `as_units()` is unchanged and remains the separate-PR concatenation opportunity.
 Its large-2000 timing ranges overlap substantially (398–743 versus 722–751 ms),
 so the +29% aggregate is not an isolated demonstration of a method-code change.
