@@ -225,13 +225,9 @@ drop_units.mixed_units = function(x) {
 .mixed_drop_units_grouped <- function(x) {
   if (length(x) < 2L || !identical(class(x), c("mixed_units", "list")) ||
       !all(names(attributes(x)) %in% c("class", "names"))) return(NULL)
-  # Avoid hashing a whole mostly-distinct vector only to replay sapply(). A
-  # bounded probe may conservatively miss a speedup, never change the result.
-  probe_n <- min(length(x), 256L)
-  probe <- mixed_prepare(unclass(x)[seq_len(probe_n)])
-  if (is.null(probe)) return(NULL)
-  if (length(x) > probe_n && length(probe$units) > .98 * probe_n) return(NULL)
-  prepared <- if (length(x) == probe_n) probe else mixed_prepare(unclass(x))
+  # Classify the full list so profitability does not depend on unit ordering.
+  # Retain batching only with at least two elements per group on average.
+  prepared <- mixed_prepare(unclass(x))
   if (is.null(prepared) || 2 * length(prepared$units) > length(x)) return(NULL)
   tryCatch(withCallingHandlers({
     groups <- split(seq_along(x), prepared$id)

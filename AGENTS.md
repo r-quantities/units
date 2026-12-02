@@ -216,8 +216,9 @@ Status at 2026-12-02; update this section as milestones are completed:
 
 - `drop_units.mixed_units()` now batches eligible plain scalars by structural
   unit group and delegates each group to the ordinary registered drop method.
-  Small lists and unsupported inputs/results retain sapply(); a bounded prefix
-  probe avoids full preparation for nearly distinct input but may miss late reuse.
+  Small lists and unsupported inputs/results retain sapply(). The initial bounded
+  prefix probe was removed in the drop-dispatch revision below; full classification
+  now precedes the existing K<=N/2 profitability gate.
 - Drop-units validation passes all 215 compatibility cases on R 4.5 and R 4.6,
   the full package suite and checks with only known warnings, and a clean released
   quantities check. The earlier broad reverse-dependency run predates this change.
@@ -393,7 +394,7 @@ should follow whole-operation profiling rather than component speed alone.
 - `tools/benchmark/drop-results/`: drop-units performance, conservative eligibility,
   allocation and fallback tradeoffs, plus validation.
 - `tests/testthat/test_mixed_drop.R`: drop-method delegation, shapes, names,
-  diagnostics, metadata fallback and conservative reuse probing.
+  diagnostics, metadata fallback, full-list reuse gating and short-vector bypass.
 - `tools/benchmark/conversion-results/`: staged conversion measurements, validation
   and unfavorable/context-dependent fallback results.
 - `tests/testthat/test_mixed_conversion.R`: conversion policy, normalization,
@@ -421,3 +422,23 @@ Prototype timings exclude public/container checks; do not claim exact future
 public gains. No package implementation changed. The region N/2<K<N, enriched
 inputs, method overrides and metadata complexity are not settled by this small
 experiment. Keep the full benchmark rerun deferred per the user's instruction.
+
+### Integrated drop-dispatch revision (2026-12-02)
+
+The user authorized removing the prefix screen. `R/mixed.R` now performs full
+classification before the unchanged K<=N/2 execution gate, retaining public
+N<16 fallback and all metadata/result/diagnostic guards. No random probing or
+other-operation heuristic change. The earlier read-only experiment above is
+superseded as implementation status, not as performance evidence.
+
+Validation: 1,140 host and 1,144 Linux package expectations pass without skips;
+all 231 compatibility cases match unchanged main on R 4.5.2/R 4.6.2. Package
+checks have no errors/notes and only known warnings (three host, two Linux).
+Released quantities 0.2.4 checks cleanly on R 4.6.2, 725 expectations, no skips.
+Installed before/after/after/before controls in `tools/benchmark/drop-dispatch/`
+show 0.200->0.152 ms at N=300/K=8, 89.65->23.68 ms at dominant-last
+N=10,000/K=2,000 and 91.86->57.29 ms at balanced K=5,000. All-distinct
+N=10,000 is 92.17->94.38 ms (+2.4%, overlapping ranges); retain the earlier
+unfavorable +6.7% discarded-preparation experiment. Raw validation outputs are
+in `/tmp/units-drop-dispatch-validation/`. No full benchmark rerun. Broader
+reverse-dependency checks remain required before a PR.

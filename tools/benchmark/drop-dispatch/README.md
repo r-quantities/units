@@ -95,3 +95,51 @@ Rscript --vanilla tools/benchmark/drop-dispatch/fallback.R LIB DEPS tools/benchm
 ```
 
 [All stages](runs.csv), [summary](summary.csv), [discarded preparation](discarded.csv).
+
+## Integrated implementation and validation
+
+The prefix probe is now removed from `R/mixed.R`. Full classification is followed
+by the existing K<=N/2 gate; public N<16 fallback, eligibility checks, ordinary
+method delegation and result/diagnostic fallbacks are retained. Regression tests
+cover late reuse, both orderings, the exact reuse boundary and short-vector
+bypass. The old prefix test used integer scalars (ineligible for batching); its
+fixture now uses doubles so it actually exercises the profitability decision.
+
+Four fresh processes in before/after/after/before order compare the frozen
+previous candidate with this installed change, using `integrated.R` and the
+same dependency library. Only these four fixtures were timed; no full benchmark
+was rerun. Checks and other timing jobs finished before these controls started.
+Median of the two per-process medians, milliseconds:
+
+| N | K | Shape | Before | After |
+|---:|---:|---|---:|---:|
+| 300 | 8 | balanced | 0.200 | 0.152 |
+| 10,000 | 2,000 | dominant-last | 89.652 | 23.676 |
+| 10,000 | 5,000 | balanced | 91.857 | 57.290 |
+| 10,000 | 10,000 | balanced | 92.166 | 94.382 |
+
+The all-distinct result is +2.4% in this small installed comparison, with
+observed ranges overlapping (before 91.34–92.99, after 91.63–97.13 ms).
+Retain the earlier +6.7% discarded-preparation control too; it compares different
+paths and is not superseded by this repeat. Two observations per version do
+not establish statistical significance. All four fixtures match sapply exactly.
+See `integrated-1.csv` through `integrated-4.csv` for allocations/GC and repeats.
+Reproduce by invoking integrated.R with LIB DEPS OUTPUT ROLE BLOCK in the above
+four-process order. Before library: frozen 1597949; after: current installed source.
+
+Validation after integration:
+
+- Host R 4.5.2 package suite: 1,140 expectations, no failures, warnings or skips.
+- R 4.6.2 Linux package check suite: 1,144 expectations, no failures/warnings/skips.
+- All 231 compatibility cases match unchanged main on both R versions, including
+  diagnostics, attributes and normalized errors identity-sharing, no optional skips.
+- Host package check: no errors/notes, three previously recorded warnings
+  (Apple compiler warning-option mismatch and two missing-built-vignette warnings).
+- Linux package check: no errors/notes, the same two missing-built-vignette warnings.
+- Released quantities 0.2.4 check on R 4.6.2: Status OK, 725 test expectations,
+  no failures/warnings/skips. errors 0.4.5 remains installed unchanged.
+- Broader reverse-dependency validation remains pending before a PR.
+
+Raw logs, installed libraries, build tarball and binary check results are outside
+version control at `/tmp/units-drop-dispatch-validation/`. Existing benchmark
+sessions were not modified. No full benchmark rerun or broader revdep rerun.

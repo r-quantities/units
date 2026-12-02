@@ -71,12 +71,37 @@ test_that("drop_units fallback retains rich or nonscalar elements", {
   expect_identical(drop_units(q),sapply(q,drop_units))
 })
 
-test_that("a bounded diversity probe changes eligibility without changing results", {
+test_that("drop_units finds reuse beyond a distinct prefix", {
   su <- units:::.symbolic_units
-  elements <- lapply(seq_len(300),function(i) units:::.as.units(i,su(paste0("u",i))))
+  elements <- lapply(seq_len(300),function(i) units:::.as.units(as.double(i),su(paste0("u",i))))
   x <- units:::.as.mixed_units(c(elements,rep(elements[1],700)))
-  expect_null(units:::.mixed_drop_units_grouped(x))
+  expect_identical(units:::.mixed_drop_units_grouped(x),sapply(x,drop_units))
   expect_identical(drop_units(x),sapply(x,drop_units))
+  # The same population must remain eligible with its dominant block first.
+  expect_identical(units:::.mixed_drop_units_grouped(rev(x)),
+                   sapply(rev(x),drop_units))
+})
+
+test_that("drop_units retains short-list and full-list reuse gates", {
+  su <- units:::.symbolic_units
+  elements <- lapply(seq_len(32),function(i) units:::.as.units(as.double(i),su(paste0("u",i))))
+  half <- units:::.as.mixed_units(rep(elements[seq_len(16)],2))
+  expect_identical(units:::.mixed_drop_units_grouped(half),sapply(half,drop_units))
+  above <- half; above[32] <- elements[17]
+  expect_null(units:::.mixed_drop_units_grouped(above))
+  expect_identical(drop_units(above),sapply(above,drop_units))
+  distinct <- units:::.as.mixed_units(elements)
+  expect_null(units:::.mixed_drop_units_grouped(distinct))
+  expect_identical(drop_units(distinct),sapply(distinct,drop_units))
+  testthat::local_mocked_bindings(.mixed_drop_units_grouped=function(x)
+    stop("short lists must bypass grouping"),.package="units")
+  for(n in c(0L,1L,10L,15L)) {
+    z <- mixed_units(seq_len(n),rep_len(c("m","s"),n))
+    expect_identical(drop_units(z),sapply(z,drop_units))
+  }
+})
+
+test_that("drop_units agrees with scalar dropping across the short-list boundary", {
   for(n in c(1L,10L,16L,32L)) {
     z <- mixed_units(seq_len(n),rep_len(c("m","s"),n))
     expect_identical(drop_units(z),sapply(z,drop_units))
