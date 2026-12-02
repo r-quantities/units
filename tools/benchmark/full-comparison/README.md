@@ -101,6 +101,14 @@ list representation is unchanged; do not call its memory footprint identical.
 Allocation profiling can undercount small allocations and excludes parts of the
 native heap. GC counts and allocation data are retained per run.
 
+## Isolated follow-up
+
+[The 50-case isolated controls](../isolated-slowdowns/README.md) do not reproduce
+the large shuffled-multiplication, as_units or list-access penalties. A smaller
+medium-eight multiplication penalty and empty/scalar/small-many-type arithmetic
+overhead persist. The earlier full-run observations above remain unchanged;
+absence in isolation is not proof that context-dependent costs are resolved.
+
 ## Interpretation and scope
 
 The integrated optimizations already deliver large gains with few unit types,

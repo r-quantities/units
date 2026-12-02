@@ -1,0 +1,7 @@
+50 selected cases; four fresh processes per case in main/candidate/candidate/main order.
+Every isolated result matches its unchanged-main full-benchmark expected result.
+Within each isolated case, decoded results and raw results normalized only for recognized errors ID sharing match across all four processes.
+The original runner fixture setup and job definitions are evaluated verbatim; earlier fixture RNG draws are replayed without running earlier workloads.
+Original bench parameters retained: min_time=.2, min_iterations=5, max_iterations=2000, filter_gc=FALSE.
+No full benchmark rerun, package code change, heuristic change or reverse-dependency rerun.
+Two observations per version; non-overlapping observed ranges are not a statistical significance test.

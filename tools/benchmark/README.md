@@ -195,3 +195,10 @@ unchanged main `d01bffe` and candidate `1597949`: four fresh balanced runs,
 without skips. Earlier sleep/power-interrupted attempts remain archived and
 excluded. The report retains large gains and substantial slower cells, including
 many-type unknown-NULL scaling and shuffled multiplication that need follow-up.
+
+
+The [isolated slowdown follow-up](isolated-slowdowns/README.md) tests 50 selected
+cells in 200 fresh processes, without rerunning the full benchmark. The largest
+shuffled-multiplication, as_units and list-access penalties do not reproduce in
+isolation; small arithmetic overhead and a smaller medium-eight multiplication
+penalty persist. Original unfavorable full-run results remain unchanged.

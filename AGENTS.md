@@ -318,6 +318,20 @@ Status at 2026-12-02; update this section as milestones are completed:
   Preserve the original unfavorable timings; profile original full-workflow GC
   time/levels and retained state before assigning an exact cause or proposing a fix.
 
+- The other slowdown candidates were tested in isolation in
+  `tools/benchmark/isolated-slowdowns/`: 50 selected workloads, each in four fresh
+  main/candidate/candidate/main processes, with the original fixture definitions
+  and sampling settings. All match the original full-run expected results and
+  preserve normalized errors identity-sharing across versions. No full benchmark
+  rerun or implementation change occurred in this follow-up.
+- Large shuffled-multiplication, as_units and list-access slowdowns do not
+  reproduce in those isolated conditions; do not remove the original full-run
+  observations or claim their context-dependent causes are fixed. Medium-eight
+  shuffled multiplication retains about +3.7% (+0.154 ms). Empty/scalar arithmetic
+  adds microseconds, and ten-element/eight-type arithmetic adds about 20–33 us
+  (+2.4–7.3%). These support cheap path-selection investigation before new probes.
+  Another full benchmark run is deferred per the user's instruction.
+
 Next steps, in order:
 
 1. Investigate the substantial slower cells from the completed full benchmark,
