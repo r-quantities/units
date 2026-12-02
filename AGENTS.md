@@ -166,7 +166,7 @@ probing as specific to `drop_units()`:
 
 ## Current status and implementation order
 
-Status at 2026-12-01; update this section as milestones are completed:
+Status at 2026-12-02; update this section as milestones are completed:
 
 - Structural hashing, conservative eligibility checks and grouped basic arithmetic
   are integrated. There is no pointer cache. Low unit-pair reuse and unsupported
@@ -285,13 +285,39 @@ Status at 2026-12-01; update this section as milestones are completed:
   discard many completed groups before original error replay. It is not the
   same as early eligibility rejection; retain these costs and diagnostics.
 
+- Full current-candidate versus unchanged-main comparison is complete in
+  `tools/benchmark/full-comparison/`: main `d01bffe`, candidate `1597949`, separate
+  freshly installed libraries and the unchanged 306-workload runner. All four
+  fresh balanced runs have identical decoded results; all 231 compatibility
+  cases match, with no optional skips. Earlier interrupted attempts remain
+  archived and excluded. The successful sequence ran 12:17–13:28 CET on
+  2026-12-02; no sleep/wake event falls within its actual measurement window.
+- Full-run few-type gains are large: at 10,000 values / 8 types, approximately
+  176x scaling, 99x addition, 21x construction, 13x conversion and 56x dropping.
+  These are complete-operation comparisons, not multiplied component gains.
+- Retain substantial unfavorable full-run cells: large-2000 unknown-NULL scaling
+  is about 604 -> 1,126 ms (+86%) and shuffled multiplication 541 -> 726 ms (+34%),
+  with non-overlapping observed ranges. Medium-8 shuffled multiplication is
+  about +24%. Investigate these with focused matched controls before a PR;
+  cheap classification alone is not grounds to dismiss whole-operation costs.
+  As_units has an unfavorable but broadly overlapping aggregate and remains a
+  separate-PR opportunity. Native assembly increases retained fixture size by
+  111,944 bytes (about 4%) at 2,000 types; allocation/GC data remain available.
+  No package implementation or heuristics changed in this comparison.
+- The narrower optimization priorities are documented in the cost investigation:
+  remove unnecessary probes on clearly profitable/small calls, recover missed
+  grouping gains, retain cheap gates where always grouping regresses, and treat
+  sophisticated large-drop probing as optional. No heuristics were implemented.
+
 Next steps, in order:
 
-1. Review the cost investigation and agree operation-specific full-classification
-   gates before changing probing strategies. Validate conversion-sensitive pairs,
-   metadata complexity and all-distinct costs; then consider a bounded random
-   screen for large dropping against that improved no-probe baseline.
-2. Settle the current mixed-operation heuristics and repeat broader
+1. Investigate the substantial slower cells from the completed full benchmark,
+   especially many-type unknown-NULL scaling and shuffled multiplication, with
+   focused matched controls before changing heuristics or preparing a PR.
+2. Review the cost investigation and agree operation-specific gates. Validate
+   conversion-sensitive pairs, metadata complexity and all-distinct costs; bounded
+   random probing for large dropping is optional follow-up.
+3. Settle the current mixed-operation heuristics and repeat broader
    reverse-dependency validation before this PR; the recorded 166-package run
    covers the earlier arithmetic work, not the subsequent changes.
 

@@ -202,31 +202,51 @@ arbitrary input ordering. The reference sampler preserves RNG kind and seed,
 including absent seeds and a non-default RNG kind; it is not a production RNG
 design. See [sample sizes](collision-sizes.csv) and [full caveats](METHODS.md).
 
-## Recommended order
+## Practical priorities after review (2026-12-02)
 
-1. **Start with full classification and operation-specific gating.** Remove the
-   avoidable small-vector probe cost and the current prefix dependence. Benchmark
-   guarded complete calls, including the cost of rejected classification. Decide
-   the acceptable all-distinct overhead explicitly rather than treating an
-   arbitrary sample-diversity percentage as a substitute.
-2. **Model the right remaining work.** Count actual pairs, separate matching-unit
-   from conversion-heavy arithmetic, and avoid constructing index groups just to
-   reject them. Validate held-out frequency/order/metadata-complexity cases.
-   Do not adopt the exploratory interpolation curves as production constants.
-3. **Only then prototype the bounded collision screen for large dropping.**
-   Compare it with the improved no-probe dispatcher, with full guards, real RNG
-   machinery and supported metadata complexity. Its incremental benefit is a few
-   milliseconds on rejected scans; fixing missed grouping gains is much larger.
-4. **Do not add this diversity screen to conversion or construction.** Conversion
+The objective is to optimize cases where the choice materially changes complete
+operation cost, rather than develop an optimized probe for every operation.
+
+1. **Avoid probing clearly profitable grouped calls, especially small vectors.**
+   The 300-value/eight-type control improves from 0.203 to 0.152 ms simply by
+   removing its redundant probe. Preparation itself is the main remaining cost
+   in many few-group calls; probing cannot remove their full eligibility scan.
+2. **Recover profitable grouping rejected by current rules.** This is the largest
+   demonstrated opportunity: about 82 -> 22 ms with late dominant reuse, 82 ->
+   53 ms at 5,000 types, and 454 -> 302 ms for guarded equality at 6,345 pairs.
+   Use actual joint pairs and ordinary operation costs. Full classification is
+   the reference alternative; after it is sunk, compare remaining work with
+   fallback rather than charging preparation again.
+3. **Retain cheap execution gates where always grouping is materially slower.**
+   Exploratory all-distinct addition at length 300 takes 8.32 ms grouped versus
+   4.04 ms fallback; multiplication/division are about 33% slower grouped there.
+   Guarded all-distinct dropping at length 10,000 is about 103 versus 83 ms.
+   Equality may permit a simpler rule, but needs guarded validation and an
+   explicit decision on acceptable overhead. No numerical tolerance is agreed.
+   For arithmetic, investigate pair counting before index allocation and share
+   that work with later partitioning. Drop already knows K from its dictionary.
+4. **Treat sophisticated probing as optional follow-up.** First compare it with
+   the improved no-probe decision. A perfect screen can save only preparation
+   otherwise discarded before fallback; the bounded random collision screen's
+   estimated all-distinct drop saving is about 2.7 ms, much smaller than the
+   missed-grouping gains above. Do not adopt exploratory cost interpolation,
+   risk/budget values or a universal diversity cutoff as production constants.
+5. **Do not add this diversity screen to conversion or construction.** Conversion
    fallback is already grouped. Constructor grouping/ordinary normalization is
    needed by both R/native assembly paths: at 10,000 / 2,000 types, normalization
    took about 378 ms, while native assembly took 3.1 ms versus 20.4 ms in R.
    Sampling cannot remove that shared work. Shared ordinary `c.units` remains
    the previously documented separate-PR follow-up.
-5. After an agreed implementation, rerun package/compatibility checks on R 4.5
-   and R 4.6, released quantities checks and the broader reverse-dependency suite
-   before a PR. This investigation changes only tooling/documentation; it does
-   not constitute new package or reverse-dependency validation.
+
+Before implementing these priorities, run the full current-package benchmark
+against unchanged main with the same runner, fixtures and pinned dependencies.
+That comparison measures the optimizations already integrated, including the
+existing provisional heuristics; it does not measure the proposed changes above.
+
+After an agreed implementation, rerun package/compatibility checks on R 4.5 and
+R 4.6, released quantities checks and the broader reverse-dependency suite before
+a PR. This investigation changes only tooling/documentation; it does not
+constitute new package or reverse-dependency validation.
 
 ## Evidence and limits
 

@@ -1,0 +1,6 @@
+Successful measurement window: 2026-12-02 12:17:34 through 13:28:42 CET.
+The system log has no Sleep, DarkWake or Wake event inside that window.
+A DarkWake/FullWake at 12:17:06 preceded the first run.
+The sequence started on AC with a temporary caffeinate -i assertion.
+Earlier interrupted attempts are archived and excluded.
+This audit does not establish an absence of all background CPU activity.

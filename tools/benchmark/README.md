@@ -183,3 +183,15 @@ frequency distributions, orderings and joint operand pairs. It includes guarded
 whole-operation controls, diagnostic replay, quantities history/registry controls,
 and a bounded collision-free sampling proposal. Production heuristics are
 unchanged. See its methods for sequential reproduction and explicit model limits.
+
+The [practical priorities after review](cost-investigation/README.md#practical-priorities-after-review-2026-12-02)
+focus on removing unnecessary probes, recovering missed grouping gains and
+keeping cheap gates where always grouping regresses. Sophisticated probing is
+optional follow-up; no heuristic changes were implemented.
+
+The [full integrated comparison](full-comparison/README.md) is complete against
+unchanged main `d01bffe` and candidate `1597949`: four fresh balanced runs,
+306 matching workload results per run, and 231 matching compatibility cases
+without skips. Earlier sleep/power-interrupted attempts remain archived and
+excluded. The report retains large gains and substantial slower cells, including
+many-type unknown-NULL scaling and shuffled multiplication that need follow-up.

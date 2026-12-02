@@ -1,0 +1,38 @@
+Source commit (supplied): 15979491ccff0a871ba9b6c6035676537bfe63ba
+Started: 2026-12-02 11:37:33 UTC
+Completed: 2026-12-02 11:53:01 UTC
+Library: /private/tmp/units-full-comparison-20261202/candidate-library/units
+Dependency library: /Users/niklashartung/work/Forschung/Projekte/PBPK Toolbox/R/units/tools/benchmark/environment/renv/library/macos/R-4.5/aarch64-apple-darwin20
+Seed: 20261130; min_time=0.2s; min_iterations=5; max_iterations=2000; filter_gc=FALSE
+Each loop workload performs 100 operations; fixtures and references are outside timing.
+Runner MD5: ab4ecdbaae1cf22c52cdb0109be9c0fd
+Lockfile MD5: 1fc640fbbd9cdf7603fd9c119e5fca5b
+sysname: Darwin
+release: 25.6.0
+machine: arm64
+R version 4.5.2 (2025-10-31)
+Platform: aarch64-apple-darwin20
+Running under: macOS Tahoe 26.7.3
+
+Matrix products: default
+BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+
+time zone: Europe/Berlin
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base
+
+other attached packages:
+[1] units_1.0-1.7
+
+loaded via a namespace (and not attached):
+ [1] quantities_0.2.4 magrittr_2.0.5   glue_1.8.1       tibble_3.3.1
+ [5] pkgconfig_2.0.3  errors_0.4.5     lifecycle_1.0.5  profmem_0.7.0
+ [9] cli_3.6.6        bench_1.1.4      vctrs_0.7.3      compiler_4.5.2
+[13] tools_4.5.2      pillar_1.11.1    Rcpp_1.1.2       rlang_1.3.0
+[17] lobstr_1.2.2
