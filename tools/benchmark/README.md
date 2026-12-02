@@ -202,3 +202,6 @@ cells in 200 fresh processes, without rerunning the full benchmark. The largest
 shuffled-multiplication, as_units and list-access penalties do not reproduce in
 isolation; small arithmetic overhead and a smaller medium-eight multiplication
 penalty persist. Original unfavorable full-run results remain unchanged.
+
+The [small drop-dispatch experiment](drop-dispatch/README.md) tests a simple N/K
+rule, retained reuse gating and the cost of full preparation discarded on fallback.

@@ -406,3 +406,18 @@ Generated RDS files belong in ignored output directories or outside the reposito
 Commit only scripts, concise reports, CSVs and useful text metadata/logs. Historical
 baseline revisions above identify experiments, not a claim that remote main will
 remain at those revisions.
+
+### Small drop-dispatch follow-up (2026-12-02)
+
+Read-only controls in `tools/benchmark/drop-dispatch/` cover 21 plain fixtures,
+four balanced timing blocks and exact result checks. All tested K<=N/2 cases
+favor grouping; all-distinct cases favor fallback. A conservative implementation
+experiment can remove the prefix probe while retaining N<16 and K<=N/2 gates.
+This recovers about 85.5 -> 23.0 ms for N=10,000/K=2,000 dominant-last and
+88.6 -> 56.0 ms for balanced K=5,000. It is not free: separate all-distinct
+N=10,000 controls show full preparation plus fallback 99.5 versus 93.3 ms
+(+6.7%, unfavorable in all four paired blocks). No overhead tolerance is agreed.
+Prototype timings exclude public/container checks; do not claim exact future
+public gains. No package implementation changed. The region N/2<K<N, enriched
+inputs, method overrides and metadata complexity are not settled by this small
+experiment. Keep the full benchmark rerun deferred per the user's instruction.
