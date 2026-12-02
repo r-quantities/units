@@ -205,3 +205,8 @@ penalty persist. Original unfavorable full-run results remain unchanged.
 
 The [small drop-dispatch experiment](drop-dispatch/README.md) tests a simple N/K
 rule, retained reuse gating and the cost of full preparation discarded on fallback.
+
+The [small arithmetic length-cutoff investigation](arithmetic-cutoffs/README.md)
+compares complete grouped/element-wise calls on short inputs and an empty/scalar
+bypass prototype. It supports retaining current arithmetic gates rather than
+adding a blanket larger cutoff; no package implementation changed.

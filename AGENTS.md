@@ -442,3 +442,23 @@ N=10,000 is 92.17->94.38 ms (+2.4%, overlapping ranges); retain the earlier
 unfavorable +6.7% discarded-preparation experiment. Raw validation outputs are
 in `/tmp/units-drop-dispatch-validation/`. No full benchmark rerun. Broader
 reverse-dependency checks remain required before a PR.
+
+### Arithmetic length-cutoff investigation (2026-12-02)
+
+Read-only controls in `tools/benchmark/arithmetic-cutoffs/` cover 112 plain-input
+N/K/workload cases with four balanced timing blocks and exact result checks.
+Homogeneous N=2 inputs benefit from grouping in six of seven measured workloads;
+matching-unit addition instead takes 48.9 versus 33.1 microseconds element-wise.
+At N=8/K=1, all seven workloads favor grouping (scaling 84 versus 383 microseconds).
+At K=N/2, matching-unit addition remains slower grouped through N=64 while
+conversion addition/scaling/other measured operations benefit. All-distinct
+inputs favor fallback; forced grouping worsens them. A larger blanket arithmetic
+length cutoff is not supported. Keep current arithmetic heuristics unless a
+separately measured improvement justifies a narrow change. Do not duplicate
+ordinary conversion/equality policy to create a mixed-only cost classifier.
+
+The prototype early empty/scalar max-length check saves only 0.02–0.16 us for
+empty cases and has mixed scalar results (-2.32 to +0.10 us elapsed change).
+This does not establish a worthwhile production improvement. Measurements are
+exploratory; no uncertainty arithmetic, subtraction, !=, or numeric-left division
+is included. No package code, heuristic, full benchmark or revdep work changed.
