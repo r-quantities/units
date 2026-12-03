@@ -132,13 +132,13 @@ set_units.mixed_units = function(x, value, ..., mode = "standard") {
         typeof(z) == "double" && length(z) == length(i) &&
         all(names(attributes(z)) %in% c("class", "units"))
       if (!plain(converted)) return(NULL)
-      # mixed_units.units() reparses the printable unit through its numeric
-      # constructor. Keep that ordinary assignment/normalization step, including
-      # registered set_units.numeric policy, before native scalar allocation.
-      rebuilt <- set_units(as.numeric(converted), as.character(units(converted)),
-                           mode = "standard")
-      if (!plain(rebuilt)) return(NULL)
-      out[i] <- mixed_reconstruct(as.numeric(rebuilt), units(rebuilt))
+      # Use the same public constructor as the legacy path. Its shared native
+      # assembly is already fast; normalization and method policy belong there.
+      rebuilt <- mixed_units(converted)
+      if (!identical(class(rebuilt), c("mixed_units", "list")) ||
+          length(rebuilt) != length(i) ||
+          !identical(names(attributes(rebuilt)), "class")) return(NULL)
+      out[i] <- unclass(rebuilt)
     }
     .as.mixed_units(out)
   }, warning = function(w) stop("use original conversion"),
@@ -317,7 +317,11 @@ Ops.mixed_units = function(e1, e2) {
         # Reject unexpected method results rather than discard their attributes.
         if (!identical(class(result), "units") ||
             !all(names(attributes(result)) %in% c("class", "units"))) return(NULL)
-        out[i] <- mixed_reconstruct(drop_units(result), units(result))
+        # Extract the already-computed result without another method dispatch:
+        # drop_units() could apply policy absent from the element-wise path.
+        values <- unclass(result)
+        attributes(values) <- NULL
+        out[i] <- mixed_reconstruct(values, attr(result, "units", exact = TRUE))
       }
     }
     # mapply() uses names from the first operand, padding with NA on recycling.

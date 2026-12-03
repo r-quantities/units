@@ -50,6 +50,20 @@ test_that("conversion retains ordinary numeric and units method policy", {
   expect_identical(as.numeric(expected), rep(400, 20))
 })
 
+test_that("conversion delegates to the public mixed numeric constructor", {
+  x <- mixed_units(rep(1, 20), "m")
+  ns <- asNamespace("units")
+  original <- getS3method("mixed_units", "numeric")
+  on.exit(registerS3method("mixed_units", "numeric", original, envir = ns))
+  method <- function(x, values, ...) original(x * 2, values, ...)
+  testthat::local_mocked_bindings(mixed_units.numeric = method, .package = "units")
+  registerS3method("mixed_units", "numeric", method, envir = ns)
+  expected <- units:::.mixed_set_units_legacy(x, "cm")
+  expect_identical(units:::.mixed_set_units_grouped(x, "cm"), expected)
+  expect_identical(set_units(x, "cm"), expected)
+  expect_identical(as.numeric(expected), rep(200, 20))
+})
+
 test_that("conversion diagnostics replay through the original method", {
   ns <- asNamespace("units")
   original <- getS3method("set_units", "units")

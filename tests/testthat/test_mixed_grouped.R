@@ -103,6 +103,25 @@ test_that("grouped arithmetic delegates to the registered units method", {
   expect_identical(diagnostics, rep("unit warning", 4))
 })
 
+test_that("arithmetic reconstruction does not apply extra drop policy", {
+  x <- mixed_units(rep(1, 20), "m")
+  ns <- asNamespace("units")
+  original <- getS3method("drop_units", "units")
+  on.exit(registerS3method("drop_units", "units", original, envir = ns))
+  calls <- 0L
+  method <- function(x) {
+    calls <<- calls + 1L
+    original(x) + 100
+  }
+  testthat::local_mocked_bindings(drop_units.units = method, .package = "units")
+  registerS3method("drop_units", "units", method, envir = ns)
+  expected <- elementwise_mixed(x, x, "+")
+  expect_identical(units:::.mixed_ops_grouped(x, x, "+"), expected)
+  expect_identical(x + x, expected)
+  expect_identical(as.numeric(expected), rep(2, 20))
+  expect_identical(calls, 0L)
+})
+
 test_that("quantities arithmetic remains element-wise with its errors intact", {
   skip_if_not_installed("quantities")
   requireNamespace("quantities")
