@@ -85,9 +85,10 @@ test_that("grouped arithmetic delegates to the registered units method", {
       if (warn) warning("unit warning")
       units:::.as.units(rep(42, length(e1)), units(e1))
     }
-    testthat::local_mocked_bindings(Ops.units = method, .package = "units")
-    registerS3method("Ops", "units", method, envir = ns)
-    force(expr)
+    with_units_bindings(Ops.units = method, .expr = {
+      registerS3method("Ops", "units", method, envir = ns)
+      force(expr)
+    })
   }
   x <- mixed_units(1:100, rep(c("m", "s"), 50))
   # The override deliberately accepts a bare operand for +. No copied guard
@@ -113,13 +114,14 @@ test_that("arithmetic reconstruction does not apply extra drop policy", {
     calls <<- calls + 1L
     original(x) + 100
   }
-  testthat::local_mocked_bindings(drop_units.units = method, .package = "units")
-  registerS3method("drop_units", "units", method, envir = ns)
-  expected <- elementwise_mixed(x, x, "+")
-  expect_identical(units:::.mixed_ops_grouped(x, x, "+"), expected)
-  expect_identical(x + x, expected)
-  expect_identical(as.numeric(expected), rep(2, 20))
-  expect_identical(calls, 0L)
+  with_units_bindings(drop_units.units = method, .expr = {
+    registerS3method("drop_units", "units", method, envir = ns)
+    expected <- elementwise_mixed(x, x, "+")
+    expect_identical(units:::.mixed_ops_grouped(x, x, "+"), expected)
+    expect_identical(x + x, expected)
+    expect_identical(as.numeric(expected), rep(2, 20))
+    expect_identical(calls, 0L)
+  })
 })
 
 test_that("quantities arithmetic remains element-wise with its errors intact", {

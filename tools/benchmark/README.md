@@ -210,3 +210,7 @@ The [small arithmetic length-cutoff investigation](arithmetic-cutoffs/README.md)
 compares complete grouped/element-wise calls on short inputs and an empty/scalar
 bypass prototype. It supports retaining current arithmetic gates rather than
 adding a blanket larger cutoff; no package implementation changed.
+
+[Patch-review fixes](review-fixes/README.md) records restored arithmetic and
+constructor delegation, the base-R test binding helper retaining testthat 3.0.0,
+final package/compatibility/quantities checks and focused conversion overhead.

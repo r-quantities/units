@@ -462,3 +462,34 @@ empty cases and has mixed scalar results (-2.32 to +0.10 us elapsed change).
 This does not establish a worthwhile production improvement. Measurements are
 exploratory; no uncertainty arithmetic, subtraction, !=, or numeric-left division
 is included. No package code, heuristic, full benchmark or revdep work changed.
+
+### Patch-review fixes and testthat compatibility (2026-12-03)
+
+The review's delegation mismatches are fixed. Arithmetic reconstruction extracts
+already-computed raw values/units attributes after shape guards, without an extra
+drop_units method call. Conversion delegates to public mixed_units(converted),
+sharing constructor normalization and native assembly; custom mixed numeric
+constructor policy affects both grouped and legacy paths. Regression tests cover
+both formerly divergent results.
+
+The user prefers keeping testthat >=3.0.0. The temporary minimum bump was reverted;
+all 13 new local_mocked_bindings calls now use tests/testthat/helper-bindings.R,
+a scoped base-R helper restoring namespace functions and lock states on return,
+error and nested use. S3 registrations remain explicitly managed by tests. No
+new dependency, deprecated mocking API or skipped override test was introduced.
+Six affected files (254 expectations) pass with testthat 3.0.0 on host R 4.5.2;
+its archived bundled C++ framework needed isolated modern-compiler adjustments,
+documented in tools/benchmark/review-fixes/README.md. Its R APIs remain unchanged.
+Do not claim the archived framework builds unmodified on modern R/platforms.
+
+Final validation: 1,155 host and 1,159 Linux expectations pass without skips;
+231 compatibility cases match unchanged main on R 4.5.2/R 4.6.2. Package checks
+have no errors/notes and known warnings only (three host, two Linux). Released
+quantities 0.2.4 checks cleanly with 725 expectations, no skips. Raw outputs live
+in /tmp/units-review-final/; broader revdep checks remain pending before a PR.
+Focused installed before/after/after/before conversion controls retain additional
+public-constructor delegation costs: about +4–8% (0.009 ms scalar through
+54.352 ms at 10,000 values/2,000 pairs). The unchanged quantities fallback has
+context-sensitive favorable timings; do not claim a new optimization there.
+No full benchmark rerun. See tools/benchmark/review-fixes/ for timing rows,
+source hashes, exact validation and archived-framework limitations.

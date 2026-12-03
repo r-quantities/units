@@ -43,13 +43,14 @@ test_that("scalar allocation remains protected during garbage collection", {
 test_that("grouped arithmetic uses native reconstruction once per unit pair", {
   original <- units:::mixed_reconstruct
   calls <- 0L
-  testthat::local_mocked_bindings(mixed_reconstruct = function(values, unit) {
+  with_units_bindings(mixed_reconstruct = function(values, unit) {
     calls <<- calls + 1L
     original(values, unit)
-  }, .package = "units")
-  x <- mixed_units(1:100, rep(c("m", "s"), 50))
-  calls <- 0L # Construction now shares the native allocator; isolate arithmetic.
-  expect_identical(x * 2, units:::.as.mixed_units(
-    mapply(function(a, b) a * b, x, 2, SIMPLIFY = FALSE)))
-  expect_identical(calls, 2L)
+  }, .expr = {
+    x <- mixed_units(1:100, rep(c("m", "s"), 50))
+    calls <- 0L # Construction now shares the native allocator; isolate arithmetic.
+    expect_identical(x * 2, units:::.as.mixed_units(
+      mapply(function(a, b) a * b, x, 2, SIMPLIFY = FALSE)))
+    expect_identical(calls, 2L)
+  })
 })

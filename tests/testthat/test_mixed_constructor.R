@@ -52,12 +52,13 @@ test_that("construction delegates ordinary numeric policy and replays diagnostic
     out <- original(x,value,...,mode=mode)
     units:::.as.units(as.numeric(out)*2,units(out))
   }
-  testthat::local_mocked_bindings(set_units.numeric=method,.package="units")
-  registerS3method("set_units","numeric",method,envir=ns)
-  expect_identical(mixed_units(x),legacy_from_units(x))
-  expect_identical(calls,c(100L,100L))
-  warn <- TRUE
-  expect_warning(mixed_units(x),"constructor warning")
+  with_units_bindings(set_units.numeric=method, .expr = {
+    registerS3method("set_units","numeric",method,envir=ns)
+    expect_identical(mixed_units(x),legacy_from_units(x))
+    expect_identical(calls,c(100L,100L))
+    warn <- TRUE
+    expect_warning(mixed_units(x),"constructor warning")
+  })
 })
 
 test_that("ordinary-units construction retains public numeric constructor delegation", {
@@ -66,8 +67,9 @@ test_that("ordinary-units construction retains public numeric constructor delega
   on.exit(registerS3method("mixed_units","numeric",original,envir=ns))
   calls <- 0L
   method <- function(x,values,...) {calls <<- calls+1L; original(x,values,...)}
-  testthat::local_mocked_bindings(mixed_units.numeric=method,.package="units")
-  registerS3method("mixed_units","numeric",method,envir=ns)
-  mixed_units(set_units(1:10,m))
-  expect_identical(calls,1L)
+  with_units_bindings(mixed_units.numeric=method, .expr = {
+    registerS3method("mixed_units","numeric",method,envir=ns)
+    mixed_units(set_units(1:10,m))
+    expect_identical(calls,1L)
+  })
 })

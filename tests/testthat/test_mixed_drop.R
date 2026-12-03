@@ -19,11 +19,12 @@ test_that("drop_units delegates to the ordinary registered method", {
     calls <<- c(calls, length(x))
     original(x) * if (identical(units(x), units(as_units("m")))) 2 else 3
   }
-  testthat::local_mocked_bindings(drop_units.units=method, .package="units")
-  registerS3method("drop_units", "units", method, envir=ns)
-  x <- mixed_units(rep(1,100),rep(c("m","s"),50))
-  expect_identical(drop_units(x), rep(c(2,3),50))
-  expect_identical(calls,c(50L,50L))
+  with_units_bindings(drop_units.units=method, .expr = {
+    registerS3method("drop_units", "units", method, envir=ns)
+    x <- mixed_units(rep(1,100),rep(c("m","s"),50))
+    expect_identical(drop_units(x), rep(c(2,3),50))
+    expect_identical(calls,c(50L,50L))
+  })
 })
 
 test_that("unsupported drop_units results retain scalar simplification", {
@@ -32,11 +33,12 @@ test_that("unsupported drop_units results retain scalar simplification", {
   on.exit(registerS3method("drop_units", "units", original, envir=ns))
   x <- mixed_units(rep(1,100),"m")
   method <- function(x) rep(42L,length(x))
-  testthat::local_mocked_bindings(drop_units.units=method, .package="units")
-  registerS3method("drop_units", "units", method, envir=ns)
-  expect_null(units:::.mixed_drop_units_grouped(x))
-  expect_identical(drop_units(x),sapply(x,drop_units))
-  expect_type(drop_units(x),"integer")
+  with_units_bindings(drop_units.units=method, .expr = {
+    registerS3method("drop_units", "units", method, envir=ns)
+    expect_null(units:::.mixed_drop_units_grouped(x))
+    expect_identical(drop_units(x),sapply(x,drop_units))
+    expect_type(drop_units(x),"integer")
+  })
 })
 
 test_that("drop_units diagnostics replay in element order", {
@@ -45,16 +47,17 @@ test_that("drop_units diagnostics replay in element order", {
   on.exit(registerS3method("drop_units", "units", original, envir=ns))
   x <- mixed_units(rep(1,100),rep(c("m","s"),50))
   method <- function(x) {warning("drop warning"); message("drop message"); original(x)}
-  testthat::local_mocked_bindings(drop_units.units=method,.package="units")
-  registerS3method("drop_units","units",method,envir=ns)
-  capture <- function(f) {
-    diagnostics <- character()
-    result <- withCallingHandlers(f(),
-      warning=function(w) {diagnostics <<- c(diagnostics,conditionMessage(w)); invokeRestart("muffleWarning")},
-      message=function(m) {diagnostics <<- c(diagnostics,conditionMessage(m)); invokeRestart("muffleMessage")})
-    list(result=result,diagnostics=diagnostics)
-  }
-  expect_identical(capture(function() drop_units(x)),capture(function() sapply(x,drop_units)))
+  with_units_bindings(drop_units.units=method, .expr = {
+    registerS3method("drop_units","units",method,envir=ns)
+    capture <- function(f) {
+      diagnostics <- character()
+      result <- withCallingHandlers(f(),
+        warning=function(w) {diagnostics <<- c(diagnostics,conditionMessage(w)); invokeRestart("muffleWarning")},
+        message=function(m) {diagnostics <<- c(diagnostics,conditionMessage(m)); invokeRestart("muffleMessage")})
+      list(result=result,diagnostics=diagnostics)
+    }
+    expect_identical(capture(function() drop_units(x)),capture(function() sapply(x,drop_units)))
+  })
 })
 
 test_that("drop_units fallback retains rich or nonscalar elements", {
@@ -93,12 +96,13 @@ test_that("drop_units retains short-list and full-list reuse gates", {
   distinct <- units:::.as.mixed_units(elements)
   expect_null(units:::.mixed_drop_units_grouped(distinct))
   expect_identical(drop_units(distinct),sapply(distinct,drop_units))
-  testthat::local_mocked_bindings(.mixed_drop_units_grouped=function(x)
-    stop("short lists must bypass grouping"),.package="units")
-  for(n in c(0L,1L,10L,15L)) {
-    z <- mixed_units(seq_len(n),rep_len(c("m","s"),n))
-    expect_identical(drop_units(z),sapply(z,drop_units))
-  }
+  with_units_bindings(.mixed_drop_units_grouped=function(x)
+    stop("short lists must bypass grouping"), .expr = {
+    for(n in c(0L,1L,10L,15L)) {
+      z <- mixed_units(seq_len(n),rep_len(c("m","s"),n))
+      expect_identical(drop_units(z),sapply(z,drop_units))
+    }
+  })
 })
 
 test_that("drop_units agrees with scalar dropping across the short-list boundary", {

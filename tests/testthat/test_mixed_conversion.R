@@ -38,16 +38,17 @@ test_that("conversion retains ordinary numeric and units method policy", {
     out <- original(x, value, ..., mode = mode)
     units:::.as.units(as.numeric(out) * 2, units(out))
   }
-  testthat::local_mocked_bindings(set_units.numeric = method, .package = "units")
-  registerS3method("set_units", "numeric", method, envir = ns)
-  # Build outside the overridden constructor so this test isolates conversion.
-  x <- units:::.as.mixed_units(rep(list(units:::.as.units(1, units(as_units("m")))), 20))
-  expected <- units:::.mixed_set_units_legacy(x, "cm")
-  expected_calls <- calls
-  calls <- integer()
-  expect_identical(set_units(x, "cm"), expected)
-  expect_identical(calls, expected_calls)
-  expect_identical(as.numeric(expected), rep(400, 20))
+  with_units_bindings(set_units.numeric = method, .expr = {
+    registerS3method("set_units", "numeric", method, envir = ns)
+    # Build outside the overridden constructor so this test isolates conversion.
+    x <- units:::.as.mixed_units(rep(list(units:::.as.units(1, units(as_units("m")))), 20))
+    expected <- units:::.mixed_set_units_legacy(x, "cm")
+    expected_calls <- calls
+    calls <- integer()
+    expect_identical(set_units(x, "cm"), expected)
+    expect_identical(calls, expected_calls)
+    expect_identical(as.numeric(expected), rep(400, 20))
+  })
 })
 
 test_that("conversion delegates to the public mixed numeric constructor", {
@@ -56,12 +57,13 @@ test_that("conversion delegates to the public mixed numeric constructor", {
   original <- getS3method("mixed_units", "numeric")
   on.exit(registerS3method("mixed_units", "numeric", original, envir = ns))
   method <- function(x, values, ...) original(x * 2, values, ...)
-  testthat::local_mocked_bindings(mixed_units.numeric = method, .package = "units")
-  registerS3method("mixed_units", "numeric", method, envir = ns)
-  expected <- units:::.mixed_set_units_legacy(x, "cm")
-  expect_identical(units:::.mixed_set_units_grouped(x, "cm"), expected)
-  expect_identical(set_units(x, "cm"), expected)
-  expect_identical(as.numeric(expected), rep(200, 20))
+  with_units_bindings(mixed_units.numeric = method, .expr = {
+    registerS3method("mixed_units", "numeric", method, envir = ns)
+    expected <- units:::.mixed_set_units_legacy(x, "cm")
+    expect_identical(units:::.mixed_set_units_grouped(x, "cm"), expected)
+    expect_identical(set_units(x, "cm"), expected)
+    expect_identical(as.numeric(expected), rep(200, 20))
+  })
 })
 
 test_that("conversion diagnostics replay through the original method", {
@@ -72,10 +74,11 @@ test_that("conversion diagnostics replay through the original method", {
     warning("conversion warning")
     original(x, value, ..., mode = mode)
   }
-  testthat::local_mocked_bindings(set_units.units = method, .package = "units")
-  registerS3method("set_units", "units", method, envir = ns)
-  x <- mixed_units(rep(1, 20), "m")
-  expect_warning(set_units(x, "cm"), "conversion warning")
+  with_units_bindings(set_units.units = method, .expr = {
+    registerS3method("set_units", "units", method, envir = ns)
+    x <- mixed_units(rep(1, 20), "m")
+    expect_warning(set_units(x, "cm"), "conversion warning")
+  })
 })
 
 test_that("quantities conversion retains legacy errors behavior", {
@@ -104,9 +107,10 @@ test_that("ordinary conversion policy can accept a different target dimension", 
   on.exit(registerS3method("set_units", "units", original, envir = ns))
   method <- function(x, value, ..., mode)
     units:::.as.units(rep(42, length(x)), units(x))
-  testthat::local_mocked_bindings(set_units.units = method, .package = "units")
-  registerS3method("set_units", "units", method, envir = ns)
-  x <- mixed_units(rep(1, 20), "m")
-  expect_identical(set_units(x, "s"), units:::.mixed_set_units_legacy(x, "s"))
-  expect_identical(as.numeric(set_units(x, "s")), rep(42, 20))
+  with_units_bindings(set_units.units = method, .expr = {
+    registerS3method("set_units", "units", method, envir = ns)
+    x <- mixed_units(rep(1, 20), "m")
+    expect_identical(set_units(x, "s"), units:::.mixed_set_units_legacy(x, "s"))
+    expect_identical(as.numeric(set_units(x, "s")), rep(42, 20))
+  })
 })
