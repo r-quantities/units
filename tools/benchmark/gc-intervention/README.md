@@ -1,7 +1,7 @@
-# Full-GC boundary intervention — prepared, not measured
+# Full-GC boundary intervention — complete
 
-No measurement run has been launched. Production code, existing heuristics and
-prior diagnostic results are unchanged. This follows the context-preserving
+The authorized eight-process measurement is complete. Production code, existing
+heuristics and prior diagnostic results are unchanged. This follows the context-preserving
 multiplication study: candidate fallback can stay slow when preparation is bypassed,
 while one full collection was followed by near-main iteration times.
 
@@ -145,3 +145,70 @@ All R files parse, the launcher passes shell syntax validation, and the supervis
 compiles. [Source hashes](source-hashes.csv) identify this prepared implementation.
 No experimental full collection, target timing, daemon signal or measurement
 process has been executed. No production code or dependency was changed.
+
+## Measurement launched (2026-12-03)
+
+The user authorized the run. AC power was confirmed. Preflight found the current
+mediaanalysisd process (PID 88796) at about 173% reported CPU; the supervisor
+verified its identity, paused it (state T) and started process one/main/no-GC.
+The approved restoration/cleanup policy remains active. All preparation checks
+were already complete; no production code or dependency changed.
+
+Outputs: raw/measurement-1; driver: raw/measurement-1-driver.log. The supervisor
+PID, STAGE and supervisor.jsonl are inside that output directory. Execution
+session 10222. All eight fresh processes, telemetry and automatic summaries are
+queued. Do not start overlapping checks or measurements. If stopping is needed,
+send SIGTERM to the recorded supervisor PID and verify daemon restoration;
+preserve the partial attempt and use a new directory for any repeat.
+
+
+## Completed findings
+
+All eight processes finished successfully in about 33 minutes, with exact target
+results matching the ordinary reference and saved main fixture. The supervisor
+restored mediaanalysisd (PID 88796); its CPU time stayed 32:15.43 throughout the
+pause. No measurement process remains active.
+
+Primary first-call measurements, milliseconds, medians of two fresh processes:
+
+| Condition | Main | Candidate | Candidate/main overhead |
+|---|---:|---:|---:|
+| No explicit collection | 485.5 | 813.0 | +67.5% |
+| Full collection before call | 475.5 | 494.0 | +3.9% |
+
+Individual first calls are main/no-GC 463/508 ms; candidate/no-GC 809/817 ms;
+main/full-GC 479/472 ms; candidate/full-GC 498/490 ms. Both candidate repeats
+show the same direction. Two observations per condition are not a significance
+test or a universal overhead bound.
+
+The full collection itself costs 2.6125 seconds on candidate and 2.8615 seconds
+on main (aggregate medians). Combined collection plus first multiplication costs
+3.1065 seconds candidate and 3.3370 seconds main. This is more expensive than
+performing the uncollected first call; forcing GC is not proposed for production.
+
+The first candidate/no-GC calls spend only 16/18 ms in GC while taking 809/817 ms.
+Their excess elapsed time is therefore not simply a longer collection pause
+inside the multiplication. The prior full collection changes a state affecting
+subsequent execution. Possible coupled effects include heap/generation state,
+allocation behavior, finalization and native resources; this experiment does
+not isolate the mechanism. It does support a causal role for the explicit
+collection in reducing this particular reproduced penalty, beyond a correlation
+with one accidental level-2 GC in the earlier diagnostic.
+
+Secondary repeated-call medians are candidate/no-GC 839.6 ms, candidate/full-GC
+497.6 ms, main/no-GC 545.5 ms, main/full-GC 484.3 ms. Retain the individual
+observations and GC levels: these follow the first call and allocation-profile
+call, and are not interchangeable with the primary measurement.
+
+The remaining roughly 18.5 ms candidate/main difference after full collection
+is similar in magnitude to previously measured preparation/partition work, but
+those components were measured in another experiment; do not claim an exact
+additive decomposition. No production threshold change, forced collection,
+additional benchmark or evidence cleanup has been performed following this run.
+Further profiling would be needed to identify which accumulated resources cause
+the slow fallback and whether the package can avoid that state economically.
+
+[Individual observations](individual-runs.csv), [summary](summary.csv). Detailed
+per-iteration GC/time records, replay traces, telemetry and restoration log are
+preserved in ignored raw/measurement-1/. All unfavorable observations and the
+explicit collection cost remain available.

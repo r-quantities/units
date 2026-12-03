@@ -731,3 +731,46 @@ benchmark-process termination fails. It has not been run. Budget around half an
 hour plus margin; the previous diagnostic took 35 minutes, and this plan has
 more slower main-prefix replays. Preserve interrupted attempts and use fresh
 processes/output directories. Do not start the full intervention automatically.
+
+### Full-GC intervention launched (2026-12-03)
+
+The user said "ok, go". AC power was verified. The current mediaanalysisd PID
+88796 showed about 173% CPU; under the existing explicit authorization the new
+supervisor verified identity, paused it (state T) and launched the eight-process
+GC intervention. Execution session 10222; container-free local R processes.
+Output/STAGE/supervisor.pid/supervisor.jsonl under
+ tools/benchmark/gc-intervention/raw/measurement-1; driver log adjacent. User
+source libraries remain frozen main d01bffe/candidate 5648f334. All first-call,
+collection-cost and secondary-repeat measurements are automatic, followed by
+summary generation. No production code/heuristic changes or overlapping work.
+
+Wait for all eight processes and verify supervisor daemon-restoration event
+before reporting completion. SIGTERM to the recorded supervisor PID stops the
+benchmark process group and triggers protected restoration if the user requests
+another stop. Do not silently resume an interrupted process or overwrite this
+attempt. Expected runtime roughly 30–40 minutes, subject to prefix replay cost.
+
+### Full-GC intervention complete (2026-12-03)
+
+All eight processes completed successfully in about 33 minutes. mediaanalysisd
+was restored; CPU time unchanged during suspension (32:15.43), supervisor exit0.
+Nothing remains running. Exact target/reference/main-snapshot checks pass.
+Results: tools/benchmark/gc-intervention/README.md, individual-runs.csv, summary.csv;
+raw traces, iteration/GC records and restoration log remain ignored.
+
+First-call medians: no explicit GC main485.5/candidate813.0 ms (+67.5%);
+full-GC main475.5/candidate494.0 ms (+3.9%). Individual candidate calls809/817 ms
+without versus498/490 ms after collection. Full collection costs candidate2.6125s
+and main2.8615s; combined collection+first call3.1065/3.3370s. Keep these costs;
+do not propose forced GC as a production performance fix. Candidate no-GC calls
+spend only16/18ms collecting, so their excess runtime is not simply a GC pause
+inside the call. The intervention supports a causal role of accumulated heap/
+GC/resource state, without isolating generations, allocation, finalization/native
+resources or another coupled mechanism. Only two observations per condition.
+
+Secondary medians: candidate no-GC839.6/full-GC497.6 ms; main no-GC545.5/full-GC
+484.3 ms. Preserve per-iteration observations and distinguish these later repeated
+calls from primary first-call results. Residual post-GC overhead resembles earlier
+preparation cost in magnitude, but cross-experiment component timings are not an
+exact decomposition. No production change, further run, uniform-overhead claim
+or cleanup was performed. Await discussion of scope/mechanism before more work.
