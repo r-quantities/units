@@ -1,0 +1,11 @@
+package,units,log,failed,warnings,skipped,passed
+ECOTOXr,candidate,testthat.Rout.fail,1,0,15,55
+ECOTOXr,main,testthat.Rout.fail,1,0,15,55
+EmissV,candidate,testthat.Rout,0,0,0,18
+EmissV,main,testthat.Rout,0,0,0,18
+PKbioanalysis,candidate,testthat.Rout,0,0,25,155
+PKbioanalysis,main,testthat.Rout,0,0,25,155
+constructive,candidate,testthat.Rout.fail,4,0,26,503
+constructive,main,testthat.Rout.fail,4,0,26,503
+quantities,candidate,testthat.Rout,0,0,0,725
+quantities,main,testthat.Rout,0,0,0,725

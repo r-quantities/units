@@ -509,3 +509,86 @@ On user instruction to resume, remove STOP/PAUSED and relaunch the same ignored
 input/run.R with the same source archive and existing retry image, preserving
 completed entries. Do not initialize a new source into this database. Benchmark
 rerun and eventual evidence cleanup remain deferred until validation is finished.
+
+### Final-candidate revdep run resumed (2026-12-03)
+
+The user authorized resumption. The database passed integrity_check (92 done,
+73 queued), STOP/PAUSED were removed, and the same frozen 742f045 source and
+retry image resumed the queue without resetting completed entries. Container:
+units-final-revdep-20261203; attached execution session 21120. Current output:
+revdep/checks/list-optimization/final-20261203/resume.log, preserving run.log.
+The stop-file scheduler mechanism remains available if another stop is requested.
+After bulk completion, EmissV still needs its separate paired check and flagged
+results need triage against unchanged main. Do not start the full benchmark until
+validation is finished and the user has stable power, as agreed.
+
+### Second final-revdep commute stop (2026-12-03)
+
+The user requested another stop. The container was already gone: resume.log ends
+in untar2 "incomplete block on file" (infrastructure failure), not a graceful
+pause. STOP is present, and no validation/benchmark work is running. SQLite
+integrity_check is ok: 101/165 complete paired comparisons, 64 queued, 202 saved
+individual checks. Partial summary refreshed under revdep/list-optimization/final-20261203/.
+Read-only inspection identified incomplete prioritizr_9.0.1.tar.gz and
+qatarcars_1.1.0.tar.gz downloads in the ignored scratch checks cache. On the next
+user-authorized resume, preserve/quarantine these and fetch verified replacements
+before resuming the same frozen candidate/database. Do not reset completed
+checks, attribute extraction failures to the optimization, or restart during the
+commute. EmissV and final flagged-result triage remain pending.
+
+### Final-revdep connection recovery and resumption (2026-12-03)
+
+The user returned to power/internet, authorizing continuation. Database integrity
+remained ok (101 done, 64 queued). All cached tar archives were inspected; only
+prioritizr 9.0.1 and qatarcars 1.1.0 were incomplete. Originals are preserved in
+the ignored final-20261203/incomplete-downloads/ directory; replacement CRAN
+archives passed complete tar reads and matched the saved PACKAGES MD5 metadata.
+STOP/PAUSED were removed and the same frozen source/database/retry image resumed.
+Container units-final-revdep-20261203, execution session 17207; output resume-2.log.
+No benchmark started. EmissV follow-up and final flag triage remain pending.
+
+### Final-revdep bulk complete; targeted follow-ups running (2026-12-03)
+
+The repaired bulk run completed all 165 paired checks and wrote reports.
+Candidate statuses: 142 OK, 20 ERROR, two NOTE, one WARNING; released baseline:
+141 OK, 20 ERROR, three NOTE, one WARNING. Bulk-summary.csv and diagnostic/skips
+summaries are in revdep/list-optimization/final-20261203/. The 18 shared-error
+packages have identical captured error texts across versions. Only PKbioanalysis,
+WISP.data, AISanalyze and tinyVAST differ in captured diagnostics; the latter two
+fail on released only, with tinyVAST showing compiler OOM. Candidate-only flags:
+PKbioanalysis shared samples.db lock and WISP.data installation registration.
+Do not claim final validation until their isolated repeats are reviewed.
+
+Sequential main d01bffe/frozen-candidate 742f045 follow-ups are now running for
+PKbioanalysis, WISP.data, quantities, constructive, hydraulics, ECOTOXr and EmissV.
+Container units-final-followups-20261203; execution session 24389; ignored
+input/followups.R, followups.log and targeted/summary.csv under the same scratch
+final-20261203 directory. Tarballs verified against saved CRAN MD5 metadata;
+units libraries and HOME/XDG directories isolated. Follow-up runner checkpoints
+individual results and checks STOP between jobs. No benchmark started.
+
+### Final-candidate reverse-dependency validation complete (2026-12-03)
+
+All 165 bulk comparisons plus separate EmissV are complete for frozen candidate
+742f045. Seven paired follow-ups against unchanged main d01bffe are complete;
+no new failure was traced to this optimization. PKbioanalysis's candidate-only
+bulk DuckDB lock disappears in isolated sequential checks: both sides have no
+errors/warnings and the same NOTE (155 passing expectations, 25 skips).
+WISP.data's registration failure reproduces on main with the same Nephelometric
+Turbidity Unit diagnostic. quantities (725 expectations, zero skips), hydraulics
+and EmissV (18 expectations, zero skips) check cleanly on both sides. Constructive
+has identical captured failures (four failed expectations, 503 passes, 26 skips).
+ECOTOXr has identical test/vignette errors (external-site UTF-8 and missing SVGs),
+with 15 database-dependent skips per version. Preserve these coverage limits.
+
+Final summaries, diagnostics, test skips/counts, tarball metadata and sessions
+are in revdep/list-optimization/final-20261203/. Raw RDS/logs/libraries remain
+ignored under revdep/checks/list-optimization/final-20261203/targeted/ and the
+bulk scratch tree. All seven paired diagnostic lists are identical except
+WISP.data's log path; its underlying error is the same. No validation containers
+remain active. Next: a full balanced benchmark while otherwise idle on stable
+power, then the agreed evidence/PR cleanup; do not clean exploratory evidence
+before that sequence completes. The user identified concurrent computer work as
+a likely confounder in the earlier full benchmark. If a controlled full rerun
+does not reproduce those slowdowns, archive the disturbed runs outside the PR's
+primary evidence with an explicit exclusion reason, retaining controlled regressions.
