@@ -493,3 +493,19 @@ public-constructor delegation costs: about +4–8% (0.009 ms scalar through
 context-sensitive favorable timings; do not claim a new optimization there.
 No full benchmark rerun. See tools/benchmark/review-fixes/ for timing rows,
 source hashes, exact validation and archived-framework limitations.
+
+### Final-candidate revdep run paused for commute (2026-12-03)
+
+At the user's explicit departure request, the final-candidate broad run drained
+cleanly via its STOP scheduler hook and exited normally. Container
+units-final-revdep-20261203 is stopped; no forceful termination was needed.
+Frozen source 742f045f6d320b613892cb697e857beef3b0bf43. The new SQLite database
+at revdep/checks/list-optimization/final-20261203/candidate/revdep/data.sqlite
+passes integrity_check: 92/165 bulk package comparisons complete, 73 pending,
+184 individual checks saved. EmissV still needs its separate paired check.
+Partial summaries are in revdep/list-optimization/final-20261203/; failures and
+other flags are not yet triaged and do not support a final compatibility claim.
+On user instruction to resume, remove STOP/PAUSED and relaunch the same ignored
+input/run.R with the same source archive and existing retry image, preserving
+completed entries. Do not initialize a new source into this database. Benchmark
+rerun and eventual evidence cleanup remain deferred until validation is finished.
