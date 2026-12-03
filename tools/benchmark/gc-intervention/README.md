@@ -5,6 +5,10 @@ heuristics and prior diagnostic results are unchanged. This follows the context-
 multiplication study: candidate fallback can stay slow when preparation is bypassed,
 while one full collection was followed by near-main iteration times.
 
+Read the [completed findings](#completed-findings) for the outcome. Preparation
+and launch notes below are historical. The user agreed to retain the extreme-case
+limitation and stop deeper investigation for this PR; no further run is queued.
+
 ## Controlled experiment
 
 Eight independent fresh R processes replay the same recorded prefix as the
@@ -113,8 +117,8 @@ python3 tools/benchmark/gc-intervention/supervise.py MEDIAANALYSIS_PID \
 Alternatively run run.sh with those seven arguments when daemon suspension is
 unnecessary; use a temporary caffeinate -i assertion. Timing refuses battery power
 and an existing STARTED directory. No signal is sent and no daemon is paused
-merely by preparing/validating these scripts. The real measurement output directory
-has not been created. Allow roughly half an hour plus margin for prefix replay;
+merely by preparing/validating these scripts. At preparation time the real measurement output directory
+had not yet been created; the completed attempt is recorded below. Allow roughly half an hour plus margin for prefix replay;
 the previous ten-process diagnostic took about 35 minutes. This eight-process
 plan has more main-prefix replays, so a shorter duration is not guaranteed.
 

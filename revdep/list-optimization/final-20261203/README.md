@@ -38,8 +38,10 @@ the seven follow-ups explicitly use unchanged main d01bffe.
 [follow-up session](targeted-session.txt).
 
 Raw logs, RDS objects and installed libraries remain in the ignored scratch
-output described below. No validation containers are running. The stable-power,
-otherwise-idle full benchmark remains the next task, before the agreed cleanup.
+output described below. No validation containers are running. The subsequent
+full benchmark and focused diagnostics are also complete; see the
+[benchmark guide](../../../tools/benchmark/README.md) for results and caveats.
+The next agreed steps are consolidation/tagging and then PR cleanup.
 
 ## Run record
 

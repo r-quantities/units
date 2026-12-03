@@ -1,23 +1,95 @@
-# Mixed-units compatibility experiment
+# List-based mixed_units: benchmark and investigation guide
 
-The separate [unit-discovery study](baseline/unit-discovery/README.md) compares
-pure-R and temporary native prototypes without changing package implementation.
-The [structural-arithmetic experiment](structural-arithmetic/README.md) records
-the first package implementation, whole-operation results and validation.
-The [reconstruction experiment](reconstruction-results/README.md) benchmarks a
-native scalar constructor without changing package sources.
-The [integrated reconstruction](reconstruction-integrated/README.md) records its
-package integration, validation and installed before/after controls.
-The [conversion rewrite](conversion-results/README.md) records direct-list
-assembly, structural preparation, native reconstruction and fallback caveats.
-The [drop-units rewrite](drop-results/README.md) records grouped ordinary-method
-delegation and conservative fallback tradeoffs.
-The [shared constructor reconstruction](constructor-results/README.md) retains
-normalization and public numeric-method delegation while using native assembly.
-The [as_units investigation](as-units-investigation/README.md) profiles the existing
-concatenation path and records an exploratory prototype without package changes.
-The compatibility runner now contains 231 cases, including expanded conversion,
-drop-units and constructor coverage.
+This is the entry point to the full experimental archive. It separates final
+implementation/evidence from earlier prototypes and intermediate measurements.
+The smaller PR-facing documentation will be prepared during the agreed cleanup;
+no investigation is removed by this reorganization.
+
+## Current outcome
+
+The implementation keeps list-of-scalar-units storage and the public API.
+Structural discovery and scalar reconstruction use the existing Rcpp dependency;
+ordinary R methods retain arithmetic/conversion policy. Unsupported shapes and
+metadata retain existing paths. Arithmetic groups by actual operand-unit pairs;
+dropping units uses full classification, with an N<16 bypass and K<=N/2 gate.
+Arithmetic retains its existing reuse gate after the short-input investigation.
+
+Validation is complete: package suites/checks on R 4.5/R 4.6, all 231 compatibility
+cases with no optional skips, matching 306-workload results in all four full runs,
+and 166 reverse dependencies attempted with no new failure traced to the change.
+Package/revdep failures, warnings and skips remain documented; this is not a
+claim of universal compatibility or that every dependency's check is clean.
+
+The latest full comparison finds large few-unit gains: at 10,000 elements/eight
+types, approximately 171x scaling, 134x addition, 32x construction, 11x conversion
+and 61x dropping. It also retains regressions. Telemetry detected macOS background
+CPU work despite user idleness, so that comparison is not interference-free.
+The many-type shuffled multiplication case has almost no pair reuse and remains
+an unfavorable complete-operation result. Controlled follow-ups with the daemon
+paused show sensitivity to accumulated heap/GC state: an explicit full collection
+narrows the first-call gap, but costs seconds itself. No forced GC was added to
+production. The user agreed to document this extreme case as a limitation and
+stop deeper investigation for this PR. No uniform overhead bound is claimed.
+
+## Start here
+
+1. [Latest full comparison](final-comparison-20261203/README.md): final implementation,
+   complete-call timing/allocation/GC tables, individual runs and background-CPU caveat.
+2. [Final reverse-dependency validation](../../revdep/list-optimization/final-20261203/README.md):
+   165 bulk comparisons plus EmissV, main/candidate follow-ups, existing failures and skips.
+3. [Patch-review fixes](review-fixes/README.md): delegation regressions fixed,
+   final package/compatibility checks, testthat 3.0.0 workaround and conversion overhead.
+4. [Context-preserving multiplication diagnostic](multiplication-context/README.md),
+   then [full-GC intervention](gc-intervention/README.md): why earlier fallback
+   selection does not explain the large penalty, and what the collection intervention
+   establishes without identifying the exact mechanism. Both studies are complete.
+5. [Maintainer reply draft](../../maintainer-reply-draft.md): the proposed GitHub
+   response, including the final validation result and concise performance caveats.
+
+The full comparison uses main d01bffe and candidate 5648f334. Final revdep checks
+use frozen candidate 742f045, whose production code/tests match that benchmark
+candidate; intervening changes are documentation/evidence. Follow-ups use the
+same installed benchmark libraries. Each report identifies its own source and
+reference version: do not multiply speedups across studies or present older
+prototype measurements as final-candidate results.
+
+## Investigation index
+
+“Integrated” identifies an implementation milestone, not a promise that its
+original timings describe the current package. Read each report's revision and
+limitations. Earlier unfavorable/interrupted observations are preserved separately.
+
+| Study | Question / finding | Implementation status |
+|---|---|---|
+| [Baseline](baseline/README.md), [commit controls](baseline/commit-comparison/README.md) | Establish unchanged-main timings and assess intervening commits | Baseline only |
+| [Unit discovery](baseline/unit-discovery/README.md) | Compare R/native discovery; structural hashing chosen | Prototype foundation |
+| [Structural arithmetic](structural-arithmetic/README.md) | Batch ordinary operations by unit pair | Integrated |
+| [Reconstruction prototype](reconstruction-results/README.md) | Replace per-scalar R assembly with native assembly | Prototype |
+| [Integrated reconstruction](reconstruction-integrated/README.md) | Validate installed native reconstruction and tradeoffs | Integrated |
+| [Conversion](conversion-results/README.md) | Direct-list grouped conversion with ordinary-method delegation | Integrated; public constructor delegation later fixed |
+| [Dropping units](drop-results/README.md) | Batch ordinary drop methods with eligibility guards | Integrated; initial prefix probe later removed |
+| [Construction](constructor-results/README.md) | Share native scalar assembly without losing normalization | Integrated |
+| [as_units.mixed_units](as-units-investigation/README.md) | Cost is in ordinary c.units; prototype changes dispatch shape | Read-only; separate-PR follow-up |
+| [Cost/probing investigation](cost-investigation/README.md) | Preparation, grouping and fallback across sizes/distributions | Read-only; informed later dispatch decisions |
+| [Earlier full comparison](full-comparison/README.md) | Whole-run gains/regressions before final fixes | Historical; known concurrent activity |
+| [Isolated controls](isolated-slowdowns/README.md) | Many whole-run slowdowns do not reproduce in isolation | Read-only; no universal exoneration |
+| [Drop dispatch](drop-dispatch/README.md) | Prefix probe misses late reuse; full classification recovers gains | Probe removed; short/reuse gates retained |
+| [Arithmetic cutoffs](arithmetic-cutoffs/README.md) | Length alone loses profitable grouping on short inputs | Read-only; arithmetic gates unchanged |
+| [Review fixes](review-fixes/README.md) | Remove extra drop policy and restore public constructor delegation | Integrated; base-R test helper retains old minimum |
+| [Latest full comparison](final-comparison-20261203/README.md) | Measure final implementation with fixed runner/dependencies | Complete; background-CPU caveat |
+| [Multiplication context](multiplication-context/README.md) | Bypassing preparation does not remove fallback penalty | Read-only; complete |
+| [Full-GC intervention](gc-intervention/README.md) | Collection changes subsequent fallback speed, at a large upfront cost | Read-only; complete; no production GC change |
+
+## Reproduction
+
+Use separate installed libraries, the pinned dependencies and fresh sequential
+processes. Performance measurements require stable mains power and an otherwise
+idle machine; inspect system background activity as well as foreground apps.
+Record power/memory/CPU observations and preserve interrupted attempts. Suspend
+OS processes only with explicit user authorization and reliable restoration.
+Compatibility/correctness checks do not require performance conditions.
+
+### Compatibility runner and environment
 
 `mixed-compatibility.R` records public behavior without changing package code.
 Run the **same runner** in separate R sessions against installations of unchanged
@@ -80,8 +152,8 @@ precedence when comparison differences are found).
 No tidyr cases are currently included. The runner is not a reverse-dependency
 check, and the finite case list is not a claim of overall compatibility.
 
-Generated RDS reports belong outside the repository; local RDS files and the
-`results/` directory are ignored.
+Generated RDS reports must remain outside version control: use ignored output
+directories or locations outside the repository. Never commit benchmark binaries.
 
 ## Performance benchmark
 
@@ -173,48 +245,3 @@ interrupted rerun. The groups field on missing-value workloads describes the
 original source fixture before elements were replaced with missing values.
 Compact baseline CSVs and session metadata may be retained in `baseline/`;
 generated RDS reports are never committed.
-
-
-### Preparation, grouping, fallback and probing
-
-[The cost investigation](cost-investigation/README.md) decomposes current methods
-and compares prefix, spaced, random and stratified samples across vector lengths,
-frequency distributions, orderings and joint operand pairs. It includes guarded
-whole-operation controls, diagnostic replay, quantities history/registry controls,
-and a bounded collision-free sampling proposal. Production heuristics are
-unchanged. See its methods for sequential reproduction and explicit model limits.
-
-The [practical priorities after review](cost-investigation/README.md#practical-priorities-after-review-2026-12-02)
-focus on removing unnecessary probes, recovering missed grouping gains and
-keeping cheap gates where always grouping regresses. Sophisticated probing is
-optional follow-up; no heuristic changes were implemented.
-
-The [full integrated comparison](full-comparison/README.md) is complete against
-unchanged main `d01bffe` and candidate `1597949`: four fresh balanced runs,
-306 matching workload results per run, and 231 matching compatibility cases
-without skips. Earlier sleep/power-interrupted attempts remain archived and
-excluded. The report retains large gains and substantial slower cells, including
-many-type unknown-NULL scaling and shuffled multiplication that need follow-up.
-
-
-The [isolated slowdown follow-up](isolated-slowdowns/README.md) tests 50 selected
-cells in 200 fresh processes, without rerunning the full benchmark. The largest
-shuffled-multiplication, as_units and list-access penalties do not reproduce in
-isolation; small arithmetic overhead and a smaller medium-eight multiplication
-penalty persist. Original unfavorable full-run results remain unchanged.
-
-The [small drop-dispatch experiment](drop-dispatch/README.md) tests a simple N/K
-rule, retained reuse gating and the cost of full preparation discarded on fallback.
-
-The [small arithmetic length-cutoff investigation](arithmetic-cutoffs/README.md)
-compares complete grouped/element-wise calls on short inputs and an empty/scalar
-bypass prototype. It supports retaining current arithmetic gates rather than
-adding a blanket larger cutoff; no package implementation changed.
-
-[Patch-review fixes](review-fixes/README.md) records restored arithmetic and
-constructor delegation, the base-R test binding helper retaining testthat 3.0.0,
-final package/compatibility/quantities checks and focused conversion overhead.
-
-The [prepared full-GC intervention](gc-intervention/README.md) compares matched
-main/candidate runs with and without an explicit collection, retaining first-call
-and collection costs separately. Measurement remains queued for idle mains power.

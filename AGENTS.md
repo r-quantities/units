@@ -166,7 +166,49 @@ probing as specific to `drop_units()`:
 
 ## Current status and implementation order
 
-Status at 2026-12-02; update this section as milestones are completed:
+Status at 2026-12-03. This overview is authoritative for current work; dated
+records below preserve historical evidence and may describe formerly pending tasks.
+
+- Implementation is settled for this PR: list storage, ordinary-method delegation,
+  native discovery/reconstruction, grouped arithmetic/conversion/drop/construction,
+  full drop classification with short/reuse gates, and existing arithmetic gates.
+  Review fixes and the base-R test binding helper are integrated; testthat remains
+  >=3.0.0. No forced GC, pointer cache, new runtime dependency or storage redesign.
+- Validation is complete: 1,155 host/1,159 Linux expectations, 231 compatibility
+  cases without optional skips on R 4.5/R 4.6, package checks with known warnings
+  only, and the final 166-package revdep scope with no new failure traced to the
+  optimization. Existing failures/infrastructure issues/skips are retained.
+- The latest full benchmark and both context/GC diagnostics are complete. The
+  full comparison has a background-CPU caveat; follow-ups paused/restored the
+  approved daemon. Extreme 9,994-pair multiplication remains a documented limitation,
+  sensitive to heap/GC history. Forced collection costs seconds and is not a fix.
+- The user explicitly stopped deeper investigation of that extreme case for this
+  PR. Do not start more experiments or change heuristics without new instruction.
+  Nothing is running and no OS process remains paused by these experiments.
+- [Benchmark entry point](tools/benchmark/README.md) indexes the full archive;
+  [final revdep report](revdep/list-optimization/final-20261203/README.md) distinguishes
+  bulk versus main-paired checks. The [maintainer reply](maintainer-reply-draft.md)
+  is updated with completed evidence and caveats.
+
+Next steps agreed with the user:
+
+1. Commit the complete consolidated current state, including the maintainer reply.
+   “Consolidate” does not mean squash or rewrite existing history.
+2. Tag that consolidated commit as the full investigation archive.
+3. Clean up the same branch for a focused PR diff: preserve production code/tests,
+   retain a self-contained reproducible toolkit and final evidence/limitations,
+   and verify no benchmark RDS binaries appear in branch history. The tag preserves
+   superseded experiments and the reply draft before their removal from PR contents.
+4. Prepare the PR. Longer branch history can remain for maintainer squash merge;
+   do not rewrite history or create a different PR branch implicitly.
+
+No consolidation commit, tag, file removal or PR creation has been performed by
+this documentation update. Current requested work is archive-entry-point review.
+
+### Earlier implementation milestones (historical)
+
+The following records describe earlier snapshots. Their pending-work statements
+are superseded by the overview and agreed next steps above.
 
 - Structural hashing, conservative eligibility checks and grouped basic arithmetic
   are integrated. There is no pointer cache. Low unit-pair reuse and unsupported
@@ -333,17 +375,9 @@ Status at 2026-12-02; update this section as milestones are completed:
   (+2.4–7.3%). These support cheap path-selection investigation before new probes.
   Another full benchmark run is deferred per the user's instruction.
 
-Next steps, in order:
-
-1. Investigate the substantial slower cells from the completed full benchmark,
-   especially many-type unknown-NULL scaling and shuffled multiplication, with
-   focused matched controls before changing heuristics or preparing a PR.
-2. Review the cost investigation and agree operation-specific gates. Validate
-   conversion-sensitive pairs, metadata complexity and all-distinct costs; bounded
-   random probing for large dropping is optional follow-up.
-3. Settle the current mixed-operation heuristics and repeat broader
-   reverse-dependency validation before this PR; the recorded 166-package run
-   covers the earlier arithmetic work, not the subsequent changes.
+The earlier implementation-stage priorities above led to the completed studies
+and dispatch decisions recorded later. They are historical, not an instruction
+to restart profiling, probing work or reverse-dependency validation now.
 
 ### Separate-PR follow-up: ordinary concatenation
 
@@ -407,6 +441,12 @@ Generated RDS files belong in ignored output directories or outside the reposito
 Commit only scripts, concise reports, CSVs and useful text metadata/logs. Historical
 baseline revisions above identify experiments, not a claim that remote main will
 remain at those revisions.
+
+## Dated investigation log (historical)
+
+These entries preserve progress, interruptions, launches and conclusions. A
+statement that something was pending, running or queued records its state then;
+use the current overview above to decide what remains to be done.
 
 ### Small drop-dispatch follow-up (2026-12-02)
 

@@ -4,6 +4,11 @@ Complete. Preparation and correctness checks ran on battery without timing;
 subsequent measurement was explicitly authorized on idle mains power. Timing
 modes refuse battery power. Package source and production heuristics are unchanged.
 
+Read the [completed findings](#completed-diagnostic-findings) for results; the
+remaining sections preserve design, preparation and launch provenance. The
+[full-GC follow-up](../gc-intervention/README.md) is also complete. Deeper work
+on the extreme case has been deferred by agreement for this PR.
+
 ## Question and primary comparison
 
 The full comparison shows N=10,000/K=2,000-per-operand shuffled multiplication

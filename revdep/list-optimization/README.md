@@ -1,5 +1,27 @@
 # List-based mixed_units reverse-dependency validation
 
+## Current validation: final candidate
+
+The [final-candidate report](final-20261203/README.md) is the authoritative outcome
+for the submitted implementation: 165 bulk comparisons plus EmissV, with isolated
+follow-ups against unchanged main. No new failure was traced to the optimization;
+existing failures and skipped tests remain explicit coverage limitations.
+It covers conversion, dropping, construction and review fixes as well as arithmetic.
+
+Use [the benchmark/investigation guide](../../tools/benchmark/README.md) for final
+performance evidence and its caveats. Package code/tests in final revdep snapshot
+742f045 match benchmark candidate 5648f334. All checks and diagnostics have finished;
+no validation container is running. The agreed next work is consolidation/tagging,
+then PR cleanup, without more experiments on the extreme shuffled-pair case.
+
+## Earlier arithmetic-stage validation and workflow
+
+The records below describe the earlier arithmetic candidate and preserve the
+original results/environment/workflow. They are historical evidence, not the
+validation status of the final candidate. The existing generated reports at the
+parent revdep/ level are separate older records and have not been overwritten.
+
+
 This validation pairs unchanged main (`d01bffe`) with the arithmetic candidate
 (`bed35e9` plus the working-tree R 4.6 attribute API fix), and compares the candidate
 with released CRAN units across the broader reverse-dependency set. It leaves the earlier
