@@ -214,3 +214,7 @@ adding a blanket larger cutoff; no package implementation changed.
 [Patch-review fixes](review-fixes/README.md) records restored arithmetic and
 constructor delegation, the base-R test binding helper retaining testthat 3.0.0,
 final package/compatibility/quantities checks and focused conversion overhead.
+
+The [prepared full-GC intervention](gc-intervention/README.md) compares matched
+main/candidate runs with and without an explicit collection, retaining first-call
+and collection costs separately. Measurement remains queued for idle mains power.

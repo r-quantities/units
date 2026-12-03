@@ -697,3 +697,37 @@ A potential next diagnostic is an explicit full-GC boundary intervention in
 matched fresh processes, reporting collection costs separately. It has not been
 run; no production forced-GC change, heuristic adjustment, benchmark cleanup or
 further run was started. Await user discussion before extending the investigation.
+
+### Full-GC intervention prepared only (2026-12-03)
+
+At the user's request to prepare for a later run, tools/benchmark/gc-intervention/
+now contains a balanced eight-process plan: main/none, candidate/none,
+candidate/full, main/full, main/full, candidate/full, candidate/none, main/none.
+It reuses the fixed 257-workload histories and exact fixtures from the prior
+diagnostic. Only current public methods are used; no fallback-gate change.
+An asserted AST wrapper leaves the historical context-worker source untouched.
+
+The boundary follows normal target prechecks and precedes a new first-call
+observation. Explicit gc(full=TRUE) cost, immediate multiplication and combined
+cost are recorded separately. Later ordinary bench repetitions retain allocations,
+per-iteration GC/time records and all GC iterations, but are secondary because
+profiling/warm-up changes state. Do not equate faster post-GC medians with a
+production optimization or hide the collection cost. Two observations per
+condition are exploratory. Natural GC remains enabled; retained checks/fixtures
+and dependency registries are not cleared.
+
+Preparation validation finished successfully on both installed versions: all
+257 preceding correctness workloads, exact target/reference/saved-main agreement,
+and none/full boundary behavior with fake collector and clocks (zero/one
+collector calls, one job call). Error propagation self-check passes. R/shell/Python
+syntax checks pass. No target timing, experimental forced GC, daemon suspension,
+benchmark process, new dependency or production change was started. Results and
+source hashes are under the new directory; raw validation logs stay ignored.
+
+Measurement remains queued until the user returns with idle mains power. The
+supervisor is prepared to temporarily pause/restore a verified mediaanalysisd
+PID under the previously authorized policy, with restoration protected even if
+benchmark-process termination fails. It has not been run. Budget around half an
+hour plus margin; the previous diagnostic took 35 minutes, and this plan has
+more slower main-prefix replays. Preserve interrupted attempts and use fresh
+processes/output directories. Do not start the full intervention automatically.

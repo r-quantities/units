@@ -1,0 +1,5 @@
+version,condition,exact_match,stub_collections,job_calls
+main,none,TRUE,0,1
+main,full,TRUE,1,1
+candidate,none,TRUE,0,1
+candidate,full,TRUE,1,1
