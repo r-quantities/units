@@ -1,0 +1,7 @@
+version,variant,exact_match,helper_calls,preparations,partitions
+main,current,TRUE,0,0,0
+main,instrumented-zero-clock,TRUE,NA,0,0
+candidate,current,TRUE,1,2,1
+candidate,fallback,TRUE,0,0,0
+candidate,prepare,TRUE,1,2,0
+candidate,instrumented-zero-clock,TRUE,NA,2,1

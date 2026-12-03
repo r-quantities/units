@@ -644,3 +644,56 @@ Thermal warnings were not recorded; no temperature/frequency history is availabl
 No daemon was reconfigured and no automatic rerun started. Both pipeline and
 monitor exited; no benchmark/validation work remains running. Review findings
 before deciding on further measurements, final PR overhead statements or cleanup.
+
+### Context-preserving multiplication diagnostic prepared and launched (2026-12-03)
+
+New read-only experiment: tools/benchmark/multiplication-context/. Both installed
+versions passed a 257-workload correctness-only prefix and exact target matching;
+candidate variants verify current=two preparations/one partition, direct fallback
+=neither, preparation-only=two preparations/no partition. Instrumented methods
+also match with zero-valued test clocks. Battery guard self-check passes. No
+performance measurements were run during preparation on battery.
+
+On the user's return to idle/mains, preflight found mediaanalysisd at about 180%
+CPU. The user explicitly approved temporarily pausing/restoring it. supervise.py
+paused verified PID 1100 (state T) and launched the focused diagnostic. Execution
+session 70438; outputs/STAGE/supervisor.jsonl under
+ tools/benchmark/multiplication-context/raw/measurement-1, driver log adjacent.
+Supervisor PID is in measurement-1/supervisor.pid; SIGTERM stops its benchmark
+process group and restores the original daemon via cleanup. Verify restoration
+if stopping or reporting results. Do not start overlapping checks/benchmarks.
+
+Eight balanced fresh primary processes compare main/current, candidate/current,
+candidate/direct fallback and candidate/preparation-only, followed by two separate
+instrumented processes for phases/GC. Prefix replay fixes measured iteration
+counts from the prior full run, retaining fixtures/order/results; it is not an
+exact reconstruction of adaptive calibration or the heap. No explicit GC at the
+target boundary. Only target dispatch is experimentally changed. Production
+sources and heuristics remain unchanged. Current source snapshots d01bffe and
+5648f334, pinned dependencies, exact original target 9,994 joint pairs. Wait for
+completion before interpreting the penalty or proposing a production change.
+
+### Context-preserving multiplication diagnostic complete (2026-12-03)
+
+All eight primary and two instrumented sessions finished successfully in about
+35 minutes. Supervisor restored the user-approved paused mediaanalysisd process;
+its CPU time stayed 2379:48.14 across the pause. Nothing remains running. Results
+and limitations: tools/benchmark/multiplication-context/README.md and CSVs;
+raw traces, iteration/GC data and restoration log remain ignored in measurement-1.
+Every target result matches the ordinary reference and saved main fixture.
+
+Primary process medians: main 475/516 ms; candidate current 708/512 ms; direct
+fallback 789/783 ms; preparation-only 728/888 ms. Bypassing preparation or
+partitioning does not remove the penalty. Secondary instrumented calls locate
+about 7 ms per preparation, 2 ms partition, and fallback 648 ms candidate versus
+487 ms main. Component medians are not exact addends of primary timings.
+Candidate/current process seven has a first 3,227 ms iteration with level-2 GC,
+then 546/504/499/512 ms; process two stays 704–712 ms without level-2 GC.
+This supports a heap/GC-history hypothesis, not a complete causal explanation.
+Keep the expensive GC iteration and all unfavorable data. Do not promote pair
+counting as an explanation or solution to the full 219 ms regression.
+
+A potential next diagnostic is an explicit full-GC boundary intervention in
+matched fresh processes, reporting collection costs separately. It has not been
+run; no production forced-GC change, heuristic adjustment, benchmark cleanup or
+further run was started. Await user discussion before extending the investigation.

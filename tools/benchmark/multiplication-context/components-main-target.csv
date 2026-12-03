@@ -1,0 +1,2 @@
+"version","variant","mode","median_ms","allocated_bytes","iterations","gc","block_user_s","block_system_s","block_elapsed_s","block_gc_user_s","block_gc_system_s","block_gc_elapsed_s"
+"main","current","components",479.319151025265,6704984,5,5,3.84100000000001,0.024,3.86599999999999,0.0610000000000355,0,0.0620000000001255
