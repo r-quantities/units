@@ -4,6 +4,8 @@ This also addresses an important weakness of my dictionary-based proposal. Subse
 
 The approach is to replace repeated element-wise calls with homogeneous grouped calls: one call per unit type, or per operand-unit pair for arithmetic, followed by reconstruction in the original order. Structural unit discovery and scalar reconstruction run in C++, using the existing Rcpp dependency. Group partitioning and calls to ordinary methods remain in R; the native helpers contain no arithmetic, conversion or simplification policy. Temporary dictionaries exist only within a call.
 
+Batching is conservative: unsupported element shapes or metadata retain the original path, and arithmetic falls back when unit pairs are insufficiently reused. Dropping units also retains an early short-vector fallback.
+
 The latest complete comparison against unchanged main used separate installed libraries, pinned dependencies and four fresh sessions in main/candidate/candidate/main order. For 10,000 elements with eight recurring unit types, the complete-operation measurements were:[^conditions]
 
 | Operation | Main | List-based optimization | Speedup |
