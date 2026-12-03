@@ -592,3 +592,55 @@ before that sequence completes. The user identified concurrent computer work as
 a likely confounder in the earlier full benchmark. If a controlled full rerun
 does not reproduce those slowdowns, archive the disturbed runs outside the PR's
 primary evidence with an explicit exclusion reason, retaining controlled regressions.
+
+### Final controlled benchmark launched (2026-12-03)
+
+The user confirmed the computer is idle, on stable power, with sleep disabled,
+and authorized the full benchmark. Main d01bffe and candidate
+5648f334b07459dc32143ec5c77df68232ebae7b were frozen from a clean working tree
+into separate source trees/libraries at /tmp/units-final-benchmark-20261203/.
+The candidate's R/src/DESCRIPTION/tests files match the revdep-validated 742f045
+snapshot; intervening changes are evidence/documentation. Both fresh installs
+and all 231 required-optional compatibility cases pass before measurement.
+
+The automatic pipeline is running under a temporary caffeinate -i assertion,
+execution session 48401. Script: tools/benchmark/final-comparison-20261203/run.sh;
+ignored outputs/logs/stage.txt under its raw/ directory. It waits 45 seconds after
+setup, then runs the unchanged 306-workload runner in four sequential fresh
+sessions main/candidate/candidate/main with pinned dependencies. It automatically
+validates results and writes comparison CSVs after all four sessions finish;
+summary.log and stage.txt record success/failure. Do not start another benchmark
+or validation job concurrently, restart on top of raw/, or resume a quantities
+process midway. No package implementation or heuristics changed.
+
+Low-overhead telemetry records power, swap, memory/pressure and sampled CPU/process
+activity approximately every 60 seconds. Initial AC power, sleep=0 and low-power
+mode=0 were observed. Thermal APIs may be unavailable; preserve errors rather than
+claiming measured thermal stability. See the new comparison README for limitations.
+Earlier interrupted/disturbed attempts remain separate; no cleanup or exclusion
+of prior runs has yet occurred. Await all four sessions before interpreting the
+final performance results or updating the maintainer draft with final numbers.
+
+### Final full benchmark completed with background-CPU caveat (2026-12-03)
+
+All four sessions completed (306 workloads each), all decoded results agree;
+231 compatibility cases agree without skips. Results are in
+ tools/benchmark/final-comparison-20261203/ (main d01bffe, candidate 5648f334),
+with ignored raw logs/RDS/telemetry retained. Measurements ran 12:11–13:22 CET,
+71m28s. At 10,000/eight types: about 171x scaling, 134x addition, 32x construction,
+11.3x conversion and 60.6x dropping. Large-2,000 unknown-NULL scaling is now
+545->531 ms (earlier +86% does not reproduce), but shuffled multiplication is
+485->704 ms (+45%, +219 ms, non-overlapping ranges). Retain this unfavorable
+result; isolated controls cannot dismiss it. Other regressions remain in tables.
+
+The user left the computer idle, on stable mains, sleep disabled. All 70 power
+samples show AC, swap stays zero, memory-free samples 89–93%. However telemetry
+captured macOS mediaanalysisd above 100% CPU in 26 samples, reaching 275.4%.
+Readings above 100% by session: main-1 nine, candidate-1 one, candidate-2 two,
+main-2 fourteen. The attempt is not interference-free. Do not assign any specific
+slowdown to this process: activity was more evident during baseline sessions,
+and sampled process accounting does not establish per-workload causality.
+Thermal warnings were not recorded; no temperature/frequency history is available.
+No daemon was reconfigured and no automatic rerun started. Both pipeline and
+monitor exited; no benchmark/validation work remains running. Review findings
+before deciding on further measurements, final PR overhead statements or cleanup.
