@@ -1,9 +1,0 @@
-scenario,n,units,median_ms,allocated_bytes,iterations,gc,run
-late-reuse,10000,2000,85.3132100310177,371312,5,30,late-reuse-1-baseline-timings.csv
-late-reuse,10000,2000,84.7410550049972,380816,5,30,late-reuse-2-candidate-timings.csv
-late-reuse,10000,2000,86.2821220362093,380816,5,30,late-reuse-3-candidate-timings.csv
-late-reuse,10000,2000,85.4102569865063,371312,5,30,late-reuse-4-baseline-timings.csv
-quantities,100,2,1.57839749590494,3664,178,19,quantities-1-baseline-timings.csv
-quantities,100,2,1.57751602819189,6256,179,19,quantities-2-candidate-timings.csv
-quantities,100,2,1.60338700516149,6256,176,18,quantities-3-candidate-timings.csv
-quantities,100,2,1.59084099868778,3664,178,19,quantities-4-baseline-timings.csv

@@ -4,9 +4,13 @@ import json
 import pathlib
 import sqlite3
 import re
+import sys
 
-out = pathlib.Path(__file__).parent
-root = pathlib.Path('revdep/checks/list-optimization/final-20261203/candidate/revdep')
+if len(sys.argv) != 3:
+    raise SystemExit('Usage: summarize.py REVDEP_DATABASE_DIRECTORY NEW_REPORT_DIRECTORY')
+root = pathlib.Path(sys.argv[1])
+out = pathlib.Path(sys.argv[2])
+out.mkdir(parents=True, exist_ok=True)
 db = sqlite3.connect('file:' + str(root / 'data.sqlite') + '?mode=ro', uri=True)
 rows = list(db.execute('select package,version,which,status,result,summary from revdeps order by package,which'))
 paired = {}

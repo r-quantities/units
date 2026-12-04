@@ -1,175 +1,93 @@
-# List-based mixed_units reverse-dependency validation
+# Final list-based mixed_units reverse-dependency validation
 
-## Current validation: final candidate
+[Final results](final-20261203/README.md): 165 bulk comparisons plus EmissV cover
+166 packages. Isolated main/candidate checks resolve both candidate-only bulk
+flags and cover quantities, constructive, hydraulics and ECOTOXr. No new failure
+was traced to the optimization. Existing errors, infrastructure issues and skipped
+tests remain coverage limitations; this is not a clean-pass claim for every package.
 
-The [final-candidate report](final-20261203/README.md) is the authoritative outcome
-for the submitted implementation: 165 bulk comparisons plus EmissV, with isolated
-follow-ups against unchanged main. No new failure was traced to the optimization;
-existing failures and skipped tests remain explicit coverage limitations.
-It covers conversion, dropping, construction and review fixes as well as arithmetic.
+The final report retains bulk statuses/diagnostics, test skips, paired follow-up
+results, package versions/source MD5s and session information. Candidate 742f045
+has the same production code/tests as benchmark candidate 5648f334. See the
+[benchmark guide](../../tools/benchmark/README.md) for performance caveats.
 
-Use [the benchmark/investigation guide](../../tools/benchmark/README.md) for final
-performance evidence and its caveats. Package code/tests in final revdep snapshot
-742f045 match benchmark candidate 5648f334. All checks and diagnostics have finished;
-no validation container is running. The agreed next work is consolidation/tagging,
-then PR cleanup, without more experiments on the extreme shuffled-pair case.
+## Workflow
 
-## Earlier arithmetic-stage validation and workflow
+Runners use native Linux arm64, the digest-pinned rocker/r2u base and pinned
+revdepcheck commit in the Dockerfiles/setup.R. [Image metadata](images.txt)
+records the actual historical image IDs and Rust versions. Building the same
+Dockerfiles later can install different apt/CRAN dependencies: exact historical
+reproduction requires the retained image and frozen dependency metadata. Record
+new versions explicitly; do not silently present a newer environment as the old run.
+No host R library/home directory needs to be mounted into Docker.
 
-The records below describe the earlier arithmetic candidate and preserve the
-original results/environment/workflow. They are historical evidence, not the
-validation status of the final candidate. The existing generated reports at the
-parent revdep/ level are separate older records and have not been overwritten.
+1. Prepare source archives and verified paired-check tarballs from repository root:
 
+   ```sh
+   Rscript --vanilla revdep/list-optimization/prepare-inputs.R \
+     /tmp/units-revdep-input MAIN_COMMIT CANDIDATE_COMMIT
+   ```
 
-This validation pairs unchanged main (`d01bffe`) with the arithmetic candidate
-(`bed35e9` plus the working-tree R 4.6 attribute API fix), and compares the candidate
-with released CRAN units across the broader reverse-dependency set. It leaves the earlier
-reports in `revdep/` untouched. Raw check directories and RDS objects are written
-under ignored `revdep/checks/list-optimization/`.
+   Use hexadecimal commit IDs. Optional fourth argument supplies a tarball cache;
+   otherwise sources are downloaded from CRAN or its archive and checked against
+   the retained MD5 metadata. Use a fresh input directory. Changing tested package
+   versions requires an explicit metadata update, not silently replacing tarballs.
 
-## Outcome
+2. Use the existing units-list-revdep:retry image, or build the supplied Dockerfile,
+   Dockerfile.broad and Dockerfile.retry in that order. A fresh build context must
+   contain those files, setup.R and the intended frozen CRAN PACKAGES.rds file;
+   setup.R uses its reverse-dependency metadata. PACKAGES.rds belongs outside Git.
+   Set REVDEP_SCOPE=broad for the broad dependency image, as Dockerfile.broad does.
+   Do not claim exact environment reproduction from a fresh current-metadata build.
 
-All 166 direct CRAN reverse dependencies were attempted. After investigating the
-flagged differences, no new failure was attributable to the list-based arithmetic
-or reconstruction changes. This is a finite check result, not a claim that all
-packages or all optional tests passed.
+3. Run the bulk comparison into a fresh output directory (create it first):
 
-The original broad run records one new test problem (PKbioanalysis) and four
-installation failures (a5R, osmnxr, tinyVAST, WISP.data). Preserve that original
-report in `broad-original/`. Controlled repeats resolve the first three installation
-failures and PKbioanalysis's database lock. WISP.data still fails with unchanged
-main as well as the candidate. A5R's tests run, but both versions have the same
-vignette plotting error after Rust is supplied.
+   ```sh
+   docker run --rm \
+     -v /tmp/units-revdep-input:/input:ro \
+     -v /tmp/units-revdep-bulk:/output \
+     -v "$PWD/revdep/list-optimization:/runner:ro" \
+     units-list-revdep:retry Rscript --vanilla /runner/broad.R
+   ```
 
-`reviewed-summary.csv` covers all 166 packages, with an explicit reference column:
-the broad comparison uses released units, while the documented repeats use main.
-It combines those observations; it is not another uniform 166-package run.
-`broad-summary.csv` preserves the unmodified bulk counts. `broad-test-skips.csv`
-records reported testthat skips and their reasons where available; absence from
-that file does not establish complete test coverage. Full logs and RDS results
-remain under ignored `revdep/checks/list-optimization/`.
+   broad.R unpacks candidate.tar, installs released/candidate units separately,
+   and uses revdepcheck with four workers, CRAN scope and a two-hour per-check
+   timeout. Rerunning against the same candidate and output resumes the database;
+   never substitute a different snapshot into that database. Interruptions can
+   leave incomplete downloads/checks: preserve and repair them before resuming.
+   New candidate flags need paired checks against unchanged main before attribution.
 
-The environment uses native Linux arm64, the digest-pinned `rocker/r2u` image in
-`Dockerfile`, and revdepcheck commit
-`fe363843c340191f56aaf03514af4301f2ccf5c1`. R and dependency versions are recorded
-by the scripts. CRAN metadata was downloaded on 2026-11-30; its direct reverse
-Dependencies/Imports/Suggests/LinkingTo/Enhances set contains 166 packages.
+4. Run paired follow-ups using the prepared archives/metadata and isolated homes:
 
-`setup.R` installs dependencies and system requirements inside Docker only.
-Build a scratch context containing `Dockerfile`, `setup.R`, and CRAN's
-`src/contrib/PACKAGES.rds`, then build `units-list-revdep:targeted`. Build
-`Dockerfile.broad` afterward for the full dependency set.
+   ```sh
+   docker run --rm \
+     -v /tmp/units-revdep-input:/input:ro \
+     -v /tmp/units-revdep-followups:/output \
+     -v /tmp/units-revdep-control:/control:ro \
+     -v "$PWD/revdep/list-optimization:/runner:ro" \
+     units-list-revdep:retry Rscript --vanilla /runner/followups.R
+   ```
 
-Mount an input directory read-only at `/input`, containing `main.tar` and
-`candidate.tar` (package source trees without an enclosing directory), the frozen
-`PACKAGES.rds`, and the runner scripts. Archive working-tree modifications explicitly
-and retain the patch alongside the archives. Avoid macOS AppleDouble entries when
-creating archives (`COPYFILE_DISABLE=1 tar --no-xattrs ...`). Mount an ignored output
-directory at `/output`; no host R library or home directory is needed.
+   Create output/control directories first. followups.R checks the seven retained
+   packages with source MD5/library probes and separate HOME/XDG directories.
+   PKbioanalysis/WISP.data repeats use CRAN settings; named compatibility packages
+   and EmissV use NOT_CRAN=true and require suggested dependencies. Individual RDS
+   results checkpoint completed checks. Reuse an output only for the same snapshots.
+   Creating control/STOP stops scheduling at the next individual-check boundary.
+   Incomplete attempts remain inspectable and receive a new attempt directory.
 
-Run `Rscript /input/targeted.R` in the targeted image. This downloads and verifies
-source tarballs for quantities, constructive, hydraulics and ECOTOXr, installs each
-units version into its own library, verifies which version is loaded, and runs
-paired R CMD checks. `summary.csv` records errors, warnings, notes and infrastructure
-failures; full check logs and serialized results remain in the output directory.
+5. Summarize bulk results into a separate report directory:
 
-Run `Rscript /input/broad.R` in the broad image with a separate output directory.
-This runs revdepcheck's released-CRAN-versus-candidate comparison, four workers,
-two-hour timeout per check, CRAN only. The system-library symlink hook is the
-existing repository's r2u approach, adapted to the pinned runner. Subsequent runs
-resume its database. New failures must also be checked against unchanged main
-before attributing them to this optimization. Missing dependencies and timeouts
-remain inconclusive, never passing checks.
+   ```sh
+   python3 revdep/list-optimization/final-20261203/summarize.py \
+     /tmp/units-revdep-bulk/candidate/revdep /tmp/units-revdep-report
+   ```
 
-## Initial finding
+   It reads SQLite without modification and reports all statuses, diagnostic
+   equality and observed testthat skips. Paired follow-ups produce summary.csv
+   directly. Keep full check logs and failed observations outside version control.
 
-The original candidate failed to compile on R 4.6.2 because `ATTRIB()` is no longer
-exposed to package code. Main compiled successfully. The working-tree fix uses
-R 4.6 attribute count/presence APIs while retaining the older API for older R.
-The host R 4.5 test suite passes and all 163 compatibility cases match main after
-this change. The full clean-session suite also passes on R 4.6 with NOT_CRAN=true.
-All 163 compatibility cases match unchanged main on R 4.6 as well, without skips
-(`compatibility-linux.txt`).
-The host package check has no errors or notes and the same three known warnings
-(compiler warning flag and two unbuilt-vignette warnings); NISTunits and measurements
-are unavailable in that host check.
-
-## Targeted results
-
-| Package | Version | Main | Candidate |
-| --- | --- | --- | --- |
-| quantities | 0.2.4 | clean | clean |
-| constructive | 1.4.0 | 1 error | same error |
-| hydraulics | 0.7.2 | clean | clean |
-| ECOTOXr | 1.2.5 | 2 errors | same errors |
-
-The checks use released quantities 0.2.4 and errors 0.4.5.
-All four pairs have zero warnings and zero notes. Constructive has four failures
-in ggplot2 FacetGrid/GuideBins/GuideLegend tests; its complete failed-test logs are
-byte-identical between versions. Its unit-specific tests run successfully, but
-26 tests are skipped by the package for version/platform conditions, including
-the two expected legacy units < 1.0-1 cases; the current units cases run.
-ECOTOXr has a UTF-8 error while fetching Google in a test, and missing SVG files
-when sourcing two vignettes. Its failed-test logs are also byte-identical.
-Fifteen ECOTOXr tests skip because the external ECOTOX database is absent; coverage
-of those tests remains outstanding. Neither result is a clean package check.
-
-See `targeted-summary.csv`, `targeted-tarballs.csv`, and `targeted-session.txt`.
-The broad runner's cached index schedules 165 packages. EmissV, the remaining
-package in `cran-targets.csv`, was checked separately with the same paired runner
-(`Rscript /input/targeted.R EmissV` in the broad image). Both checks are clean;
-see `extra-summary.csv` and `extra-tarballs.csv`. The broader run has completed.
-
-## PKbioanalysis triage
-
-The parallel CRAN comparison flagged PKbioanalysis 0.5.0: the candidate check
-could not acquire a lock on `/root/.local/share/R/PKbioanalysis/samples.db`, held
-by the concurrent baseline process. The original failure remains in the raw broad
-report; it is not removed from the database or counted as a clean first run.
-
-A sequential rerun using `triage-cran.R`, the broad runner's CRAN settings, and
-separate HOME/XDG directories passes with unchanged main and the candidate:
-zero errors, zero warnings, one note each (`triage-cran-summary.csv`). This resolves
-the candidate-only flag as shared test state rather than an arithmetic regression.
-The note concerns a declared but unused htmlwidgets import.
-
-An additional NOT_CRAN=true rerun is retained in `triage-strict-summary.csv`.
-Main fails a Shiny test when an empty plates result reaches `arrange(NULL)`;
-the candidate passes, but the shared database state means this difference must
-not be attributed to the optimization. The isolated CRAN comparison above is
-the controlled repeat. The CRAN run skips 25 tests: 11 On CRAN, eight empty tests, four requiring an
-unavailable Python module, and two explicitly skipped by the package.
-Future targeted runs now isolate home/cache/data directories for each version.
-
-## WISP.data triage
-
-WISP.data 1.0.0 installs with released units but fails with both unchanged main
-and the candidate. Its `.onLoad()` cannot install the name "Nephelometric
-Turbidity Unit". The exact main-versus-candidate paired checks reproduce the
-same diagnostic (`wisp-summary.csv`), also present in the repository's earlier
-`revdep/failures.md`. This is an inherited main regression relative to CRAN,
-not a new failure from grouped arithmetic or reconstruction. Its tests cannot
-run because installation fails. The separate rerun uses isolated HOME/XDG paths.
-
-## Environment retries
-
-The original broad run could not check a5R and osmnxr because Rust was missing,
-and tinyVAST's two concurrent compilers were killed under memory pressure.
-These are coverage gaps, not passing checks. The original reports remain in
-`broad-original/`; `broad-summary.csv` preserves their counts.
-
-TinyVAST 1.6.4 passes cleanly with both main and the candidate when checked
-sequentially (`environment-first-retry-summary.csv`). The same first retry found
-that Rustup's default toolchain was hidden by isolated HOME paths. The retry
-Dockerfile now sets CARGO_HOME and RUSTUP_HOME explicitly. Those failed setup
-attempts remain visible. With the corrected toolchain environment, osmnxr 0.1.2
-passes cleanly against main and the candidate (`rust-retry-summary.csv`). A5R 1.0.0
-installs and passes its tests with both; both fail only when sourcing
-`traversal-and-distance.Rmd` ("figure margins too large"). Thus its broader check
-is still not clean, but its runtime tests are no longer blocked by setup.
-
-`Dockerfile.retry` documents the added Rust toolchain; `images.txt` records its
-exact version and both retry images. Reruns are sequential. A Rust container was
-held while tinyVAST compiled to preserve memory headroom. No dependency package
-source or compiler optimization flags were changed.
+The full exploratory workflow, earlier validation and resolved setup failures are
+preserved at the [archive tag](https://github.com/niklhart/units/tree/mixed-units-list-investigation-2026-12-03/revdep/list-optimization).
+Older generated reports at the parent revdep/ level are unrelated historical records
+and remain untouched. No benchmark or check RDS results are committed.

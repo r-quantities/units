@@ -1,23 +1,9 @@
 # version devel
 
-* Reuse native scalar reconstruction in the shared mixed-unit constructor while
-  retaining ordinary unit normalization and numeric-constructor delegation.
-
-* Batch `drop_units()` for ordinary mixed-unit scalars through the existing units
-  method, retaining element-wise behavior for metadata and irregular elements.
-
-* Assemble ordinary mixed-unit conversions directly into preallocated lists,
-  reusing structural preparation and native scalar reconstruction while retaining
-  ordinary conversion methods and legacy behavior for unsupported inputs.
-
-* Use the supported attribute APIs on R 4.6 in the native mixed-unit helpers.
-
-* Reconstruct ordinary grouped arithmetic results as scalar `units` lists in
-  native code, preserving types and metadata while avoiding per-element R calls.
-
-* Batch arithmetic and equality comparisons on ordinary `mixed_units` scalars
-  by structurally identical unit pairs, retaining list storage and element-wise
-  dispatch for errors, other metadata and workloads with little unit-pair reuse.
+* Speed up construction, conversion, arithmetic/comparisons and `drop_units()`
+  for `mixed_units` with recurring unit types. Retain list storage and delegate
+  arithmetic and conversion rules to ordinary units methods; unsupported metadata
+  and shapes follow the existing paths. Basic list operations remain unchanged.
 
 * Document label parsing in `scale_{type}_units()`; #431
 

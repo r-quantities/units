@@ -1,45 +1,26 @@
-# Final controlled full comparison (2026-12-03)
+# Final implementation versus unchanged main (2026-12-03)
 
-Complete, with observed background CPU activity. Main d01bffe2afbb8a3b48ded76963fdc0d463eda0bc and candidate
-5648f334b07459dc32143ec5c77df68232ebae7b are frozen into separate source trees
-and freshly installed libraries under /tmp/units-final-benchmark-20261203/.
-The candidate includes the final review fixes, testthat workaround and drop
-probe removal. The working tree was clean at snapshot time. Revdep validation
-is complete, and no validation containers are active.
+Main d01bffe2afbb8a3b48ded76963fdc0d463eda0bc; candidate
+5648f334b07459dc32143ec5c77df68232ebae7b. Separate fresh installations, pinned
+benchmark dependencies, unchanged 306-workload runner, balanced fresh sessions
+main/candidate/candidate/main. The candidate includes final delegation fixes,
+the base-R test helper and drop-probe removal. Production code matches the
+revdep-validated 742f045 snapshot.
 
-The user confirmed the computer is otherwise idle, on stable power, with sleep
-disabled. AC power, low-power-mode off and sleep=0 were observed before setup.
-A temporary caffeinate idle-sleep assertion additionally covers the run; no
-permanent power settings are changed. Installation and compatibility validation
-finish before a 45-second settling period and the timing sequence.
+This completed comparison has an observed background-CPU caveat. The user left
+the computer idle on mains with sleep disabled; telemetry still detected macOS
+mediaanalysisd activity. Interpret gains and unfavorable observations with that
+limitation, not as interference-free guarantees. Earlier disturbed/interrupted
+runs remain in the [archive](https://github.com/niklhart/units/tree/mixed-units-list-investigation-2026-12-03/tools/benchmark/full-comparison).
 
-Uses the unchanged 306-workload mixed.R runner, pinned benchmark dependencies,
-fixed seed and sampling settings. Four sequential fresh R processes:
-main/candidate/candidate/main. All 231 compatibility cases are checked first
-with optional dependencies required. Raw RDS/logs are ignored under raw/;
-previously disturbed and interrupted runs remain separate.
+[Comparison](comparison.csv), [all individual sessions](all-runs.csv),
+[retained sizes](sizes.csv), [validation](validation.txt), [source hashes](source-hashes.csv).
+Session files identify libraries, supplied revisions, runner/lockfile hashes and
+sampling. Raw RDS/logs/telemetry stay ignored in raw/. Hashes refer to the measured
+sources, not a new experiment during cleanup. Reproduction uses the general
+[benchmark workflow](../README.md); historical launch scripts are in the archive.
 
-telemetry.py samples AC/battery status, swap, memory counters/pressure, CPU usage
-and highest CPU processes every approximately 60 seconds. CPU iostat sampling
-covers one second per snapshot, so brief activity can be missed. Process CPU
-percentages are sampled process accounting, not instrumented attribution of CPU
-time to each benchmark call. Telemetry
-runs throughout both versions with the same low-overhead protocol. Thermal
-status is attempted before/after; unavailable readings are retained explicitly,
-not interpreted as proof of absence of throttling.
-
-run.sh performs setup, compatibility checks, the complete sequence and automatic
-summarization. An error stops the sequence; partially completed timing files are
-retained and must not silently become primary results. It must not be restarted
-on top of this output directory without preserving any interrupted attempt.
-
-No package implementation, heuristic, fixtures or benchmark sampling changed.
-The sequence is complete. Interpretation and any exclusion of earlier disturbed
-runs must account for the background activity documented below. No evidence
-cleanup has started.
-
-
-## Completed results and telemetry
+## Results
 
 All four fresh sessions completed, 306/306 workloads each. All saved decoded
 results agree across the four sessions; scenario order, fixture characteristics,
@@ -87,11 +68,12 @@ attributed to the daemon without further evidence.
 The sampled CPU/memory data cannot rule out brief disturbances or thermal effects.
 Before/after pmset reports no recorded thermal/performance warning level, not a
 continuous temperature or CPU-frequency history. No daemon was killed, paused
-or reconfigured. No automatic repeat was started.
+or reconfigured. Subsequent controlled diagnostics paused/restored the daemon with user permission;
+see [the diagnostic summary](../diagnostics/README.md).
 
 All unfavorable results remain in [comparison.csv](comparison.csv) and
-[slower-cells.csv](slower-cells.csv), with run ranges, allocations and GC context.
-The earlier disturbed runs remain separately preserved. Final PR presentation,
-further investigation and evidence cleanup should follow review of these findings.
+[individual runs](all-runs.csv), with run ranges, allocations and GC context.
+The earlier disturbed runs remain separately preserved. The extreme case is retained as a limitation; deeper investigation is deferred
+for this PR. No production forced-GC change was made.
 The pipeline and telemetry monitor have exited, releasing the temporary sleep
 assertion; no benchmark or validation work remains running.

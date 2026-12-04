@@ -1,7 +1,0 @@
-All four complete runs contain 306 workload results.
-Decoded workload results are identical across all four runs; error IDs are covered separately by the compatibility runner.
-Scenario/workload ordering, fixture characteristics, runner and dependency-lockfile hashes match.
-Per-workload source references were checked by mixed.R before timing.
-All 231 compatibility cases match unchanged main, including diagnostics, attributes and normalized errors identity-sharing; no optional skips.
-Two run observations per version; ranges are not confidence intervals.
-No package implementation or heuristics changed in this comparison.
