@@ -9,4 +9,3 @@ README.md
 ^revdep$
 ^\.positai$
 ^\.claude$
-^tools/benchmark$

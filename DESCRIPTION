@@ -24,8 +24,6 @@ Suggests:
     vctrs (>= 0.3.1),
     ggplot2 (> 3.2.1),
     testthat (>= 3.0.0),
-    errors,
-    quantities,
     vdiffr,
     knitr,
     rvest,

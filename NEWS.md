@@ -1,10 +1,5 @@
 # version devel
 
-* Speed up construction, conversion, arithmetic/comparisons and `drop_units()`
-  for `mixed_units` with recurring unit types. Retain list storage and delegate
-  arithmetic and conversion rules to ordinary units methods; unsupported metadata
-  and shapes follow the existing paths. Basic list operations remain unchanged.
-
 * Document label parsing in `scale_{type}_units()`; #431
 
 * Add `[<-.mixed_units` method; #432
@@ -31,6 +26,11 @@
   objects, and parse each distinct unit once in `mixed_units()` and in
   `set_units()` on mixed units; e.g., `set_units(x, km)` on 1e6 values takes
   2 ms instead of 11 s; #445 @billdenney
+
+* Speed up construction, conversion, arithmetic/comparisons and `drop_units()`
+  for `mixed_units` with recurring unit types. Retain list storage and delegate
+  arithmetic and conversion rules to ordinary units methods; unsupported metadata
+  and shapes follow the existing paths. Basic list operations remain unchanged.
 
 * Fix spacing in `str()` output for `units` objects with R >= 4.7, where
   `str()` no longer starts with a blank; #450

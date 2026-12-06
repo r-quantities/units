@@ -1,5 +1,0 @@
-FROM units-list-revdep:targeted
-RUN apt-get update -y && apt-get install -y libopenmpi-dev
-COPY setup.R /tmp/setup.R
-ENV REVDEP_SCOPE=broad
-RUN Rscript /tmp/setup.R
