@@ -30,7 +30,7 @@
 * Speed up construction, conversion, arithmetic/comparisons and `drop_units()`
   for `mixed_units` with recurring unit types. Retain list storage and delegate
   arithmetic and conversion rules to ordinary units methods; unsupported metadata
-  and shapes follow the existing paths. Basic list operations remain unchanged.
+  and shapes follow the existing paths. Basic list operations remain unchanged; #446
 
 * Fix spacing in `str()` output for `units` objects with R >= 4.7, where
   `str()` no longer starts with a blank; #450
