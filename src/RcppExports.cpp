@@ -22,12 +22,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // mixed_reconstruct
-List mixed_reconstruct(SEXP values, SEXP unit);
+List mixed_reconstruct(NumericVector values, RObject unit);
 RcppExport SEXP _units_mixed_reconstruct(SEXP valuesSEXP, SEXP unitSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::traits::input_parameter< SEXP >::type values(valuesSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type unit(unitSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type values(valuesSEXP);
+    Rcpp::traits::input_parameter< RObject >::type unit(unitSEXP);
     rcpp_result_gen = Rcpp::wrap(mixed_reconstruct(values, unit));
     return rcpp_result_gen;
 END_RCPP
