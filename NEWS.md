@@ -27,6 +27,10 @@
   `set_units()` on mixed units; e.g., `set_units(x, km)` on 1e6 values takes
   2 ms instead of 11 s; #445 @billdenney
 
+* Process `mixed_units` elements in groups of the same unit instead of one by
+  one in `mixed_units()`, `set_units()`, arithmetic and comparison operators,
+  and `drop_units()`; #455 addressing #446 @niklhart
+
 * Fix spacing in `str()` output for `units` objects with R >= 4.7, where
   `str()` no longer starts with a blank; #450
 

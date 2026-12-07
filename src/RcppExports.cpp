@@ -11,6 +11,27 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// mixed_prepare
+SEXP mixed_prepare(List x);
+RcppExport SEXP _units_mixed_prepare(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< List >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(mixed_prepare(x));
+    return rcpp_result_gen;
+END_RCPP
+}
+// mixed_reconstruct
+List mixed_reconstruct(NumericVector values, RObject unit);
+RcppExport SEXP _units_mixed_reconstruct(SEXP valuesSEXP, SEXP unitSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type values(valuesSEXP);
+    Rcpp::traits::input_parameter< RObject >::type unit(unitSEXP);
+    rcpp_result_gen = Rcpp::wrap(mixed_reconstruct(values, unit));
+    return rcpp_result_gen;
+END_RCPP
+}
 // parse_unit
 SEXP parse_unit(std::string_view x, bool strict);
 RcppExport SEXP _units_parse_unit(SEXP xSEXP, SEXP strictSEXP) {
@@ -268,6 +289,8 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_units_mixed_prepare", (DL_FUNC) &_units_mixed_prepare, 1},
+    {"_units_mixed_reconstruct", (DL_FUNC) &_units_mixed_reconstruct, 2},
     {"_units_parse_unit", (DL_FUNC) &_units_parse_unit, 2},
     {"_units_ud_exit", (DL_FUNC) &_units_ud_exit, 0},
     {"_units_ud_init", (DL_FUNC) &_units_ud_init, 1},
