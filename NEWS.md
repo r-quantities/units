@@ -1,4 +1,4 @@
-# version devel
+# version 1.1-0
 
 * Document label parsing in `scale_{type}_units()`; #431
 
