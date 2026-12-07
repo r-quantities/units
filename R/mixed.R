@@ -30,24 +30,24 @@ mixed_units.units = function(x, values, ...) {
 
 #' @export
 mixed_units.numeric = function(x, values, ...) {
-	#stopifnot(length(x) == length(values), is.character(values), is.numeric(x))
-	stopifnot(is.character(values), is.numeric(x))
-	if (!ud_recycles(x, values))
-		return(.as.mixed_units(mapply(set_units, x, values, mode = "standard", SIMPLIFY = FALSE)))
+  #stopifnot(length(x) == length(values), is.character(values), is.numeric(x))
+  stopifnot(is.character(values), is.numeric(x))
+  if (!ud_recycles(x, values))
+    return(.as.mixed_units(mapply(set_units, x, values, mode = "standard", SIMPLIFY = FALSE)))
 
-	# one set_units() per distinct unit, split back into one units object per value
-	n <- max(length(x), length(values))
-	nm <- names(x)
-	attributes(x) <- NULL
-	x <- rep_len(x, n)
-	values <- rep_len(values, n)
-	out <- vector("list", n)
-	for (i in split(seq_len(n), match(values, unique(values)))) {
-		u <- set_units(x[i], values[[i[1L]]], mode = "standard")
-		out[i] <- mixed_reconstruct(as.numeric(u), units(u))
-	}
-	names(out) <- nm # as mapply() names its result
-	.as.mixed_units(out)
+  # one set_units() per distinct unit, split back into one units object per value
+  n <- max(length(x), length(values))
+  nm <- names(x)
+  attributes(x) <- NULL
+  x <- rep_len(x, n)
+  values <- rep_len(values, n)
+  out <- vector("list", n)
+  for (i in split(seq_len(n), match(values, unique(values)))) {
+    u <- set_units(x[i], values[[i[1L]]], mode = "standard")
+    out[i] <- mixed_reconstruct(as.numeric(u), units(u))
+  }
+  names(out) <- nm # as mapply() names its result
+  .as.mixed_units(out)
 }
 
 #' @export
@@ -84,7 +84,7 @@ c.mixed_units = function(...) {
 
 #' @export
 set_units.mixed_units = function(x, value, ..., mode = "standard") {
-  if (!is.character(value))
+  if (! is.character(value))
     stop("use character string to denote target unit") # FIXME: rlang::quo stuff needed here?
   grouped <- .mixed_set_units_grouped(x, value)
   if (!is.null(grouped)) return(grouped)
@@ -241,24 +241,24 @@ drop_units.mixed_units = function(x) {
 
 #' @export
 Ops.mixed_units = function(e1, e2) {
-	if (inherits(e2, "units"))
-		e2 = mixed_units(e2)
+  if (inherits(e2, "units"))
+    e2 = mixed_units(e2)
   if (!missing(e2) && .Generic %in% c("==", "!=", "*", "/", "+", "-")) {
     grouped <- .mixed_ops_grouped(e1, e2, .Generic)
     if (!is.null(grouped)) return(grouped)
   }
-    ret = switch(.Generic,
-			"==" = mapply(function(x, y) { x == y }, e1, e2, SIMPLIFY = TRUE),
-			"!=" = mapply(function(x, y) { x != y }, e1, e2, SIMPLIFY = TRUE),
-			"*"  = mapply(function(x, y) { x * y  }, e1, e2, SIMPLIFY = FALSE),
-			"/"  = mapply(function(x, y) { x / y  }, e1, e2, SIMPLIFY = FALSE),
-			"+"  = mapply(function(x, y) { x + y  }, e1, e2, SIMPLIFY = FALSE),
-			"-"  = mapply(function(x, y) { x - y  }, e1, e2, SIMPLIFY = FALSE),
-			stop(paste("operation", .Generic, "not supported"))
-		)
-	if (is.list(ret))
-		ret = .as.mixed_units(ret)
-	ret
+  ret = switch(.Generic,
+    "==" = mapply(function(x, y) { x == y }, e1, e2, SIMPLIFY = TRUE),
+    "!=" = mapply(function(x, y) { x != y }, e1, e2, SIMPLIFY = TRUE),
+    "*"  = mapply(function(x, y) { x * y  }, e1, e2, SIMPLIFY = FALSE),
+    "/"  = mapply(function(x, y) { x / y  }, e1, e2, SIMPLIFY = FALSE),
+    "+"  = mapply(function(x, y) { x + y  }, e1, e2, SIMPLIFY = FALSE),
+    "-"  = mapply(function(x, y) { x - y  }, e1, e2, SIMPLIFY = FALSE),
+    stop(paste("operation", .Generic, "not supported"))
+  )
+  if (is.list(ret))
+    ret = .as.mixed_units(ret)
+  ret
 }
 
 # Group only ordinary operands. All unit policy remains in the ordinary methods;
