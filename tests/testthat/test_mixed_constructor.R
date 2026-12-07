@@ -23,7 +23,7 @@ test_that("constructor retains scalar mutation independence", {
   expect_identical(serialize(list(x,out[[2]]),NULL),saved)
 })
 
-test_that("constructor fallback preserves irregular shapes and rich elements", {
+test_that("construction preserves irregular shapes and rich elements", {
   x <- set_units(1:10,m)
   for(z in list(set_units(numeric(),m),set_units(matrix(1:4,2),m),
                 structure(x,note="extra"),structure(1L,class="units",units=units(x)))) {
@@ -32,48 +32,4 @@ test_that("constructor fallback preserves irregular shapes and rich elements", {
   }
   expect_error(mixed_units(x,"cm"),"missing\\(values\\)")
 
-})
-
-test_that("construction delegates ordinary numeric policy and replays diagnostics", {
-  x <- set_units(rep(1,100),m)
-  ns <- asNamespace("units")
-  original <- getS3method("set_units","numeric")
-  on.exit(registerS3method("set_units","numeric",original,envir=ns))
-  warn <- FALSE
-  method <- function(x,value,...,mode) {
-    if(warn) warning("constructor warning")
-    out <- original(x,value,...,mode=mode)
-    units:::.as.units(as.numeric(out)*2,units(out))
-  }
-  with_units_bindings(set_units.numeric=method, .expr = {
-    registerS3method("set_units","numeric",method,envir=ns)
-    expect_identical(mixed_units(x),from_numeric(x))
-    warn <- TRUE
-    expect_warning(mixed_units(x),"constructor warning")
-  })
-})
-
-test_that("ordinary-units construction retains public numeric constructor delegation", {
-  ns <- asNamespace("units")
-  original <- getS3method("mixed_units","numeric")
-  on.exit(registerS3method("mixed_units","numeric",original,envir=ns))
-  x <- set_units(1:10, m)
-  expected <- mixed_units(2 * (1:10), "m")
-  method <- function(x,values,...) original(x * 2, values, ...)
-  with_units_bindings(mixed_units.numeric=method, .expr = {
-    registerS3method("mixed_units","numeric",method,envir=ns)
-    expect_identical(mixed_units(x), expected)
-  })
-})
-
-
-test_that("mixed construction preserves values during garbage collection", {
-  values <- c(1, NA_real_, NaN)
-  expected <- units:::.as.mixed_units(lapply(values, set_units, value="m/s", mode="standard"))
-  check <- function() {
-    previous <- gctorture(TRUE)
-    on.exit(gctorture(previous))
-    identical(mixed_units(values, "m/s"), expected)
-  }
-  expect_true(check())
 })

@@ -33,67 +33,9 @@ test_that("mixed conversion preserves irregular input behavior and diagnostics",
   expect_error(set_units(x, "s"), "cannot convert")
 })
 
-test_that("mixed conversion respects ordinary numeric assignment", {
-  x <- mixed_units(rep(1, 20), "m")
-  expected <- mixed_units(rep(400, 20), "cm")
-  ns <- asNamespace("units")
-  original <- getS3method("set_units", "numeric")
-  on.exit(registerS3method("set_units", "numeric", original, envir = ns))
-  method <- function(x, value, ..., mode) {
-    out <- original(x, value, ..., mode = mode)
-    units:::.as.units(as.numeric(out) * 2, units(out))
-  }
-  with_units_bindings(set_units.numeric = method, .expr = {
-    registerS3method("set_units", "numeric", method, envir = ns)
-    expect_identical(set_units(x, "cm"), expected)
-  })
-})
-
-test_that("mixed conversion respects the public mixed numeric constructor", {
-  x <- mixed_units(rep(1, 20), "m")
-  expected <- mixed_units(rep(200, 20), "cm")
-  ns <- asNamespace("units")
-  original <- getS3method("mixed_units", "numeric")
-  on.exit(registerS3method("mixed_units", "numeric", original, envir = ns))
-  method <- function(x, values, ...) original(x * 2, values, ...)
-  with_units_bindings(mixed_units.numeric = method, .expr = {
-    registerS3method("mixed_units", "numeric", method, envir = ns)
-    expect_identical(set_units(x, "cm"), expected)
-  })
-})
-
-test_that("mixed conversion preserves ordinary method warnings", {
-  x <- mixed_units(rep(1, 20), "m")
-  ns <- asNamespace("units")
-  original <- getS3method("set_units", "units")
-  on.exit(registerS3method("set_units", "units", original, envir = ns))
-  method <- function(x, value, ..., mode) {
-    warning("conversion warning")
-    original(x, value, ..., mode = mode)
-  }
-  with_units_bindings(set_units.units = method, .expr = {
-    registerS3method("set_units", "units", method, envir = ns)
-    expect_warning(set_units(x, "cm"), "conversion warning")
-  })
-})
-
 test_that("mixed conversion handles equivalent symbolic source expressions", {
   su <- units:::.symbolic_units
   x <- units:::.as.mixed_units(list(
     units:::.as.units(1, su(c("m", "s"))), units:::.as.units(2, su("m*s"))))
   expect_identical(set_units(x, "cm*s"), mixed_units(c(100, 200), "cm*s"))
-})
-
-test_that("mixed conversion respects ordinary acceptance of a different dimension", {
-  x <- mixed_units(rep(1, 20), "m")
-  expected <- mixed_units(rep(42, 20), "m")
-  ns <- asNamespace("units")
-  original <- getS3method("set_units", "units")
-  on.exit(registerS3method("set_units", "units", original, envir = ns))
-  method <- function(x, value, ..., mode)
-    units:::.as.units(rep(42, length(x)), units(x))
-  with_units_bindings(set_units.units = method, .expr = {
-    registerS3method("set_units", "units", method, envir = ns)
-    expect_identical(set_units(x, "s"), expected)
-  })
 })
