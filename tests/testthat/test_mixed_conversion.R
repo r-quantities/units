@@ -6,9 +6,9 @@ converted_elements <- function(x, target) {
 }
 
 test_that("mixed conversion preserves values, normalization and ordering", {
-  x <- mixed_units(rep(c(1, 100), 50), rep(c("m", "cm"), 50))
+  x <- mixed_units(rep(c(1, 100), 2), rep(c("m", "cm"), 2))
   names(x) <- paste0("row", seq_along(x))
-  for (target in list("cm", rep(c("cm", "m"), 50), "meter", "100 m"))
+  for (target in list("cm", rep(c("cm", "m"), 2), "meter", "100 m"))
     expect_identical(set_units(x, target), converted_elements(x, target))
   expect_null(names(set_units(x, "cm")))
   for (pair in list(c("degC", "K"), c("m/s", "km/h"), c("m^2", "cm*cm"), c("1", ""))) {

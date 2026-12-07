@@ -46,10 +46,11 @@ test_that("arithmetic retains ordinary behavior for rich and irregular elements"
 
 test_that("mixed arithmetic matches scalar dispatch and recycling", {
   set.seed(42)
-  labels <- rep(c("m", "s", "kg", "L"), 25)
-  x <- mixed_units(runif(100), labels)
-  y <- mixed_units(runif(100), rep(c("cm", "min", "g", "mL"), 25))
-  z <- mixed_units(runif(100), sample(labels))
+  # 32 elements: up to 16 unit pairs against z still take the grouped path
+  labels <- rep(c("m", "s", "kg", "L"), 8)
+  x <- mixed_units(runif(32), labels)
+  y <- mixed_units(runif(32), rep(c("cm", "min", "g", "mL"), 8))
+  z <- mixed_units(runif(32), sample(labels))
   for (op in c("+", "-", "*", "/", "==", "!="))
     expect_identical(do.call(op, list(x, y)), elementwise_mixed(x, y, op))
   for (op in c("*", "/")) {

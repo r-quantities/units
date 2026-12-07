@@ -22,8 +22,10 @@ test_that("dropping mixed units preserves simplification of irregular elements",
 
 test_that("dropping mixed units is independent of unit frequency and ordering", {
   su <- units:::.symbolic_units
-  elements <- lapply(seq_len(300), function(i) units:::.as.units(as.double(i), su(paste0("u", i))))
-  for (values in list(elements, rep(elements, 2), c(elements, rep(elements[1], 700)))) {
+  # 20 distinct units: above the 16-element cutoff, so all three cases reach the
+  # grouping decision (all distinct: rejected; 2 per group and skewed: grouped)
+  elements <- lapply(seq_len(20), function(i) units:::.as.units(as.double(i), su(paste0("u", i))))
+  for (values in list(elements, rep(elements, 2), c(elements, rep(elements[1], 30)))) {
     x <- units:::.as.mixed_units(values)
     expect_identical(drop_units(x), sapply(x, drop_units))
     expect_identical(drop_units(rev(x)), sapply(rev(x), drop_units))
