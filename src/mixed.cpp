@@ -60,7 +60,6 @@ SEXP mixed_prepare(List x) {
   if (n > INT_MAX) return R_NilValue;
   NumericVector values(n);
   IntegerVector id(n);
-  std::vector<int> first;
   std::vector<SEXP> units;
   std::unordered_map<std::string, int> dictionary;
   SEXP unit_symbol = Rf_install("units");
@@ -88,9 +87,8 @@ SEXP mixed_prepare(List x) {
     if (!append_terms(key, VECTOR_ELT(u, 1))) return R_NilValue;
     auto found = dictionary.find(key);
     if (found == dictionary.end()) {
-      int group = first.size() + 1;
+      int group = units.size() + 1;
       dictionary.emplace(key, group);
-      first.push_back(i + 1);
       units.push_back(u);
       id[i] = group;
     } else id[i] = found->second;
@@ -99,7 +97,7 @@ SEXP mixed_prepare(List x) {
   List unit_dictionary(units.size());
   for (size_t i = 0; i < units.size(); ++i) unit_dictionary[i] = units[i];
   return List::create(_["values"] = values, _["id"] = id,
-                      _["first"] = first, _["units"] = unit_dictionary);
+                      _["units"] = unit_dictionary);
 }
 
 // Reproduce lapply(values, .as.units, value = unit) for plain atomic values.
