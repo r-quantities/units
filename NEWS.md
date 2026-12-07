@@ -27,10 +27,9 @@
   `set_units()` on mixed units; e.g., `set_units(x, km)` on 1e6 values takes
   2 ms instead of 11 s; #445 @billdenney
 
-* Speed up construction, conversion, arithmetic/comparisons and `drop_units()`
-  for `mixed_units` with recurring unit types. Retain list storage and delegate
-  arithmetic and conversion rules to ordinary units methods; unsupported metadata
-  and shapes follow the existing paths. Basic list operations remain unchanged; #446
+* Process `mixed_units` elements in groups of the same unit instead of one by
+  one in `mixed_units()`, `set_units()`, arithmetic and comparison operators,
+  and `drop_units()`; #455 addressing #446 @niklhart
 
 * Fix spacing in `str()` output for `units` objects with R >= 4.7, where
   `str()` no longer starts with a blank; #450
