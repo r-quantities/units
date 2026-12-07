@@ -10,7 +10,7 @@
 |collate  |en_US.UTF-8                  |
 |ctype    |en_US.UTF-8                  |
 |tz       |UTC                          |
-|date     |2026-11-18                   |
+|date     |2026-12-07                   |
 |pandoc   |3.1.3 @ /usr/bin/pandoc      |
 |quarto   |NA                           |
 
@@ -18,7 +18,7 @@
 
 |package |old   |new     |Δ  |
 |:-------|:-----|:-------|:--|
-|units   |1.0-1 |1.0-1.7 |*  |
+|units   |1.0-1 |1.0-1.8 |*  |
 
 # Revdeps
 
