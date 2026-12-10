@@ -193,8 +193,12 @@ as.character.mixed_symbolic_units = function(x, ...) {
 #' @export
 print.mixed_units = function(x, ...) {
   .cat_units_table(x)
-	cat(paste(format(x, ...), collapse = ", "), "\n")
-	invisible(x)
+  values <- format(x, ...)
+  if (any(nzchar(names(x))))
+    print(setNames(values, names(x)), quote = FALSE)
+  else
+    cat(paste(values, collapse = ", "), "\n")
+  invisible(x)
 }
 
 #' @export
