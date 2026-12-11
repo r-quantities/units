@@ -123,14 +123,14 @@ test_that("set_units() converts mixed units in order", {
 test_that("mixed units print names above their formatted values", {
   x <- mixed_units(c(1.234, 2), c("m", "s"))
   values <- c("1.2 [m]", "2 [s]")
-  for (labels in list(c("distance", "time"), c("distance", ""))) {
+  for (labels in list(c("distance", "time"), c("distance", ""), c("", ""))) {
     names(x) <- labels
     output <- capture.output(result <- withVisible(print(x, digits = 2)))
     expect_identical(output[-1], capture.output(print(setNames(values, labels), quote = FALSE)))
     expect_identical(result, list(value = x, visible = FALSE))
   }
 
-  for (labels in list(NULL, c("", ""))) {
+  for (labels in list(NULL)) {
     names(x) <- labels
     expect_identical(trimws(capture.output(print(x, digits = 2))[-1]), "1.2 [m], 2 [s]")
   }
