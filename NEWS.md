@@ -31,6 +31,8 @@
   one in `mixed_units()`, `set_units()`, arithmetic and comparison operators,
   and `drop_units()`; #455 addressing #446 @niklhart
 
+* Print names of `mixed_units` elements; #457 addressing #172 @gezerui888
+
 * Fix spacing in `str()` output for `units` objects with R >= 4.7, where
   `str()` no longer starts with a blank; #450
 
