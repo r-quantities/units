@@ -219,6 +219,7 @@ Ops.units <- function(e1, e2) {
 #' a %*% t(a)
 #' a %*% 1:5
 #' 1:5 %*% a
+#' @export
 matrixOps.units <- function(x, y) {
   mul <- .Generic %in% c("%*%") # multiplication-only
 

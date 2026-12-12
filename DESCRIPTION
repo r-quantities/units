@@ -45,4 +45,4 @@ BugReports: https://github.com/r-quantities/units/issues
 Roxygen: list(old_usage = TRUE)
 Encoding: UTF-8
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
