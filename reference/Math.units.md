@@ -28,13 +28,12 @@ For base 2 and base 10 logarithms, the output `lb(...)` and `lg(...)`
 respectively instead of `ln(...)`.
 
 This is particularly important for some units that are typically
-expressed in a logarithmic scale (i.e., *bels*, or, more commonly,
+expressed in a logarithmic scale (e.g., *bels*, or, more commonly,
 *decibels*), such as Watts or Volts. For some of these units, the
 default udunits2 database contains aliases: e.g., `BW` (bel-Watts) is an
 alias of `lg(re 1 W)`; `Bm` (bel-milliWatts) is an alias of
-`lg(re 0.001 W)`; `BV` is an alias of `lg(re 1 V)` (bel-Volts), and so
-on and so forth (see the output of [`valid_udunits()`](valid_udunits.md)
-for further reference).
+`lg(re 0.001 W)`; `BV` is an alias of `lg(re 1 V)` (bel-Volts). See the
+output of [`valid_udunits()`](valid_udunits.md) for further reference.
 
 Additionally, the units package defines `B`, the *bel*, by default
 (because it is not defined by udunits2) as an alias of `lg(re 1)`,

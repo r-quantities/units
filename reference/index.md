@@ -11,8 +11,9 @@
 - [`as_difftime()`](as_difftime.md) : convert units object into difftime
   object
 
-- [`boxplot(`*`<units>`*`)`](boxplot.units.md) : boxplot for unit
-  objects
+- [`boxplot(`*`<units>`*`)`](boxplot.units.md) :
+
+  Boxplot for `units` objects
 
 - [`cbind(`*`<units>`*`)`](cbind.units.md)
   [`rbind(`*`<units>`*`)`](cbind.units.md) : Combine R Objects by Rows
@@ -26,7 +27,9 @@
 
 - [`drop_units()`](drop_units.md) : Drop Units
 
-- [`hist(`*`<units>`*`)`](hist.units.md) : histogram for unit objects
+- [`hist(`*`<units>`*`)`](hist.units.md) :
+
+  Histogram for `units` objects
 
 - [`install_unit()`](install_unit.md) [`remove_unit()`](install_unit.md)
   : Define or remove units

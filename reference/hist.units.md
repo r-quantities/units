@@ -1,6 +1,6 @@
-# histogram for unit objects
+# Histogram for `units` objects
 
-histogram for unit objects
+Histogram for `units` objects
 
 ## Usage
 
@@ -14,7 +14,7 @@ hist(x, xlab = NULL, main = paste("Histogram of", xname),
 
 - x:
 
-  object of class units, for which we want to plot the histogram
+  object of class `units`, for which we want to plot the histogram
 
 - xlab:
 
@@ -27,7 +27,7 @@ hist(x, xlab = NULL, main = paste("Histogram of", xname),
 - ...:
 
   parameters passed on to
-  [hist.default](https://rdrr.io/r/graphics/hist.html)
+  [`hist.default`](https://rdrr.io/r/graphics/hist.html)
 
 ## Examples
 

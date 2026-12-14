@@ -1,6 +1,6 @@
-# boxplot for unit objects
+# Boxplot for `units` objects
 
-boxplot for unit objects
+Boxplot for `units` objects
 
 ## Usage
 
@@ -13,17 +13,17 @@ boxplot(x, ..., horizontal = FALSE)
 
 - x:
 
-  object of class units, for which we want to plot the boxplot
+  object of class `units`, for which we want to plot the boxplot
 
 - ...:
 
   parameters passed on to
-  [boxplot.default](https://rdrr.io/r/graphics/boxplot.html)
+  [`boxplot.default`](https://rdrr.io/r/graphics/boxplot.html)
 
 - horizontal:
 
-  logical indicating if the boxplots should be horizontal; default FALSE
-  means vertical boxes.
+  logical; whether boxplots should be horizontal; default `FALSE` means
+  vertical boxes.
 
 ## Examples
 

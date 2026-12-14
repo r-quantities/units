@@ -1,7 +1,7 @@
-pandoc: 3.1.11
-pkgdown: 2.2.0
+pandoc: 3.8.3
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   measurement_units_in_R: measurement_units_in_R.html
   units: units.html
-last_built: 2026-03-11T13:21Z
+last_built: 2026-12-14T08:49Z

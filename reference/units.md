@@ -14,7 +14,7 @@ A number of functions are provided for handling unit objects.
   `make_units(m/s)` is equivalent to `as_units(quote(m/s))`.
 
 - `set_units`, a pipe-friendly version of `` `units<-` ``. By default it
-  operates with bare expressions, but this behavior can be disabled by a
+  operates with bare expressions, but this behavior can be disabled by
   specifying `mode = "standard"` or setting
   `units_options(set_units_mode = "standard")`. If `value` is missing or
   set to `1`, the object becomes unitless.
@@ -93,25 +93,25 @@ as_units(x, value, ...)
 - mode:
 
   if `"symbols"` (the default), then unit is constructed from the
-  expression supplied. Otherwise, if`mode = "standard"`, standard
-  evaluation is used for the supplied value This argument can be set via
-  a global option `units_options(set_units_mode = "standard")`
+  expression supplied. Otherwise, if `mode = "standard"`, standard
+  evaluation is used for the supplied value. This argument can be set
+  via a global option `units_options(set_units_mode = "standard")`.
 
 - bare_expression:
 
   a bare R expression describing units. Must be valid R syntax (reserved
-  R syntax words like `in` must be backticked)
+  R syntax words like `in` must be backticked).
 
 - check_is_valid:
 
-  throw an error if all the unit symbols are not either recognized by
-  udunits2, or a custom user defined via
+  throw an error if all the unit symbols are either not recognized by
+  udunits2 or not custom units defined via
   [`install_unit()`](install_unit.md). If `FALSE`, no check for validity
   is performed.
 
 - force_single_symbol:
 
-  Whether to perform no string parsing and force treatment of the string
+  whether to perform no string parsing and force treatment of the string
   as a single symbol.
 
 ## Value
@@ -124,12 +124,12 @@ The `units` method retrieves the units attribute, which is of class
 ## Details
 
 If `value` is of class `units` and has a value unequal to 1, this value
-is ignored unless `units_options("simplifiy")` is `TRUE`. If `simplify`
+is ignored unless `units_options("simplify")` is `TRUE`. If `simplify`
 is `TRUE`, `x` is multiplied by this value.
 
 ## Note
 
-By default, unit names are automatically substituted with unit names
+By default, unit names are automatically substituted with unit symbols
 (e.g., kilogram –\> kg). To turn off this behavior, set
 `units_options(auto_convert_names_to_symbols = FALSE)`
 
@@ -322,8 +322,10 @@ set_units(x, NULL)
 # or
 drop_units(y)
 #> [1] 200
+
+# Use difftime object as units
 s = Sys.time()
-d  = s - (s+1)
+d = s - (s+1)
 as_units(d)
 #> -1 [s]
 ```

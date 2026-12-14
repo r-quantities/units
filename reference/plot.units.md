@@ -18,7 +18,7 @@ plot(x, y, xlab = NULL, ylab = NULL, ...)
 
 - lab:
 
-  length one character; name of the variable to plot
+  character; name of the variable to plot
 
 - u:
 
@@ -28,7 +28,7 @@ plot(x, y, xlab = NULL, ylab = NULL, ...)
 
   length two character vector, defaulting to `c("~","~")`, with the
   white space between unit name and unit symbols, and between subsequent
-  symbols.
+  symbols
 
 - group:
 
@@ -38,13 +38,13 @@ plot(x, y, xlab = NULL, ylab = NULL, ...)
 - parse:
 
   logical; indicates whether a parseable expression should be returned
-  (typically needed for super scripts), or a simple character string
-  without special formatting.
+  (typically needed for superscripts), or a simple character string
+  without special formatting
 
 - x:
 
-  object of class units, to plot along the x axis, or, if y is missing,
-  along the y axis
+  object of class `units`, to plot along the x axis or (if `y` is
+  missing), along the y axis
 
 - y:
 
@@ -65,7 +65,7 @@ plot(x, y, xlab = NULL, ylab = NULL, ...)
 
 ## Details
 
-[units_options](units_options.md) can be used to set and change the
+[`units_options`](units_options.md) can be used to set and change the
 defaults for `sep`, `group` and `doParse`.
 
 ## Examples
@@ -82,7 +82,7 @@ units_options(group = c("(", ")") )  # parenthesis instead of square brackets
 plot(weight, displacement)
 
 
-units_options(sep = c("~~~", "~"), group = c("", ""))  # no brackets; extra space
+units_options(sep = c("~~~", "~"), group = c("", ""))  # extra space; no brackets
 plot(weight, displacement)
 
 
@@ -90,10 +90,10 @@ units_options(sep = c("~", "~~"), group = c("[", "]"))
 gallon = as_units("gallon")
 consumption = mtcars$mpg * make_units(mi/gallon)
 units(consumption) = make_units(km/l)
-plot(displacement, consumption) # division in consumption
+plot(displacement, consumption)  # division in consumption
 
 
-units_options(negative_power = TRUE) # division becomes ^-1
+units_options(negative_power = TRUE)  # division becomes ^-1
 plot(displacement, consumption)
 
 

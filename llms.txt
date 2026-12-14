@@ -32,6 +32,7 @@ Package `units` provides measurement units for R vectors: conversion,
 derivation, simplification and error checking:
 
 ``` r
+
 library(units)
 (spd1 = set_units(1:5, m/s))
 # Units: m/s
@@ -57,6 +58,7 @@ spd1 + set_units(10, s) # error checking
 Install the release version from CRAN:
 
 ``` r
+
 install.packages("units")
 ```
 
@@ -64,6 +66,7 @@ The installation of the development version from GitHub requires, e.g.,
 the `remotes` package:
 
 ``` r
+
 remotes::install_github("r-quantities/units")
 ```
 
@@ -107,8 +110,9 @@ Then, retry the installation of `units`.
 - [`as_difftime()`](as_difftime.md) : convert units object into difftime
   object
 
-- [`boxplot(`*`<units>`*`)`](boxplot.units.md) : boxplot for unit
-  objects
+- [`boxplot(`*`<units>`*`)`](boxplot.units.md) :
+
+  Boxplot for `units` objects
 
 - [`cbind(`*`<units>`*`)`](cbind.units.md)
   [`rbind(`*`<units>`*`)`](cbind.units.md) : Combine R Objects by Rows
@@ -122,7 +126,9 @@ Then, retry the installation of `units`.
 
 - [`drop_units()`](drop_units.md) : Drop Units
 
-- [`hist(`*`<units>`*`)`](hist.units.md) : histogram for unit objects
+- [`hist(`*`<units>`*`)`](hist.units.md) :
+
+  Histogram for `units` objects
 
 - [`install_unit()`](install_unit.md) [`remove_unit()`](install_unit.md)
   : Define or remove units

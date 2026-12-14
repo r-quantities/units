@@ -32,6 +32,7 @@ Package `units` provides measurement units for R vectors: conversion,
 derivation, simplification and error checking:
 
 ``` r
+
 library(units)
 (spd1 = set_units(1:5, m/s))
 # Units: m/s
@@ -57,6 +58,7 @@ spd1 + set_units(10, s) # error checking
 Install the release version from CRAN:
 
 ``` r
+
 install.packages("units")
 ```
 
@@ -64,6 +66,7 @@ The installation of the development version from GitHub requires, e.g.,
 the `remotes` package:
 
 ``` r
+
 remotes::install_github("r-quantities/units")
 ```
 

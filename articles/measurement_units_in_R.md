@@ -1,7 +1,7 @@
 # Measurement units in R
 
-This vignette is identical to Pebesma, Mailund, and Hiebert
-([2016](#ref-rj)), except for two changes:
+This vignette is identical to Pebesma et al. ([2016](#ref-rj)), except
+for two changes:
 
 - it has been synchronized with updates to the
   [units](https://cran.r-project.org/package=units) package
@@ -59,6 +59,7 @@ look at annual global land-ocean temperature index (from
 `http://climate.nasa.gov/vital-signs/global-temperature/`) since 1960:
 
 ``` r
+
 temp_data = subset(read.table("647_Global_Temperature_Data_File.txt", 
     header=TRUE)[1:2], Year >= 1960)
 temp_data$date = as.Date(paste0(temp_data$Year, "-01-01"))
@@ -78,6 +79,7 @@ Here, the time difference units are reported for the `difftime` object
 `year_duration`, but if we would use it in a linear algebra operation
 
 ``` r
+
 year_duration %*% rep(1, length(year_duration)) / length(year_duration)
 ##          [,1]
 ## [1,] 365.2545
@@ -87,6 +89,7 @@ the unit is dropped. Similarly, for linear regression coefficients we
 see
 
 ``` r
+
 coef(lm(Annual_Mean ~ date, temp_data))
 ##  (Intercept)         date 
 ## 1.833671e-02 4.364763e-05
@@ -116,37 +119,37 @@ measurement is the International System of Units (Système International
 d’Unités, with the international abbreviation SI)*
 (<https://www.bipm.org/en/measurement-units/>)”.
 
-International Bureau of Weights and Measures, Taylor, and Thompson
-([2001](#ref-si)) describe the SI units, where, briefly, *SI units*
+International Bureau of Weights and Measures et al. ([2001](#ref-si))
+describe the SI units, where, briefly, *SI units*
 
 - consist of seven base units (length, mass, time & duration, electric
   current, thermodynamic temperature, amount of substance, and luminous
   intensity), each with a name and abbreviation (see table below)
 - consist of *derived units* that are formed by products of powers of
-  base units, such as m/s$^{2}$, many of which have special names and
-  symbols (e.g. angle: 1 rad = 1 m/m; force: 1 N = 1 m kg s$^{- 2}$)
+  base units, such as m/s$`^2`$, many of which have special names and
+  symbols (e.g. angle: 1 rad = 1 m/m; force: 1 N = 1 m kg s$`^{-2}`$)
 - consist of *coherent derived units* when derived units include no
   numerical factors other than one (with the exception of `kg`; as a
   base unit, kg can be part of coherent derived units); an example of a
   coherent derived unit is 1 watt = 1 joule per 1 second,
-- may contain SI prefixes (k = kilo for $10^{3}$, m = milli for
-  $10^{- 3}$, etc.)
+- may contain SI prefixes (k = kilo for $`10^3`$, m = milli for
+  $`10^{-3}`$, etc.)
 - contain special quantities where units disappear (e.g., m/m) or have
   the nature of a count, in which cases the unit is 1.
 
 base quantities, SI units and their symbols (from International Bureau
-of Weights and Measures, Taylor, and Thompson ([2001](#ref-si)), p. 23):
+of Weights and Measures et al. ([2001](#ref-si)), p. 23):
 
-| Base quantity             |               | SI base unit |        |
-|---------------------------|---------------|--------------|--------|
-| Name                      | Symbol        | Name         | Symbol |
-| length                    | $l,x,r,$ etc. | meter        | m      |
-| mass                      | $m$           | kilogram     | kg     |
-| time, duration            | $t$           | second       | s      |
-| electric current          | $I,i$         | ampere       | A      |
-| thermodynamic temperature | $T$           | kelvin       | K      |
-| amount of substance       | $n$           | mole         | mol    |
-| luminous intensity        | $I_{v}$       | candela      | cd     |
+| Base quantity             |                 | SI base unit |        |
+|---------------------------|-----------------|--------------|--------|
+| Name                      | Symbol          | Name         | Symbol |
+| length                    | $`l,x,r,`$ etc. | meter        | m      |
+| mass                      | $`m`$           | kilogram     | kg     |
+| time, duration            | $`t`$           | second       | s      |
+| electric current          | $`I, i`$        | ampere       | A      |
+| thermodynamic temperature | $`T`$           | kelvin       | K      |
+| amount of substance       | $`n`$           | mole         | mol    |
+| luminous intensity        | $`I_v`$         | candela      | cd     |
 
 ## Related work in R
 
@@ -158,6 +161,7 @@ imperial units, or calculates a dimension’s unknown value from other
 dimensions’ measurements. It does this by the `conv_unit` function:
 
 ``` r
+
 library(measurements)
 conv_unit(2.54, "cm", "inch")
 ## [1] 1
@@ -173,6 +177,7 @@ than systematic composition. Object `conv_unit_options` contains all 173
 supported units, categorized by the physical dimension they describe:
 
 ``` r
+
 names(conv_unit_options)
 ##  [1] "acceleration" "angle"        "area"         "coordinate"   "count"       
 ##  [6] "duration"     "energy"       "file_size"    "flow"         "length"      
@@ -190,6 +195,7 @@ Function `conv_dim` allows for the conversion of units in products or
 ratios, e.g.
 
 ``` r
+
 conv_dim(x = 100, x_unit = "m", trans = 3, trans_unit = "ft_per_sec", y_unit = "min")
 ## [1] 1.822689
 ```
@@ -204,9 +210,10 @@ conversions, based on the data from NIST (National Institute of
 Standards and Technology). The package provides a single function for
 every unit conversion; all but 5 from its 896 functions are of the form
 `NISTxxxTOyyy` where `xxx` and `yyy` refer to two different units. For
-instance, converting from W m$^{- 2}$ to W inch$^{- 2}$ is done by
+instance, converting from W m$`^{-2}`$ to W inch$`^{-2}`$ is done by
 
 ``` r
+
 library(NISTunits)
 NISTwattPerSqrMeterTOwattPerSqrInch(1:5)
 ## [1] 0.00064516 0.00129032 0.00193548 0.00258064 0.00322580
@@ -233,6 +240,7 @@ logic upon the convertibility of expressions, rather than the comparison
 of fixed strings:
 
 ``` r
+
 m100_a = paste(rep("m", 100), collapse = "*")
 dm100_b = "dm^100"
 units::ud_are_convertible(m100_a, dm100_b)
@@ -270,6 +278,7 @@ The [units](https://cran.r-project.org/package=units) package builds
 `units` objects from scratch, e.g. where
 
 ``` r
+
 library(units)
 ## udunits database from /usr/share/xml/udunits/udunits2.xml
 x = set_units(1:5, m/s)
@@ -283,6 +292,7 @@ from the udunits2 C library (but could be user-defined units).
 Units can be used in arbitrary R expressions like
 
 ``` r
+
 set_units(1:3, m/s^2)
 ## Units: [m/s^2]
 ## [1] 1 2 3
@@ -293,6 +303,7 @@ Manipulations that do not involve unit conversion are for instance
 addition:
 
 ``` r
+
 x = set_units(1:3, m/s)
 x + 2 * x
 ## Units: [m/s]
@@ -302,6 +313,7 @@ x + 2 * x
 Explicit unit conversion is done by assigning new units:
 
 ``` r
+
 (x = set_units(x, cm/s))
 ## Units: [cm/s]
 ## [1] 100 200 300
@@ -317,6 +329,7 @@ When mixing units in sums, comparisons or concatenation, units are
 automatically converted to those of the first argument:
 
 ``` r
+
 y = set_units(1:3, km/h)
 x + y
 ## Units: [cm/s]
@@ -335,6 +348,7 @@ where `c(y, x)` concatenates `y` and `x` after converting `x` to the
 units of `y`. Derived units are created where appropriate:
 
 ``` r
+
 x * y
 ## Units: [cm*km/(h*s)]
 ## [1] 100 400 900
@@ -346,6 +360,7 @@ x^3
 and meaningful error messages appear when units are not compatible:
 
 ``` r
+
 e = try(z <- x + x * y)
 ## Error : cannot convert cm*km/(h*s) into cm/s
 attr(e, "condition")[[1]]
@@ -356,6 +371,7 @@ The full set of methods and method groups for `units` objects is shown
 by
 
 ``` r
+
 methods(class = "units")
 ##  [1] [             [[            [[<-          [<-           all.equal    
 ##  [6] anyDuplicated as_units      as.data.frame as.Date       as.list      
@@ -382,6 +398,7 @@ where the method groups
 When possible, new units are simplified:
 
 ``` r
+
 a = set_units(1:10, m/s)
 b = set_units(1:10, h)
 a * b
@@ -396,15 +413,17 @@ as_units(ustr1) / as_units(ustr2)
 Units are printed as simple R expressions, e.g.
 
 ``` r
+
 set_units(1, m^5/s^4)
 ## 1 [m^5/s^4]
 ```
 
 Another way to print units commonly seen in Climate and Forecast
-Conventions is `m2 s-1` for m$^{2}$/s. These are not R expressions, but
+Conventions is `m2 s-1` for m$`^2`$/s. These are not R expressions, but
 they can be parsed by `as_units`, and created by `deparse_unit`:
 
 ``` r
+
 as_units("m2 s-1")
 ## 1 [m^2/s]
 deparse_unit(set_units(1, m^2*s^-1))
@@ -418,6 +437,7 @@ example is shown in the following figures. For
 also provided; `demo(ggplot2)` gives an example.
 
 ``` r
+
 library(units)
 units_options(negative_power = TRUE)
 # initialize variables with units:
@@ -434,6 +454,7 @@ with(mtcars, plot(1/displacement, 1/consumption))
 ![](measurement_units_in_R_files/figure-html/unnamed-chunk-21-1.png)
 
 ``` r
+
 library(ggplot2)
 ggplot(mtcars) + geom_point(aes(x = 1/displacement, y = 1/consumption))
 ```
@@ -443,6 +464,7 @@ ggplot(mtcars) + geom_point(aes(x = 1/displacement, y = 1/consumption))
 Automatic conversion between `units` and `difftime` is provided:
 
 ``` r
+
 (dt = diff(Sys.time() + c(0, 1, 1+60, 1+60+3600))) # class difftime
 ## Time differences in secs
 ## [1]    1   60 3600
@@ -456,6 +478,7 @@ identical(as_difftime(dt.u), dt)
 as well as to and from `POSIXct` or `Date`:
 
 ``` r
+
 (t1 <- as_units(as.POSIXct("2017-08-20 17:03:00")))
 ## 1503248580 [seconds since 1970-01-01 00:00:00 +00:00]
 (t2 <- as_units(as.POSIXct("2017-08-20 17:03:00"), "hours since 2017-08-20"))
@@ -469,9 +492,9 @@ as.Date(d1)
 ```
 
 Objects of class `units` can be used as columns in `data.frame` objects,
-as well as in `tbl_df` ([Wickham, Francois, and Müller
-2016](#ref-tibble)). They can also be `matrix` or `array`, with the
-constraint that a single unit holds for all elements.
+as well as in `tbl_df` ([Wickham et al. 2016](#ref-tibble)). They can
+also be `matrix` or `array`, with the constraint that a single unit
+holds for all elements.
 
 ## Discussion and conclusions
 
@@ -527,9 +550,9 @@ Examples would be interfaces to HDF5 (e.g.,
 [h5](https://cran.r-project.org/package=h5), Annau ([2016](#ref-h5))),
 [RNetCDF](https://cran.r-project.org/package=RNetCDF) ([Michna and Woods
 2016](#ref-RNetCDF)) or
-[sos4R](https://cran.r-project.org/package=sos4R) ([Nüst, Stasch, and
-Pebesma 2011](#ref-sos4R)). It would be nice to see units of
-measurements propagate into units of regression coefficient estimates.
+[sos4R](https://cran.r-project.org/package=sos4R) ([Nüst et al.
+2011](#ref-sos4R)). It would be nice to see units of measurements
+propagate into units of regression coefficient estimates.
 
 ## Acknowledgements
 
@@ -561,7 +584,7 @@ Iliffe, Jonathan, and Roger Lott. 2008. *Datums and Map Projections: For
 Remote Sensing, GIS and Surveying*. CRC Inc.
 
 International Bureau of Weights and Measures, Barry N Taylor, and Ambler
-Thompson. 2001. “The International System of Units (SI).”
+Thompson. 2001. *The International System of Units (SI)*.
 
 Lang, K. R. 2006. *Astrophysical Formulae Volume II: Space, Time, Matter
 and Cosmology, 3rd Edition 1999. 2nd Printing*. Springer.
@@ -570,9 +593,8 @@ Michna, Pavel, and Milton Woods. 2016. *RNetCDF: Interface to NetCDF
 Datasets*. <https://CRAN.R-project.org/package=RNetCDF>.
 
 Nüst, D., C. Stasch, and E. J. Pebesma. 2011. “Advancing Geoinformation
-Science for a Changing World.” In, edited by S. Geertman, W. Reinhardt,
-and F. Toppen, 227–46. Lecture Notes in Geoinformation and Cartography.
-Springer.
+Science for a Changing World.” Edited by S. Geertman, W. Reinhardt, and
+F. Toppen. Lecture Notes in Geoinformation and Cartography. Springer.
 
 Pebesma, Edzer. 2012. “Spacetime: Spatio-Temporal Data in R.” *Journal
 of Statistical Software* 51 (1): 1–30.

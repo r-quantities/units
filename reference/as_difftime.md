@@ -17,6 +17,7 @@ as_difftime(x)
 ## Examples
 
 ``` r
+
 t1 = Sys.time()
 t2 = t1 + 3600
 d = t2 - t1

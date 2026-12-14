@@ -45,6 +45,15 @@ scale_linewidth_units(..., unit = NULL)
   be converted to this unit before plotting. An error will be thrown if
   the specified unit is incompatible with the unit of the data.
 
+## Details
+
+The scale internally uses [`make_unit_label`](plot.units.md), which by
+default parses the scale (e.g. typically needed for superscripts).
+However, if the scale name contains reserved words in R (e.g. "in"), the
+parsing may fail. In that case, the user can set
+`units_options(parse = FALSE)` to get a simple character string as label
+instead of a parseable expression.
+
 ## Examples
 
 ``` r

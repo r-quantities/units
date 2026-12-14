@@ -17,15 +17,15 @@ convert_to_base(x, simplify = TRUE, keep_fraction = TRUE)
 
 - simplify:
 
-  logical; if TRUE (default), the resulting units are simplified.
+  logical; if `TRUE` (default), the resulting units are simplified.
 
 - keep_fraction:
 
-  logical; if TRUE (default), the result is kept as a fraction.
+  logical; if `TRUE` (default), the result is kept as a fraction.
 
 ## Value
 
-object of class `units` with units converted to base units.
+An object of class `units` with units converted to base units.
 
 ## Examples
 

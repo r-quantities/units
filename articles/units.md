@@ -5,6 +5,7 @@ formed by time differences: time differences objects of class `difftime`
 have a `units` attribute that can be modified:
 
 ``` r
+
 t1 = Sys.time() 
 t2 = t1 + 3600 
 d = t2 - t1
@@ -46,6 +47,7 @@ physical measurement units associated with them, in a similar way as
 We can set units to numerical values by `set_units`:
 
 ``` r
+
 library(units)
 ## udunits database from /usr/share/xml/udunits/udunits2.xml
 (a <- set_units(runif(10),  m/s))
@@ -57,6 +59,7 @@ library(units)
 the result, e.g. 
 
 ``` r
+
 set_units(10, m/s)
 ## 10 [m/s]
 ```
@@ -71,6 +74,7 @@ kilometers, conversion can be done explicitly by setting the units of a
 vector
 
 ``` r
+
 b = a
 units(b) <- make_units(km/h)
 b
@@ -86,6 +90,7 @@ b
 Arithmetic operations verify units, and create new ones
 
 ``` r
+
 a + a
 ## Units: [m/s]
 ##  [1] 0.16150028 1.66866607 1.20152177 0.31441688 0.01479888 0.93278699
@@ -107,6 +112,7 @@ a ** -2
 and convert to the units of the first argument if necessary:
 
 ``` r
+
 a + b # m/s + km/h -> m/s
 ## Units: [m/s]
 ##  [1] 0.16150028 1.66866607 1.20152177 0.31441688 0.01479888 0.93278699
@@ -121,6 +127,7 @@ Currently, powers are only supported for integer powers, so using
 There are some basic simplification of units:
 
 ``` r
+
 t <- make_units(s)
 a * t
 ## Units: [m]
@@ -132,6 +139,7 @@ which also work when units need to be converted before they can be
 simplified:
 
 ``` r
+
 t <- make_units(min)
 a * t
 ## Units: [m]
@@ -142,6 +150,7 @@ a * t
 Simplification to unit-less values gives the “1” as unit:
 
 ``` r
+
 m <- make_units(m)
 a * t / m
 ## Units: [1]
@@ -159,6 +168,7 @@ Mathematical operations allowed are: `abs`, `sign`, `floor`, `ceiling`,
 `trunc`, `round`, `signif`, `log`, `cumsum`, `cummax`, `cummin`.
 
 ``` r
+
 signif(a ** 2 / 3, 3)
 ## Units: [m^2/s^2]
 ##  [1] 2.17e-03 2.32e-01 1.20e-01 8.24e-03 1.83e-05 7.25e-02 8.26e-02 2.80e-02
@@ -186,6 +196,7 @@ log(a, base = 2)
 Summary functions `sum`, `min`, `max`, and `range` are allowed:
 
 ``` r
+
 sum(a)
 ## 4.439794 [m/s]
 min(a)
@@ -203,6 +214,7 @@ Following `difftime`, printing behaves differently for length-one
 vectors:
 
 ``` r
+
 a
 ## Units: [m/s]
 ##  [1] 0.080750138 0.834333037 0.600760886 0.157208442 0.007399441 0.466393497
@@ -216,6 +228,7 @@ a[1]
 The usual subsetting rules work:
 
 ``` r
+
 a[2:5]
 ## Units: [m/s]
 ## [1] 0.834333037 0.600760886 0.157208442 0.007399441
@@ -226,6 +239,7 @@ a[-(1:9)]
 ### Concatenation
 
 ``` r
+
 c(a,a)
 ## Units: [m/s]
 ##  [1] 0.080750138 0.834333037 0.600760886 0.157208442 0.007399441 0.466393497
@@ -237,6 +251,7 @@ c(a,a)
 concatenation converts to the units of the first argument, if necessary:
 
 ``` r
+
 c(a,b) # m/s, km/h -> m/s
 ## Units: [m/s]
 ##  [1] 0.080750138 0.834333037 0.600760886 0.157208442 0.007399441 0.466393497
@@ -256,6 +271,7 @@ c(b,a) # km/h, m/s -> km/h
 From `difftime` to `units`:
 
 ``` r
+
 t1 = Sys.time() 
 t2 = t1 + 3600 
 d = t2 - t1
@@ -266,6 +282,7 @@ d = t2 - t1
 vice versa:
 
 ``` r
+
 (dt = as_difftime(du))
 ## Time difference of 1 hours
 class(dt)
@@ -275,6 +292,7 @@ class(dt)
 ## units in `matrix` objects
 
 ``` r
+
 set_units(matrix(1:4,2,2), m/s)
 ## Units: [m/s]
 ##      [,1] [,2]
@@ -290,6 +308,7 @@ set_units(matrix(1:4,2,2), m/s * m/s)
 but
 
 ``` r
+
 set_units(matrix(1:4,2,2), m/s) %*% set_units(4:3, m/s)
 ## Units: [m^2/s^2]
 ##      [,1]
@@ -305,6 +324,7 @@ units in `data.frame` objects are printed, but do not appear in
 `summary`:.
 
 ``` r
+
 set.seed(131)
 d <- data.frame(x = runif(4), 
                     y = set_units(runif(4), s), 
@@ -340,6 +360,7 @@ Units are often written in the form `m2 s-1`, for square meter per
 second. This can be defined as unit, and also parsed by `as_units`:
 
 ``` r
+
 (x = 1:10 * as_units("m2 s-1"))
 ## Units: [m^2/s]
 ##  [1]  1  2  3  4  5  6  7  8  9 10
@@ -348,6 +369,7 @@ second. This can be defined as unit, and also parsed by `as_units`:
 udunits understands such string, and can convert them
 
 ``` r
+
 y = 1:10 * make_units(m^2/s)
 x + y
 ## Units: [m^2/s]
@@ -357,6 +379,7 @@ x + y
 Printing units in this form is done by
 
 ``` r
+
 deparse_unit(x)
 ## [1] "m2 s-1"
 ```
@@ -369,6 +392,7 @@ axis labels. In the following example we first convert to SI units.
 word in R.)
 
 ``` r
+
 mar = par("mar") + c(0, .3, 0, 0)
 displacement = mtcars$disp * as_units("in")^3
 units(displacement) = make_units(cm^3)
@@ -383,6 +407,7 @@ plot(weight, displacement)
 We can change grouping symbols from `[ ]` into `( )`:
 
 ``` r
+
 units_options(group = c("(", ")") )  # parenthesis instead of square brackets
 par(mar = mar)
 plot(weight, displacement)
@@ -394,6 +419,7 @@ We can also remove grouping symbols, increase space between variable
 name and unit by:
 
 ``` r
+
 units_options(sep = c("~~~", "~"), group = c("", ""))  # no brackets; extra space
 par(mar = mar)
 plot(weight, displacement)
@@ -406,6 +432,7 @@ divisions, by modifying one of `units`’s global options using
 `units_options`:
 
 ``` r
+
 gallon = as_units("gallon")
 consumption = mtcars$mpg * make_units(mi/gallon)
 units(consumption) = make_units(km/l)
@@ -416,6 +443,7 @@ plot(displacement, consumption) # division in consumption
 ![](units_files/figure-html/unnamed-chunk-29-1.png)
 
 ``` r
+
 units_options(negative_power = TRUE) # division becomes ^-1
 plot(displacement, consumption) # division in consumption
 ```
@@ -425,6 +453,7 @@ plot(displacement, consumption) # division in consumption
 As usual, units modify automatically in expressions:
 
 ``` r
+
 units_options(negative_power = TRUE) # division becomes ^-1
 par(mar = mar)
 plot(displacement, consumption)
@@ -433,6 +462,7 @@ plot(displacement, consumption)
 ![](units_files/figure-html/unnamed-chunk-30-1.png)
 
 ``` r
+
 plot(1/displacement, 1/consumption)
 ```
 
