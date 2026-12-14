@@ -219,7 +219,7 @@ Ops.units <- function(e1, e2) {
 #' a %*% t(a)
 #' a %*% 1:5
 #' 1:5 %*% a
-#' @export
+# do not export, ignore roxygen2! registered .onLoad (see #458)
 matrixOps.units <- function(x, y) {
   mul <- .Generic %in% c("%*%") # multiplication-only
 
@@ -229,4 +229,3 @@ matrixOps.units <- function(x, y) {
   u <- units(x[0] * y[0])
   .as.units(NextMethod(), u)
 }
-# registered .onLoad
