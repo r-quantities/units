@@ -1,6 +1,13 @@
 # Changelog
 
+## version 1.1-1
+
+- Undo 74bc453 for R \< 4.3 compatibility;
+  [\#458](https://github.com/r-quantities/units/issues/458)
+
 ## version 1.1-0
+
+CRAN release: 2026-12-14
 
 - Document label parsing in `scale_{type}_units()`;
   [\#431](https://github.com/r-quantities/units/issues/431)
