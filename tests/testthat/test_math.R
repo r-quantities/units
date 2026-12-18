@@ -56,6 +56,12 @@ test_that("we can take logarithms units", {
   expect_equal(as.numeric(log(ux, 10)), log(x, 10))
   expect_equal(units(log(ux, 10)), units(as_units("lg(re 1 m)", force_single_symbol=TRUE)))
 
+  # Some udunits2 builds, e.g. on FreeBSD, render logarithmic units with an
+  # explicit leading coefficient of 1 ("1 ln(re 1 m)").  The unit is
+  # equivalent; only its string representation differs.  See #354.
+  skip_if(identical(units(log1p(ux))$numerator, "1 ln(re 1 m)"),
+          "udunits2 prepends '1' to ln(re 1 m)")
+
   expect_equal(as.numeric(log1p(ux)), log1p(x))
   expect_equal(units(log1p(ux)), units(as_units("ln(re 1 m)", force_single_symbol=TRUE)))
 
