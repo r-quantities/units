@@ -1,3 +1,8 @@
+# version 1.1-2
+
+* Fix error in `cbind()`/`rbind()` methods with R-devel, where
+  the matched call now contains the name of the method; #460
+
 # version 1.1-1
 
 * Undo 74bc453 for R < 4.3 compatibility; #458

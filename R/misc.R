@@ -170,8 +170,16 @@ unique.units <- function(x, incomparables = FALSE, ...) {
 #' (m <- cbind(m, z)[, c(1, 3, 2)]) # insert a column
 #' (m <- rbind(m, z)) # insert a row
 #' @export
-cbind.units <- function(..., deparse.level = 1) {
-  dots <- .deparse(list(...), substitute(list(...)), deparse.level)
+cbind.units <- function(..., deparse.level = 1)
+  .bind(cbind, list(...), substitute(list(...)), deparse.level)
+
+#' @rdname cbind.units
+#' @export
+rbind.units <- function(..., deparse.level = 1)
+  .bind(rbind, list(...), substitute(list(...)), deparse.level)
+
+.bind <- function(fun, dots, symarg, deparse.level) {
+  dots <- .deparse(dots, symarg, deparse.level)
   units_first_arg <- units(dots[[1]])
   class_first_arg <- class(dots[[1]])
   dots <- lapply(dots, function(x) {
@@ -179,8 +187,7 @@ cbind.units <- function(..., deparse.level = 1) {
     ret <- drop_units(dots_unified)
     return(ret)
   })
-  call <- as.character(match.call()[[1]])
-  value <- do.call(call, c(dots, deparse.level=deparse.level))
+  value <- do.call(fun, c(dots, deparse.level=deparse.level))
   attr(value, "units") <- units_first_arg
   class(value) <- class_first_arg
   return(value)
@@ -205,7 +212,3 @@ cbind.units <- function(..., deparse.level = 1) {
     names(dots) <- dnames
   dots
 }
-
-#' @rdname cbind.units
-#' @export
-rbind.units <- cbind.units
