@@ -1,6 +1,17 @@
 # Changelog
 
+## version 1.1-2
+
+CRAN release: 2026-12-23
+
+- Fix error in
+  [`cbind()`](https://rdrr.io/r/base/cbind.html)/[`rbind()`](https://rdrr.io/r/base/cbind.html)
+  methods with R-devel, where the matched call now contains the name of
+  the method; [\#460](https://github.com/r-quantities/units/issues/460)
+
 ## version 1.1-1
+
+CRAN release: 2026-12-16
 
 - Undo 74bc453 for R \< 4.3 compatibility;
   [\#458](https://github.com/r-quantities/units/issues/458)
