@@ -22,9 +22,9 @@
 // CMakeLists.txt reads these lines: the version is written only here.
 #define UDUPP_VERSION_MAJOR 0  ///< 1 in 1.2.3
 #define UDUPP_VERSION_MINOR 1  ///< 2 in 1.2.3
-#define UDUPP_VERSION_PATCH 1  ///< 3 in 1.2.3
+#define UDUPP_VERSION_PATCH 0  ///< 3 in 1.2.3
 /// "-dev" between two releases, and empty in a release.
-#define UDUPP_VERSION_SUFFIX "-dev"
+#define UDUPP_VERSION_SUFFIX ""
 
 /// As a number, to compare it: 10203 for 1.2.3.
 #define UDUPP_VERSION                                          \
