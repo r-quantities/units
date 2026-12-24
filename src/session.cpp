@@ -46,6 +46,9 @@ void fail(const udu::Error& e, const std::string& text) {
   std::string message = e.message;
   if (!text.empty() && e.code != udu::Errc::unknown_identifier)
     message = "cannot read '" + text + "' as a unit: " + message;
+  // Instead of the option of C++ to allow it
+  if (e.code == udu::Errc::reciprocal_only)
+    message = message.substr(0, message.rfind(". ")) + ". Convert 1/x instead.";
   if (!e.suggestion.empty())
     message += " Did you mean '" + e.suggestion + "'?";
   if (e.code == udu::Errc::unknown_identifier)

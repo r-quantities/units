@@ -16,6 +16,9 @@ around 20 times or more, and mixed units take around 100 times less memory.
 * Levels cannot be multiplied or divided, and the logarithm of a level is an
   error: add a gain in decibels, or convert to the quantity.
 
+* `convert_to_base()` gives `ln(re 1)` for gains, such as `dB`, instead of a
+  ratio. Use `set_units(x, 1)` for the ratio.
+
 * The built-in database is always the default one. Previously, the one of the
   system was used if there was any. Set `UNITS_DB_PATH` to use another.
 

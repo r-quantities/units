@@ -250,3 +250,12 @@ test_that("conversion to mixed_units", {
     c(1, 0.002*3600, 0.003*3600)
   )
 })
+
+test_that("reciprocal units are not converted without asking", {
+  x <- set_units(4, "s")
+  expect_error(set_units(x, "Hz"),
+               "cannot convert s into Hz. Convert 1/x instead.", fixed = TRUE)
+  expect_equal(set_units(1/x, "Hz"), set_units(0.25, "Hz"))
+  expect_error(ud_convert(c(1, 4), "s", "Hz"), "Convert 1/x instead")
+  expect_error(set_units(mixed_units(4, "s"), "Hz"), "Convert 1/x instead")
+})
