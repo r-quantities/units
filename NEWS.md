@@ -41,7 +41,8 @@ around 20 times or more, and mixed units take around 100 times less memory.
   and can be changed. Objects saved by previous versions are read.
 
 * `mixed_units` objects are numeric vectors with attributes instead of lists of
-  `units` objects. `x[[i]]` still gives a `units` object. Summaries are errors.
+  `units` objects. `x[[i]]` and `x$name` still give a `units` object. Summaries
+  are errors.
 
 * With `check_is_valid = FALSE`, units that are not known can be printed, but
   they cannot be operated until they are defined.

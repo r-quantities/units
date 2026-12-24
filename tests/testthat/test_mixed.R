@@ -291,3 +291,16 @@ test_that("duplicates have the same value and the same unit", {
                    c(TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE))
   expect_identical(unique(x), x[c(1, 2, 4, 6, 7)])
 })
+
+test_that("elements of mixed units are read and changed with $", {
+  x <- mixed_units(c(Q = 1, yc = 2, y = 3), c("m^3/s", "m", "m"))
+  expect_identical(x$y, set_units(3, "m"))
+  expect_null(x$z)
+  expect_null(mixed_units(1, "m")$y)
+  x$y <- set_units(5, "km")
+  expect_identical(
+    x, mixed_units(c(Q = 1, yc = 2, y = 5), c("m^3/s", "m", "km")))
+  x$z <- set_units(1, "s")
+  expect_identical(x[["z"]], set_units(1, "s"))
+  expect_error(x$y <- NULL)
+})

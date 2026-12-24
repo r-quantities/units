@@ -168,6 +168,18 @@ drop_units.mixed_units <- function(x) {
   x
 }
 
+# As in a list, but without partial matching
+#' @export
+`$.mixed_units` <- function(x, name) {
+  if (name %in% names(x)) x[[name]]
+}
+
+#' @export
+`$<-.mixed_units` <- function(x, name, value) {
+  x[[name]] <- value
+  x
+}
+
 .mixed_from_text <- function(values, text) {
   u <- unique(text[!is.na(text)])
   out <- ud_mixed_make(as.numeric(values), match(text, u), u)
