@@ -45,7 +45,7 @@ mixed_units.mixed_units <- function(x, values, ...) {
 #' @export
 mixed_units.numeric <- function(x, values, ...) {
   stopifnot(is.character(values), is.numeric(x))
-  out <- ud_mixed(as.numeric(x), values, .to_symbols())
+  out <- ud_mixed(as.numeric(x), values)
   if (length(x) == length(out)) names(out) <- names(x)
   out
 }
@@ -67,7 +67,7 @@ set_units.mixed_units <- function(x, value, ..., mode = "standard") {
     stop("use character string to denote target unit")
   if (!length(value))
     stop("no target units")
-  out <- ud_mixed_convert(x, value, .to_symbols())
+  out <- ud_mixed_convert(x, value)
   names(out) <- names(x)
   out
 }
@@ -95,8 +95,13 @@ as.character.mixed_symbolic_units <- function(x, ...) {
 }
 
 #' @export
+format.mixed_symbolic_units <- function(x, ...) {
+  format.symbolic_units(unclass(x), ...)
+}
+
+#' @export
 print.mixed_symbolic_units <- function(x, ...) {
-  print(as.character(x), quote = FALSE)
+  print(format(x), quote = FALSE)
   invisible(x)
 }
 
@@ -252,7 +257,7 @@ is.numeric.mixed_units <- function(x) FALSE
 #' @export
 format.mixed_units <- function(x, ...) {
   gr <- units_options("group")
-  u <- as.character(units(x))
+  u <- format(units(x))
   values <- vapply(as.numeric(x), format, "", ...)
   setNames(paste(values, ifelse(is.na(u), "", paste0(gr[1], u, gr[2]))),
            names(x))
@@ -262,7 +267,7 @@ format.mixed_units <- function(x, ...) {
   cat("Mixed units: ")
   if (!length(x)) return()
   n <- tabulate(attr(x, "id"), length(attr(x, "units")))
-  u <- as.character.symbolic_units(attr(x, "units"))
+  u <- format.symbolic_units(attr(x, "units"))
   cat(paste(u, " (", n, ")", sep = "", collapse = ", "), "\n")
 }
 

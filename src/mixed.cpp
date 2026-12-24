@@ -55,11 +55,11 @@ Operand operand(const NumericVector& x, R_xlen_t n) {
 }
 
 /// Units from text, one per element, repeated up to size `n`.
-Operand typed(const CharacterVector& x, R_xlen_t n, bool symbols) {
+Operand typed(const CharacterVector& x, R_xlen_t n) {
   const CharacterVector distinct = unique(x);
   return {{},
           recycled(IntegerVector(match(x, distinct)), n),
-          units_from(distinct, symbols)};
+          units_from(distinct, true)};
 }
 
 /// Always in the same form, so that identical() works. Modifies the arguments.
@@ -81,9 +81,9 @@ NumericVector mixed(NumericVector values, IntegerVector ids,
 }  // namespace
 
 // [[Rcpp::export(rng=false)]]
-NumericVector ud_mixed(NumericVector x, CharacterVector units, bool symbols) {
+NumericVector ud_mixed(NumericVector x, CharacterVector units) {
   const R_xlen_t n = common_size(x.size(), units.size());
-  Operand u = typed(units, n, symbols);
+  Operand u = typed(units, n);
   return mixed(rep_len(x, n), u.ids, u.units);
 }
 
@@ -134,12 +134,11 @@ RObject ud_mixed_ops(NumericVector e1, NumericVector e2, std::string op,
 
 /// Each element to its own unit. `x` may have one unit or many.
 // [[Rcpp::export(rng=false)]]
-NumericVector ud_mixed_convert(NumericVector x, CharacterVector units,
-                               bool symbols) {
+NumericVector ud_mixed_convert(NumericVector x, CharacterVector units) {
   const R_xlen_t n = x.size();
   if (n && (units.size() == 0 || n % units.size()))
     stop("%i units cannot be given to %i values", units.size(), n);
-  Operand from = operand(x, n), to = typed(units, n, symbols);
+  Operand from = operand(x, n), to = typed(units, n);
   NumericVector out(n);
   value(try_convert(from.view(), to.view(), span(out)));
   return mixed(out, to.ids, to.units);
@@ -152,7 +151,7 @@ NumericVector ud_convert_text(NumericVector x, CharacterVector from,
   const R_xlen_t n = x.size() && from.size() && to.size()
                          ? std::max({x.size(), from.size(), to.size()})
                          : 0;
-  Operand a = typed(from, n, false), b = typed(to, n, false);
+  Operand a = typed(from, n), b = typed(to, n);
   a.values = recycled(x, n);
   NumericVector out(n);
   value(try_convert(a.view(), b.view(), span(out)));

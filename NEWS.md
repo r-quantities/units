@@ -46,6 +46,9 @@ around 20 times or more, and mixed units take around 100 times less memory.
 * `check_is_valid = FALSE` is deprecated: units must be known. `B` is always
   available, so the option `define_bel` is defunct.
 
+* The option `auto_convert_names_to_symbols` is defunct: units are always kept
+  with symbols. See the new option `unit_style` to show names.
+
 * A symbol installed with `install_unit()` cannot be redefined in terms of
   itself, and symbols and names are the same thing, so that removing one removes
   the other.
@@ -55,6 +58,10 @@ around 20 times or more, and mixed units take around 100 times less memory.
 * Any rational power: `sqrt(set_units(4, m))` is `2 [m^(1/2)]`.
 
 * Operators accept any combination of `units` and `mixed_units` objects.
+
+* `units_options(unit_style = "names")` prints and plots units with names
+  (`kilometer/hour`) instead of symbols (`km/h`), however they were written;
+  #215.
 
 * `load_units_db()` loads databases in a subset of YAML or in the XML of
   udunits2, and the environment variable `UNITS_DB_PATH` sets the one loaded at

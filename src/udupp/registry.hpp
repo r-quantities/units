@@ -51,6 +51,9 @@ public:
     /// The first symbol of a unit, with that of its prefix: km for kilometres.
     /// The same text if it is a symbol already, or if there is none.
     std::string symbol_for(const std::string& identifier) const;
+    /// The first name of a unit, with that of its prefix: kilometer for km. The
+    /// same text if it is a name already, or if there is none.
+    std::string name_for(const std::string& identifier) const;
 
     /// The first unit with a symbol that has this meaning, or an empty text.
     std::string_view name_of(const Canon*) const;

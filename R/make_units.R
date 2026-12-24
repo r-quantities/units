@@ -9,8 +9,6 @@
   x
 }
 
-.to_symbols <- function() units_options("auto_convert_names_to_symbols")
-
 # `in`/s as text; backticks are only needed by the syntax of R
 .expression_text <- function(x)
   gsub("`", "", paste(deparse(x, 500L), collapse = " "), fixed = TRUE)
@@ -226,9 +224,9 @@ as_units.difftime <- function(x, value, ...) {
 #'   The unit is stored in a canonical form: \code{"s-1 m"} becomes
 #'   \code{"m/s"}.
 #'
-#' @note By default, unit names are automatically substituted with unit symbols
-#'   (e.g., kilogram --> kg). To turn off this behavior, set
-#'   \code{units_options(auto_convert_names_to_symbols = FALSE)}
+#' @note Unit names are substituted with unit symbols (e.g., kilogram --> kg).
+#'   To see names instead, however the units were written, set
+#'   \code{units_options(unit_style = "names")}
 #'
 #' @seealso \code{\link{install_unit}}, \code{\link{valid_units}}
 as_units.character <- function(x, ...,
@@ -242,7 +240,7 @@ as_units.character <- function(x, ...,
   if (!isTRUE(check_is_valid))
     warning("'check_is_valid' is deprecated: units must be known", call. = FALSE)
 
-  u <- ud_unit(x, .to_symbols())
+  u <- ud_unit(x, TRUE)
   if (!isTRUE(.units.simplify()))
     return(.as.units(1, u))
   simplified <- ud_simplify(u)

@@ -29,8 +29,8 @@ ud_prefixes <- function() {
     .Call('_units_ud_prefixes', PACKAGE = 'units')
 }
 
-ud_mixed <- function(x, units, symbols) {
-    .Call('_units_ud_mixed', PACKAGE = 'units', x, units, symbols)
+ud_mixed <- function(x, units) {
+    .Call('_units_ud_mixed', PACKAGE = 'units', x, units)
 }
 
 ud_mixed_make <- function(x, id, units) {
@@ -41,8 +41,8 @@ ud_mixed_ops <- function(e1, e2, op, simplify) {
     .Call('_units_ud_mixed_ops', PACKAGE = 'units', e1, e2, op, simplify)
 }
 
-ud_mixed_convert <- function(x, units, symbols) {
-    .Call('_units_ud_mixed_convert', PACKAGE = 'units', x, units, symbols)
+ud_mixed_convert <- function(x, units) {
+    .Call('_units_ud_mixed_convert', PACKAGE = 'units', x, units)
 }
 
 ud_convert_text <- function(x, from, to) {
@@ -57,8 +57,8 @@ ud_unit <- function(x, symbols = FALSE) {
     .Call('_units_ud_unit', PACKAGE = 'units', x, symbols)
 }
 
-ud_label <- function(x, neg_power, escape, prod_sep, plot_sep, unitless) {
-    .Call('_units_ud_label', PACKAGE = 'units', x, neg_power, escape, prod_sep, plot_sep, unitless)
+ud_label <- function(x, neg_power, escape, prod_sep, plot_sep, unitless, style) {
+    .Call('_units_ud_label', PACKAGE = 'units', x, neg_power, escape, prod_sep, plot_sep, unitless, style)
 }
 
 ud_parts <- function(x) {

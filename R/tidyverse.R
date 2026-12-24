@@ -1,7 +1,7 @@
 type_sum.units <- function(x, ...) {
   gr = units_options("group")
   # see https://github.com/r-lib/pillar/issues/73 : currently the [ and ] mess up things.
-  structure(paste0(gr[1], as.character(units(x)), gr[2]),
+  structure(paste0(gr[1], format(units(x)), gr[2]),
             class = "type_sum_units")
 }
 
@@ -21,7 +21,7 @@ pillar_shaft.mixed_units <- function(x, ...) {
 
 .mixed_brackets <- function(x) {
   gr <- units_options("group")
-  paste0(gr[1], as.character(units(x)), gr[2])
+  paste0(gr[1], format(units(x)), gr[2])
 }
 
 format_type_sum.type_sum_units <- function(x, width, ...) {

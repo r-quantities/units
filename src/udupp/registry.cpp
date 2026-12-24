@@ -461,6 +461,32 @@ std::string Registry::symbol_for(const std::string& text) const {
     return is_identifier(out) ? out : text;
 }
 
+std::string Registry::name_for(const std::string& text) const {
+    const Reading r = read(text);
+    if (!r.item)
+        return text;
+    if (r.companion)
+        return std::string(delta) + name_for(text.substr(delta.size()));
+    const std::size_t start = r.prefix ? r.prefix->text.size() : 0;
+    std::string prefix = text.substr(0, start), name = text.substr(start);
+    const Definition& d = items_[*r.item].entry->definition;
+    if (has_symbol(d, name)) {
+        if (d.names.empty())
+            return text;
+        name = d.names[0].singular;
+    }
+    if (r.prefix) {
+        const Prefix& p = *prefix_items_[r.prefix->index].prefix;
+        if (std::find(p.symbols.begin(), p.symbols.end(), prefix) !=
+            p.symbols.end()) {
+            if (p.names.empty())
+                return text;
+            prefix = p.names[0];
+        }
+    }
+    return prefix + name;
+}
+
 /// "CO2" can be a unit, but only if "CO" is not: no definition changes how "m2"
 /// is read. Prefixes come last for the same reason, so "mol2" is mol^2 even if
 /// there is a unit "ol2".

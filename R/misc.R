@@ -118,7 +118,7 @@ seq.units = function(from, to, by = ((to - from)/(length.out - 1)),
 #' @export
 str.units = function(object, ...) {
   gr <- units_options("group")
-  unit_string <- paste0(gr[1], as.character(attr(object, "units")), gr[2])
+  unit_string <- paste0(gr[1], format(units(object)), gr[2])
   out <- utils::capture.output(str(drop_units(object), ...))
   # keep the leading space str() uses for the bare object: R < 4.7 starts
   # with one (" num ..."), later versions leave it to the caller ("num ...")

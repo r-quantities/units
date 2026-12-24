@@ -22,9 +22,9 @@
 // CMakeLists.txt reads these lines: the version is written only here.
 #define UDUPP_VERSION_MAJOR 0  ///< 1 in 1.2.3
 #define UDUPP_VERSION_MINOR 1  ///< 2 in 1.2.3
-#define UDUPP_VERSION_PATCH 0  ///< 3 in 1.2.3
+#define UDUPP_VERSION_PATCH 1  ///< 3 in 1.2.3
 /// "-dev" between two releases, and empty in a release.
-#define UDUPP_VERSION_SUFFIX ""
+#define UDUPP_VERSION_SUFFIX "-dev"
 
 /// As a number, to compare it: 10203 for 1.2.3.
 #define UDUPP_VERSION                                          \
@@ -363,6 +363,10 @@ UDUPP_API Unit simplify(Unit);
 /// for kilometres per second. A date, an offset or a logarithm written as such
 /// stays as it is.
 UDUPP_API Unit with_symbols(Unit);
+
+/// The opposite: written with names instead of symbols, kilometer/second for
+/// km/s. Names are in singular, and a unit without one keeps its symbol: dBm.
+UDUPP_API Unit with_names(Unit);
 
 /// J for kg m^2/s^2: the first unit with a symbol in the present definitions
 /// that means the same, without prefixes. The same unit if there is none.

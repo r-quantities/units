@@ -81,14 +81,13 @@ BEGIN_RCPP
 END_RCPP
 }
 // ud_mixed
-NumericVector ud_mixed(NumericVector x, CharacterVector units, bool symbols);
-RcppExport SEXP _units_ud_mixed(SEXP xSEXP, SEXP unitsSEXP, SEXP symbolsSEXP) {
+NumericVector ud_mixed(NumericVector x, CharacterVector units);
+RcppExport SEXP _units_ud_mixed(SEXP xSEXP, SEXP unitsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
     Rcpp::traits::input_parameter< CharacterVector >::type units(unitsSEXP);
-    Rcpp::traits::input_parameter< bool >::type symbols(symbolsSEXP);
-    rcpp_result_gen = Rcpp::wrap(ud_mixed(x, units, symbols));
+    rcpp_result_gen = Rcpp::wrap(ud_mixed(x, units));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -118,14 +117,13 @@ BEGIN_RCPP
 END_RCPP
 }
 // ud_mixed_convert
-NumericVector ud_mixed_convert(NumericVector x, CharacterVector units, bool symbols);
-RcppExport SEXP _units_ud_mixed_convert(SEXP xSEXP, SEXP unitsSEXP, SEXP symbolsSEXP) {
+NumericVector ud_mixed_convert(NumericVector x, CharacterVector units);
+RcppExport SEXP _units_ud_mixed_convert(SEXP xSEXP, SEXP unitsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
     Rcpp::traits::input_parameter< CharacterVector >::type units(unitsSEXP);
-    Rcpp::traits::input_parameter< bool >::type symbols(symbolsSEXP);
-    rcpp_result_gen = Rcpp::wrap(ud_mixed_convert(x, units, symbols));
+    rcpp_result_gen = Rcpp::wrap(ud_mixed_convert(x, units));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -164,8 +162,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // ud_label
-CharacterVector ud_label(RObject x, bool neg_power, bool escape, std::string prod_sep, std::string plot_sep, std::string unitless);
-RcppExport SEXP _units_ud_label(SEXP xSEXP, SEXP neg_powerSEXP, SEXP escapeSEXP, SEXP prod_sepSEXP, SEXP plot_sepSEXP, SEXP unitlessSEXP) {
+CharacterVector ud_label(RObject x, bool neg_power, bool escape, std::string prod_sep, std::string plot_sep, std::string unitless, std::string style);
+RcppExport SEXP _units_ud_label(SEXP xSEXP, SEXP neg_powerSEXP, SEXP escapeSEXP, SEXP prod_sepSEXP, SEXP plot_sepSEXP, SEXP unitlessSEXP, SEXP styleSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< RObject >::type x(xSEXP);
@@ -174,7 +172,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::string >::type prod_sep(prod_sepSEXP);
     Rcpp::traits::input_parameter< std::string >::type plot_sep(plot_sepSEXP);
     Rcpp::traits::input_parameter< std::string >::type unitless(unitlessSEXP);
-    rcpp_result_gen = Rcpp::wrap(ud_label(x, neg_power, escape, prod_sep, plot_sep, unitless));
+    Rcpp::traits::input_parameter< std::string >::type style(styleSEXP);
+    rcpp_result_gen = Rcpp::wrap(ud_label(x, neg_power, escape, prod_sep, plot_sep, unitless, style));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -297,14 +296,14 @@ static const R_CallMethodDef CallEntries[] = {
     {"_units_ud_remove", (DL_FUNC) &_units_ud_remove, 1},
     {"_units_ud_entries", (DL_FUNC) &_units_ud_entries, 0},
     {"_units_ud_prefixes", (DL_FUNC) &_units_ud_prefixes, 0},
-    {"_units_ud_mixed", (DL_FUNC) &_units_ud_mixed, 3},
+    {"_units_ud_mixed", (DL_FUNC) &_units_ud_mixed, 2},
     {"_units_ud_mixed_make", (DL_FUNC) &_units_ud_mixed_make, 3},
     {"_units_ud_mixed_ops", (DL_FUNC) &_units_ud_mixed_ops, 4},
-    {"_units_ud_mixed_convert", (DL_FUNC) &_units_ud_mixed_convert, 3},
+    {"_units_ud_mixed_convert", (DL_FUNC) &_units_ud_mixed_convert, 2},
     {"_units_ud_convert_text", (DL_FUNC) &_units_ud_convert_text, 3},
     {"_units_ud_convertible_text", (DL_FUNC) &_units_ud_convertible_text, 2},
     {"_units_ud_unit", (DL_FUNC) &_units_ud_unit, 2},
-    {"_units_ud_label", (DL_FUNC) &_units_ud_label, 6},
+    {"_units_ud_label", (DL_FUNC) &_units_ud_label, 7},
     {"_units_ud_parts", (DL_FUNC) &_units_ud_parts, 1},
     {"_units_ud_ops", (DL_FUNC) &_units_ud_ops, 4},
     {"_units_ud_pow", (DL_FUNC) &_units_ud_pow, 2},

@@ -500,7 +500,12 @@ bool System::installed(std::string_view identifier) const {
                .first != nullptr;
 }
 
-Unit with_symbols(Unit u) {
+namespace {
+
+/// Writes each factor with what `word_for` gives for its identifier.
+Unit rewrite(Unit u,
+             std::string (detail::Registry::*word_for)(const std::string&)
+                 const) {
     if (!u)
         return u;
     const detail::Node* node = detail::Access::node(u);
@@ -508,7 +513,8 @@ Unit with_symbols(Unit u) {
     detail::SystemImpl& system = *node->system;
     const auto registry = registry_of(system);
     auto symbol = [&](const detail::Symbol* s) {
-        auto word = registry->word(system, registry->symbol_for(s->text));
+        auto word =
+            registry->word(system, (registry.get()->*word_for)(s->text));
         return word && word->symbol->canon == s->canon ? word->symbol : s;
     };
     detail::Expression out;
@@ -532,6 +538,16 @@ Unit with_symbols(Unit u) {
     return result && (*result)->canon == node->canon
                ? detail::Access::unit(*result)
                : u;
+}
+
+}  // namespace
+
+Unit with_symbols(Unit u) {
+    return rewrite(u, &detail::Registry::symbol_for);
+}
+
+Unit with_names(Unit u) {
+    return rewrite(u, &detail::Registry::name_for);
 }
 
 Unit named(Unit u) {

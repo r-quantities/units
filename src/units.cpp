@@ -18,7 +18,12 @@ CharacterVector ud_unit(RObject x, bool symbols = false) {
 // [[Rcpp::export(rng=false)]]
 CharacterVector ud_label(RObject x, bool neg_power, bool escape,
                          std::string prod_sep, std::string plot_sep,
-                         std::string unitless) {
+                         std::string unitless, std::string style) {
+  auto styled = [&](Unit u) {
+    return style == "names"     ? with_names(u)
+           : style == "symbols" ? with_symbols(u)
+                                : u;
+  };
   const std::string separator = prod_sep + plot_sep;
   const udu::Format format = {.negative_exponents = neg_power,
                               .separator = separator,
@@ -26,13 +31,13 @@ CharacterVector ud_label(RObject x, bool neg_power, bool escape,
                               .quote = escape ? "`" : "",
                               .one = unitless};
   if (!is<CharacterVector>(x))
-    return units::strings({unit_of(x).str(format)});
+    return units::strings({styled(unit_of(x)).str(format)});
   const CharacterVector text(x);
   const CharacterVector distinct = unique(text);
   CharacterVector labels = clone(distinct);
   for (R_xlen_t i = 0; i < distinct.size(); ++i)
     if (Unit u = units::find(distinct[i]))
-      labels[i] = String(u.str(format));
+      labels[i] = String(styled(u).str(format));
   const IntegerVector position = match(text, distinct);
   return labels[position - 1];
 }

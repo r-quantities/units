@@ -4,14 +4,7 @@ test_that("global options are respected", {
 
   expect_equal("g", rt("grams"))
 
-  #op <- units_options(auto_convert_names_to_symbols = FALSE)
-  units_options(auto_convert_names_to_symbols = FALSE)
-  expect_equal("grams", rt("grams"))
-
-  units_options(auto_convert_names_to_symbols = TRUE)
-  expect_equal("g", rt("grams"))
-
-  #units_options(op)
+  expect_warning(units_options(auto_convert_names_to_symbols = FALSE), "unit_style")
   expect_equal("g", rt("grams"))
 
   o = units_options("set_units_mode")
@@ -195,9 +188,50 @@ test_that("names are converted to symbols, with their prefixes", {
                  c("meters/second^2", "m/s^2"), c("degree_Celsius", "\u00b0C"),
                  c("ml", "ml"), c("mL", "mL"), c("percent", "%")))
     expect_identical(as.character(units(as_units(x[1]))), x[2])
-  units_options(auto_convert_names_to_symbols = FALSE)
-  expect_identical(as.character(units(as_units("kilometers"))), "kilometers")
-  units_options(auto_convert_names_to_symbols = TRUE)
+})
+
+test_that("units are shown with symbols or with names", {
+  old <- units_options("unit_style")
+  on.exit(units_options(unit_style = old))
+  symbol <- set_units(1, "km/h", mode = "standard")
+  name <- set_units(1, "kilometres/hour", mode = "standard")
+  mixed <- mixed_units(1:3, c("kg", "fortnight", "dBm"))
+  expect_identical(name, symbol)
+
+  units_options(unit_style = "symbols")
+  expect_identical(format(name), "1 [km/h]")
+  expect_output(print(units(name)), "km/h", fixed = TRUE)
+  expect_identical(format(mixed), c("1 [kg]", "2 [fortnight]", "3 [dBm]"))
+  # as an object from another version
+  attr(name, "units")[] <- "kilometer/hour"
+  expect_identical(format(name), "1 [km/h]")
+
+  units_options(unit_style = "names")
+  for (x in list(symbol, name)) {
+    expect_identical(format(x), "1 [kilometer/hour]")
+    expect_output(print(x), "1 [kilometer/hour]", fixed = TRUE)
+    expect_output(print(c(x, x)), "Units: [kilometer/hour]", fixed = TRUE)
+    expect_output(str(x), "Units: [kilometer/hour]", fixed = TRUE)
+    expect_output(print(units(x)), "kilometer/hour", fixed = TRUE)
+  }
+  expect_identical(format(mixed), c("1 [kilogram]", "2 [fortnight]", "3 [dBm]"))
+  expect_output(print(mixed), "kilogram (1)", fixed = TRUE)
+  expect_identical(format(c(mixed, NA))[4], "NA ")
+  expect_identical(make_unit_label("v", symbol, parse = FALSE),
+                   "v [kilometer/hour]")
+  expect_identical(make_unit_label("v", symbol),
+                   expression(v * ~group("[", `kilometer`/`hour`, "]")))
+  units_options(negative_power = TRUE)
+  expect_identical(format(symbol), "1 [kilometer*hour^-1]")
+  units_options(negative_power = FALSE)
+
+  # what is stored or compared does not change
+  expect_identical(as.character(units(symbol)), "km/h")
+  expect_identical(deparse_unit(symbol), "km h-1")
+  expect_identical(symbol * set_units(2, h), set_units(2, km))
+  expect_s3_class(as_difftime(set_units(1, "hour")), "difftime")
+
+  expect_error(units_options(unit_style = "other"))
 })
 
 test_that("units of versions before 2.0 are read", {

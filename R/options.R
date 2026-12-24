@@ -7,7 +7,7 @@
   parse = TRUE,
   set_units_mode = "symbols",
   strict_tokenizer = FALSE,
-  auto_convert_names_to_symbols = TRUE,
+  unit_style = "symbols",
   simplify = NA,
   allow_mixed = FALSE,
   unitless_symbol = "1"
@@ -30,10 +30,11 @@
 #' @param parse logical, default \code{TRUE}; should the units be made into an expression (so we get subscripts)? Setting to \code{FALSE} may be useful if \link{parse} fails, e.g. if the unit contains symbols that assume a particular encoding
 #' @param set_units_mode character; either \code{"symbols"} or \code{"standard"}; see \link{set_units}; default is \code{"symbols"}
 #' @param strict_tokenizer logical, default \code{FALSE}: a number that divides takes the next factor with it, so that \code{"ml/min/1.73m^2"} is \code{"ml/min/(1.73*m^2)"}. If \code{TRUE}, products and divisions are read strictly from left to right, and it is \code{"(ml/min/1.73)*m^2"}
-#' @param auto_convert_names_to_symbols logical, default \code{TRUE}: should names, such as \code{degree_C} be converted to their usual symbol?
+#' @param unit_style character; either \code{"symbols"} (default) or \code{"names"}: whether units are printed and plotted as \code{km/h} or as \code{kilometer/hour}, however they were written. Units without a name or without a symbol are always shown with what they have. It does not change the objects, nor the text of \code{as.character(units(x))} and \code{\link{deparse_unit}}
 #' @param simplify logical, default \code{NA}; simplify units in expressions?
 #' @param allow_mixed logical; if \code{TRUE}, combining mixed units creates a \code{mixed_units} object, if \code{FALSE} it generates an error
 #' @param unitless_symbol character; set the symbol to use for unitless (1) units
+#' @param auto_convert_names_to_symbols defunct: units are always kept with symbols; see \code{unit_style}
 #' @param define_bel defunct: \code{B} (\emph{bel}) is part of the units database
 #' @details This sets or gets units options. Set them by using named arguments, get them by passing the option name.
 #'
@@ -45,10 +46,17 @@
 #' ## set back to defaults:
 #' units_options(sep = c("~", "~"), group = c("[", "]"), negative_power = FALSE, parse = TRUE)
 #' units_options("group")
+#' # names instead of symbols:
+#' x <- set_units(1, km/h)
+#' old <- units_options(unit_style = "names")
+#' x
+#' units_options(old)
+#' x
 #' @export
 units_options = function(..., sep, group, negative_power, parse, set_units_mode,
-                         strict_tokenizer, auto_convert_names_to_symbols, simplify,
-                         allow_mixed, unitless_symbol, define_bel)
+                         strict_tokenizer, unit_style, simplify,
+                         allow_mixed, unitless_symbol,
+                         auto_convert_names_to_symbols, define_bel)
 {
 	# op = as.list(units:::.units_options)
 	ret = list()
@@ -79,9 +87,13 @@ units_options = function(..., sep, group, negative_power, parse, set_units_mode,
 	}
 	if (!missing(define_bel))
 		warning("option 'define_bel' is defunct and has no effect")
-	if (!missing(auto_convert_names_to_symbols)) {
-		stopifnot(is.logical(auto_convert_names_to_symbols))
-		ret$auto_convert_names_to_symbols = .setopt(auto_convert_names_to_symbols)
+	if (!missing(auto_convert_names_to_symbols))
+		warning("option 'auto_convert_names_to_symbols' is defunct and has no effect: ",
+		        "see 'unit_style'")
+	if (!missing(unit_style)) {
+		stopifnot(is.character(unit_style), length(unit_style) == 1,
+		          unit_style %in% c("symbols", "names"))
+		ret$unit_style = .setopt(unit_style)
 	}
 	if (!missing(simplify)) {
 		stopifnot(is.logical(simplify))

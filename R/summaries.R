@@ -24,7 +24,7 @@ Summary.units = function(..., na.rm = FALSE) {
 print.units = function (x, ...) {
   gr = units_options("group")
   if (is.array(x) || length(x) > 1L) {
-    cat("Units: ", paste0(gr[1], as.character(attr(x, "units")), gr[2]), "\n", sep = "")
+    cat("Units: ", paste0(gr[1], format(units(x)), gr[2]), "\n", sep = "")
     x_next <- drop_units(x)
     attr(x_next, "pillar") <- NULL
     print(x_next, ...)
@@ -59,7 +59,7 @@ quantile.units = function(x, ...) {
 #' @export
 format.units = function(x, ...) {
   gr = units_options("group")
-  u = paste0(gr[1], as.character(units(x)), gr[2])
+  u = paste0(gr[1], format(units(x)), gr[2])
   x <- drop_units(x)
   setNames(paste(NextMethod(), u), names(x))
 }

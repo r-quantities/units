@@ -75,7 +75,7 @@
 
   if(!inherits(value, "units") && !inherits(value, "symbolic_units")) {
     if (is.character(value) && length(value) > 1)
-      return(ud_mixed_convert(x, value, .to_symbols()))
+      return(ud_mixed_convert(x, value))
     value <- as_units(value)
   }
 

@@ -111,9 +111,9 @@ value is ignored unless \code{units_options("simplify")} is \code{TRUE}. If
 \code{simplify} is \code{TRUE}, \code{x} is multiplied by this value.
 }
 \note{
-By default, unit names are automatically substituted with unit symbols
-  (e.g., kilogram --> kg). To turn off this behavior, set
-  \code{units_options(auto_convert_names_to_symbols = FALSE)}
+Unit names are substituted with unit symbols (e.g., kilogram --> kg).
+  To see names instead, however the units were written, set
+  \code{units_options(unit_style = "names")}
 }
 \section{Character strings}{
 

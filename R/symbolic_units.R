@@ -28,17 +28,21 @@ unitless <- structure("1", class = "symbolic_units")
 as.character.symbolic_units <- function(x, ...,
                                         neg_power = units_options("negative_power"),
                                         escape_units = FALSE, prod_sep = "*",
-                                        plot_sep = "") {
+                                        plot_sep = "", style = "") {
   ud_label(x, neg_power, escape_units, prod_sep, plot_sep,
-           units_options("unitless_symbol"))
+           units_options("unitless_symbol"), style)
+}
+
+# For people. The text of as.character() may be stored, so it does not depend on
+# the style.
+#' @export
+format.symbolic_units <- function(x, ...) {
+  as.character.symbolic_units(x, ..., style = units_options("unit_style"))
 }
 
 #' @export
-format.symbolic_units <- function(x, ...) as.character(x, ...)
-
-#' @export
 print.symbolic_units <- function(x, ...) {
-  print(as.character(x), quote = FALSE)
+  print(format(x), quote = FALSE)
   invisible(x)
 }
 
