@@ -28,11 +28,11 @@ test_that("ud_convert works with vectors", {
 })
 
 test_that("ud_convert returns Error for incompatible units", {
-  expect_error(ud_convert(100, "m", "kg"), "Units not convertible")
+  expect_error(ud_convert(100, "m", "kg"), "cannot convert")
 })
 
 test_that("units longer than 255 bytes are formatted in full", {
-  # 50 base units whose product formats as "zqaa.zqab.<...>", len bytes in all
+  # 50 base units whose product has len bytes
   long_unit <- function(len) {
     syms <- paste0("zq", apply(expand.grid(letters, letters)[1:50, 2:1], 1,
                                paste, collapse = ""))
@@ -43,8 +43,7 @@ test_that("units longer than 255 bytes are formatted in full", {
     syms <- long_unit(len)
     for (s in syms) install_unit(s)
     u <- paste(syms, collapse = " ")
-    expect_identical(units:::ud_parse(u, definition = TRUE, ascii = TRUE),
-                     paste(syms, collapse = "."))
+    expect_identical(deparse_unit(as_units(u)), u)
     x <- set_units(1, u, mode = "standard")
     expect_identical(units(convert_to_base(x))$numerator, syms)
     remove_unit(syms)
@@ -53,9 +52,9 @@ test_that("units longer than 255 bytes are formatted in full", {
 
 # element by element, as ud_convert() and ud_are_convertible() used to convert
 convert_each <- function(x, from, to)
-  mapply(units:::ud_convert_doubles, x, units:::ud_char(from), units:::ud_char(to))
+  mapply(ud_convert, x, as.character(from), as.character(to), USE.NAMES = FALSE)
 convertible_each <- function(from, to)
-  mapply(units:::ud_convertible, units:::ud_char(from), units:::ud_char(to),
+  mapply(ud_are_convertible, as.character(from), as.character(to),
          USE.NAMES = FALSE)
 
 test_that("ud_convert() converts mixed units in order", {
@@ -76,7 +75,7 @@ test_that("ud_convert() and ud_are_convertible() match element by element result
                 list(c("degC", "K", "degF", "degC"), "K"),
                 list(units(set_units(1, m/s)), "km/h"))
   for (x in xs) for (p in pairs) # lengths that do not recycle evenly warn in both
-    expect_identical(suppressWarnings(ud_convert(x, p[[1]], p[[2]])),
+    expect_identical(unname(suppressWarnings(ud_convert(x, p[[1]], p[[2]]))),
                      suppressWarnings(convert_each(x, p[[1]], p[[2]])))
 
   families <- list(c("m", "mm", "km", "cm", "in", "ft"), c("degC", "degF", "K"),
@@ -97,11 +96,14 @@ test_that("ud_convert() and ud_are_convertible() match element by element result
 test_that("ud_convert() keeps mapply()'s recycling, names and edge cases", {
   expect_warning(res <- ud_convert(1:3, c("m", "mm"), "km"), "not a multiple")
   expect_equal(res, c(1e-3, 2e-6, 3e-3))
-  expect_identical(names(ud_convert(c(a = 1, b = 2), c("m", "mm", "km", "cm"), "m")),
-                   c("a", "b", NA, NA))
+  expect_identical(names(ud_convert(c(a = 1, b = 2), c("m", "mm"), "m")),
+                   c("a", "b"))
+  expect_null(names(ud_convert(c(a = 1, b = 2), c("m", "mm", "km", "cm"), "m")))
   expect_identical(ud_convert(numeric(0), "m", "km"), numeric(0))
-  expect_identical(ud_convert(1, character(0), "km"), list())
-  expect_identical(ud_are_convertible(character(0), character(0)), list())
+  expect_identical(ud_convert(1, character(0), "km"), numeric(0))
+  expect_identical(ud_are_convertible(character(0), character(0)), logical(0))
+  expect_false(ud_are_convertible("s", "Hz"))
+  expect_false(ud_are_convertible("m", NA_character_))
   expect_identical(ud_convert(list(1, 2), "m", "km"), c(0.001, 0.002))
-  expect_error(ud_convert(c(1, 2), c("m", "s"), "kg"), "Units not convertible")
+  expect_error(ud_convert(c(1, 2), c("m", "s"), "kg"), "cannot convert")
 })

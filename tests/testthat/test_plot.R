@@ -32,7 +32,7 @@ test_that("base plots work as expected", {
   units_options(parse = FALSE)
   n = 100
   set.seed(42)
-  u = rnorm(1:n) * as_units("degree_C")
+  u = set_units(rnorm(1:n), "degree_C")
   v = rnorm(1:n) * as_units("s")
   vdiffr::expect_doppelganger("plot degree_C", fplot(u, v))
 

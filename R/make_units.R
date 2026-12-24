@@ -1,10 +1,19 @@
-# helper function:
-.as.units = function(x, value, dim) {
-  if (missing(dim))
-    structure(x, units = value, class = "units")
-  else
-    structure(x, units = value, dim = dim, class = "units")
+# helper functions:
+.as.units <- function(x, value) {
+  # All at once: with attr() and class(), R copies the values if `x` is the
+  # result of a call, such as NextMethod().
+  a <- attributes(x)
+  a$units <- value
+  a$class <- "units"
+  attributes(x) <- a
+  x
 }
+
+.to_symbols <- function() units_options("auto_convert_names_to_symbols")
+
+# `in`/s as text; backticks are only needed by the syntax of R
+.expression_text <- function(x)
+  gsub("`", "", paste(deparse(x, 500L), collapse = " "), fixed = TRUE)
 
 #' @name units
 #' @export
@@ -73,7 +82,7 @@
 #' x <- 500 * make_units(micrograms/liter)
 #' y <- set_units(200, ug/l)
 #' x + y
-#' x * y # numeric result is correct, but units not simplified completely
+#' x * y # units that cancel out are simplified
 #'
 #' # note, plural form of unit name accepted too ('liters' vs 'liter'), and
 #' # denominator simplification can be performed correctly
@@ -121,7 +130,7 @@
 #' # or
 #' drop_units(y)
 make_units <- function(bare_expression, check_is_valid = TRUE) {
-  as_units(format(substitute(bare_expression)), check_is_valid = check_is_valid)
+  as_units(.expression_text(substitute(bare_expression)), check_is_valid = check_is_valid)
 }
 
 #' @name units
@@ -151,7 +160,7 @@ as_units.units <- function(x, value, ...) {
 as_units.symbolic_units <- function(x, value, ...) {
   if(!missing(value))
     warning("supplied value ignored")
-  .as.units(1L, x)
+  .as.units(1, ud_unit(x))
 }
 
 #' @examples
@@ -168,20 +177,13 @@ as_units.difftime <- function(x, value, ...) {
   x <- unclass(x)
   attr(x, "units") <- NULL
 
-  # convert from difftime to udunits2:
-  if (u == "secs") # secs -> s
-    x <- x * symbolic_unit("s")
-  else if (u == "mins") # mins -> min
-    x <- x * symbolic_unit("min")
-  else if (u == "hours") # hours -> h
-    x <- x * symbolic_unit("h")
-  else if (u == "days") # days -> d
-    x <- x * symbolic_unit("d")
-  else if (u == "weeks") { # weeks -> 7 days
+  if (u == "weeks") { # weeks -> 7 days
     x <- 7 * x
-    x <- x * symbolic_unit("d")
-  } else
-    stop(paste("unknown time units", u, "in difftime object"))
+    u <- "days"
+  }
+  symbol <- switch(u, secs = "s", mins = "min", hours = "h", days = "d",
+                   stop(paste("unknown time units", u, "in difftime object")))
+  units(x) <- symbol
 
   if (!missing(value)) # convert optionally:
     units(x) <- value
@@ -189,150 +191,75 @@ as_units.difftime <- function(x, value, ...) {
   x
 }
 
-#  ----- as_units.character helpers ------
-
-is_udunits_time <- function(s) {
-  ud_is_parseable(s) && ud_are_convertible(s, "seconds since 1970-01-01")
-}
-
-# from package:yasp, paste collapse with serial (oxford) comma
-pc_and <- function(..., sep = "") {
-  x <- paste(..., sep = sep, collapse = NULL)
-  lx <- length(x)
-  if(lx == 0L)
-    ""
-  else if (lx == 1L)
-    x
-  else if (lx == 2L)
-    paste0(x, collapse = " and ")
-  else
-    paste0( paste0(x[-lx], collapse = ", "), ", and ", x[lx])
-}
-
-.msg_units_not_recognized <- function(unrecognized_symbols, full_expr) {
-
-  if (is.language(full_expr))
-    full_expr <- deparse(full_expr)
-
-  is_are <- if (length(unrecognized_symbols) > 1L) "are" else "is"
-
-  paste0("In ", sQuote(full_expr), ", ",
-         pc_and(sQuote(unrecognized_symbols)), " ", is_are, " not recognized by udunits.\n\n",
-         "See a table of valid unit symbols and names with valid_udunits().\n",
-         "Custom user-defined units can be added with install_unit().\n\n",
-         "See a table of valid unit prefixes with valid_udunits_prefixes().\n",
-         "Prefixes will automatically work with any user-defined unit.")
-}
-
 #' @name units
 #' @export
 #'
-#' @param check_is_valid throw an error if all the unit symbols are either not
-#'   recognized by udunits2 or not custom units
-#'   defined via \code{install_unit()}. If \code{FALSE}, no check
-#'   for validity is performed.
+#' @param check_is_valid deprecated: units must always be known. Use
+#'   \code{install_unit()} to define new ones.
 #'
-#' @param force_single_symbol whether to perform no string parsing and force
-#'   treatment of the string as a single symbol.
+#' @param force_single_symbol ignored: units are always read in the same way.
 #'
 #' @section Character strings:
 #'
-#'   Generally speaking, there are 3 types of unit strings are accepted in
-#'   \code{as_units} (and by extension, \code{`units<-`}).
+#'   A unit is an expression with names or symbols, prefixes, numbers, products,
+#'   divisions and powers.
 #'
-#'   The first type, and likely most common, is a "standard" format unit
-#'   specification where the relationship between unit symbols or names is
-#'   specified explicitly with arithmetic symbols for division \code{/},
-#'   multiplication \code{*} and power exponents \code{^}.
+#'   \itemize{
+#'   \item Products are written with \code{*}, \code{.} or a space, and divisions
+#'   with \code{/} or \code{per}. Both have the same precedence and are read from
+#'   left to right: \code{"J/kg K"} is \code{"(J/kg)*K"}.
+#'   \item A number that divides takes the next factor with it:
+#'   \code{"ml/min/1.73m^2"} and \code{"ml/min/1.73*m^2"} are
+#'   \code{"ml/min/(1.73*m^2)"}, and also \code{"1/2 m"} is \code{"1/(2 m)"}.
+#'   With \code{units_options(strict_tokenizer = TRUE)}, numbers are like any
+#'   other factor. Parentheses, as in \code{"(1/2) m"}, have a single reading.
+#'   \item Powers are written as \code{"m^2"}, \code{"m2"} or \code{"m^(1/2)"}.
+#'   \code{"m2 s-2"} is the same as \code{"m^2/s^2"}.
+#'   \item Numbers are part of the unit: \code{"1000 m"} is equivalent to
+#'   \code{"km"}.
+#'   \item Units with a different zero are written as \code{"K @ 273.15"},
+#'   logarithmic units as \code{"lg(re 1 mW)"}, and dates as \code{"hours since
+#'   1970-01-01 00:00:00"}. Users are otherwise encouraged to use \code{R}'s date
+#'   and time functionality provided by \code{Date} and \code{POSIXt} classes.
+#'   }
 #'
-#'   The second type of unit string accepted is one with implicit exponents. In
-#'   this format, \code{/}, \code{*}, and \code{^}, may not be present in the
-#'   string, and unit symbol or names must be separated by a space. Each unit
-#'   symbol may optionally be followed by a single number, specifying the power.
-#'   For example \code{"m2 s-2"} is equivalent to \code{"(m^2)*(s^-2)"}.
-#'
-#'   If the string supplied fails to parse, then the string is treated as a
-#'   single symbolic unit and \code{symbolic_unit(chr)} is used as a fallback
-#'   with a warning. In that case, automatic unit simplification may not work
-#'   properly when performing operations on unit objects, but unit conversion
-#'   and other Math operations should still give correct results so long as
-#'   the unit string supplied returns \code{TRUE} for \code{ud_is_parsable()}.
-#'
-#'   It must be noted that prepended numbers are supported too, but are not
-#'   treated as magnitudes. For example, \code{"1000 m"} is interpreted as
-#'   a prefixed unit, and it is equivalent to \code{"km"} to all effects.
-#'
-#'   The third type of unit string format accepted is the special case of
-#'   udunits time duration with a reference origin, for example \code{"hours
-#'   since 1970-01-01 00:00:00"}. Note, that the handling of time and calendar
-#'   operations via the udunits library is subtly different from the way R
-#'   handles date and time operations. This functionality is mostly exported for
-#'   users that work with udunits time data, e.g., with NetCDF files. Users are
-#'   otherwise encouraged to use \code{R}'s date and time functionality provided
-#'   by \code{Date} and \code{POSIXt} classes.
+#'   The unit is stored in a canonical form: \code{"s-1 m"} becomes
+#'   \code{"m/s"}.
 #'
 #' @note By default, unit names are automatically substituted with unit symbols
 #'   (e.g., kilogram --> kg). To turn off this behavior, set
 #'   \code{units_options(auto_convert_names_to_symbols = FALSE)}
 #'
-#' @seealso \code{\link{install_unit}}, \code{\link{valid_udunits}}
+#' @seealso \code{\link{install_unit}}, \code{\link{valid_units}}
 as_units.character <- function(x, ...,
                                check_is_valid = TRUE,
                                force_single_symbol = FALSE) {
 
   stopifnot(is.character(x), length(x) == 1)
 
-  if (any(is.na(x)))
+  if (is.na(x))
     stop("a missing value for units is not allowed")
+  if (!isTRUE(check_is_valid))
+    warning("'check_is_valid' is deprecated: units must be known", call. = FALSE)
 
-  if (isTRUE(x == "" || x == "1"))
-    return(.as.units(1, unitless))
-
-  if(force_single_symbol || is_udunits_time(x))
-    return(symbolic_unit(x, check_is_valid = check_is_valid))
-
-  o <- try(su <- parse_unit(x, units_options("strict_tokenizer")), silent=TRUE)
-  if(inherits(o, "try-error")) {
-    warning("Could not parse expression: ", sQuote(x),                # nocov
-            ". Returning as a single symbolic unit()", call. = FALSE) # nocov
-    return(symbolic_unit(x, check_is_valid = check_is_valid))         # nocov
-  }
-
-  # the tokenizer repeats a symbol once per unit of exponent, so consult
-  # udunits once per distinct symbol rather than once per repetition
-  vars <- unique(c(su$numerator, su$denominator))
-
-  if (check_is_valid) {
-    valid <- vapply(vars, ud_is_parseable, logical(1L))
-    if (!all(valid))
-      stop(.msg_units_not_recognized(vars[!valid], x), call. = FALSE)
-  }
-
-  if (units_options("auto_convert_names_to_symbols")) {
-    name_to_symbol <- function(chr)
-      if (ud_is_parseable(chr) && length(sym <- ud_get_symbol(chr))) sym else chr
-    symbols <- vapply(vars, name_to_symbol, character(1), USE.NAMES=FALSE)
-    su$numerator <- symbols[match(su$numerator, vars)]
-    su$denominator <- symbols[match(su$denominator, vars)]
-  }
-
-  if (is.na(.units.simplify())) {
-    units_options(simplify = FALSE)
-    on.exit(units_options(simplify = NA))
-  }
-  .simplify_units(1, su)
+  u <- ud_unit(x, .to_symbols())
+  if (!isTRUE(.units.simplify()))
+    return(.as.units(1, u))
+  simplified <- ud_simplify(u)
+  .as.units(simplified$factor, simplified$unit)
 }
 
 #' @name units
 #' @export
 as_units.call <- function(x, ...) {
-  as_units(format(x), ...)
+  as_units(.expression_text(x), ...)
 }
 
 #' @name units
 #' @export
 as_units.expression <- function(x, ...) {
-  as_units(as.character(x), ...)
+  stopifnot(length(x) == 1)
+  as_units(.expression_text(if (is.expression(x)) x[[1]] else x), ...)
 }
 
 #' @name units
@@ -341,39 +268,19 @@ as_units.name       <- as_units.expression
 
 #' @name units
 #' @export
-as_units.POSIXt = function(x, value, ...) {
-  u = as.numeric(as.POSIXct(x))
-  units(u) = symbolic_unit("seconds since 1970-01-01 00:00:00 +00:00")
-  if (! missing(value))
-    units(u) = symbolic_unit(value)
+as_units.POSIXt <- function(x, value, ...) {
+  u <- set_units(as.numeric(as.POSIXct(x)), "seconds since 1970-01-01",
+                 mode = "standard")
+  if (!missing(value))
+    units(u) <- value
   u
 }
 
 #' @name units
 #' @export
-as_units.Date = function(x, value, ...) {
-  u = as.numeric(x)
-  units(u) = symbolic_unit("days since 1970-01-01")
+as_units.Date <- function(x, value, ...) {
+  u <- set_units(as.numeric(x), "days since 1970-01-01", mode = "standard")
   if (!missing(value))
-    units(u) = symbolic_unit(value)
+    units(u) <- value
   u
-}
-
-
-symbolic_unit <- function(chr, check_is_valid = TRUE) {
-  stopifnot(is.character(chr), length(chr) == 1)
-
-  if (check_is_valid && !ud_is_parseable(chr)) {
-    msg <- paste(sQuote(chr), "is not a unit recognized by udunits or a user-defined unit")
-    stop(msg, call. = FALSE)
-  }
-
-  auto_convert <- units_options("auto_convert_names_to_symbols")
-  if (auto_convert && ud_is_parseable(chr)) {
-    sym <- ud_get_symbol(chr)
-    if (length(sym))
-      chr <- sym
-  }
-
-  .as.units(1, .symbolic_units(chr))
 }

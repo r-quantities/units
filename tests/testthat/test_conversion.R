@@ -118,7 +118,7 @@ test_that("m + m*s is an error", {
 })
 
 test_that("we can convert between units that are not simply a scalar from each other", {
-  m <- 0 * as_units("degC")
+  m <- set_units(0, degC)
   units(m) <- as_units("degK")
   expect_equal(as.numeric(m), ud_convert(0, "degC", "degK"))
   expect_equal(as.character(units(m)), "K")
@@ -135,6 +135,22 @@ test_that("dim propagates", {
   y = x = set_units(matrix(1:4,2), m)
   units(y) = as_units("mm")
   expect_equal(dim(x), dim(y))
+})
+
+test_that("dimnames and other attributes propagate", {
+  m <- structure(matrix(1:6, 2, dimnames = list(c("a", "b"), NULL)), note = "x")
+  x <- set_units(m, m)
+  km <- set_units(m / 1000, km)
+  expect_equal(set_units(x, km), km)
+  expect_equal(set_units(km, m), x)
+  expect_equal(x + km, 2 * x)
+  # also when the operand that is converted is the only one with attributes
+  expect_equal(set_units(0, km) + x, km)
+  expect_equal(x / set_units(1, km), set_units(m / 1000, 1))
+
+  a <- set_units(array(1:24, 2:4), m)
+  expect_equal(dim(set_units(a, km)), 2:4)
+  expect_equal(dim(set_units(1, km) + a), 2:4)
 })
 
 test_that("conversion of g/kg to dimensionless is not the default", {

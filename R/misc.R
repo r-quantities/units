@@ -31,30 +31,23 @@ c.units <- function(..., recursive = FALSE, allow_mixed = units_options("allow_m
   if (all(dup))
     return(.as.units(do.call(c, lapply(args, drop_units)), u))
 
-  if (.units_are_convertible(args[!dup], u)) {
+  convertible <- vapply(args[!dup], function(x)
+    inherits(x, "units") && ud_are_convertible(units(x), u), TRUE)
+  if (all(convertible)) {
     args[!dup] <- lapply(args[!dup], set_units, u, mode = "standard")
     return(.as.units(do.call(c, lapply(args, drop_units)), u))
   }
 
-  if (allow_mixed)
+  if (allow_mixed || any(vapply(args, inherits, TRUE, "mixed_units")))
     return(do.call(c, lapply(args, mixed_units)))
 
   stop("units are not convertible, and cannot be mixed; try setting units_options(allow_mixed = TRUE)?")
 }
 
-.units_are_convertible = function(x, u) {
-  u <- ud_char(u)
-	for (i in seq_along(x))
-		if (! ud_are_convertible(units(x[[i]]), u))
-			return(FALSE)
-	TRUE
-}
-
 #' @export
 diff.units = function(x, ...) {
-  u = units(x)
-  # units(x) = u will not work here, as units(x) is NULL!
-  .as.units(NextMethod(), u)
+  # the difference of two temperatures in degC is in delta_degC
+  .as.units(NextMethod(), ud_difference(units(x)))
 }
 
 #' @export
@@ -118,7 +111,7 @@ seq.units = function(from, to, by = ((to - from)/(length.out - 1)),
   if (! mt)
   	to = as.numeric(set_units(to, uuu, mode = "standard"))
   if (! missing(by))
-    by = as.numeric(set_units(by, uuu, mode = "standard"))
+    by = as.numeric(set_units(by, ud_difference(uuu), mode = "standard"))
   set_units(NextMethod(), uuu, mode = "standard")
 }
 

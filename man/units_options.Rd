@@ -21,7 +21,7 @@ units_options(..., sep, group, negative_power, parse, set_units_mode,
 
 \item{set_units_mode}{character; either \code{"symbols"} or \code{"standard"}; see \link{set_units}; default is \code{"symbols"}}
 
-\item{strict_tokenizer}{logical, default \code{FALSE}; non-strict tokenization attaches constants to the following symbol.}
+\item{strict_tokenizer}{logical, default \code{FALSE}: a number that divides takes the next factor with it, so that \code{"ml/min/1.73m^2"} is \code{"ml/min/(1.73*m^2)"}. If \code{TRUE}, products and divisions are read strictly from left to right, and it is \code{"(ml/min/1.73)*m^2"}}
 
 \item{auto_convert_names_to_symbols}{logical, default \code{TRUE}: should names, such as \code{degree_C} be converted to their usual symbol?}
 
@@ -31,7 +31,7 @@ units_options(..., sep, group, negative_power, parse, set_units_mode,
 
 \item{unitless_symbol}{character; set the symbol to use for unitless (1) units}
 
-\item{define_bel}{logical; if \code{TRUE}, define the unit \code{B} (i.e., the \emph{bel}, widely used with the \emph{deci-} prefix as \code{dB}, \emph{decibel}) as an alias of \code{lg(re 1)}. \code{TRUE} by default, unless \code{B} is already defined in the existing XML database.}
+\item{define_bel}{defunct: \code{B} (\emph{bel}) is part of the units database}
 }
 \value{
 in case options are set, invisibly a named list with the option values that are being set; if an option is queried, the current option value.

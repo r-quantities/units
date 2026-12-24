@@ -10,8 +10,7 @@
   auto_convert_names_to_symbols = TRUE,
   simplify = NA,
   allow_mixed = FALSE,
-  unitless_symbol = "1",
-  define_bel = TRUE
+  unitless_symbol = "1"
 )
 
 .setopt <- function(option) {
@@ -30,12 +29,12 @@
 #' @param negative_power logical, default \code{FALSE}; should denominators have negative power, or follow a division symbol?
 #' @param parse logical, default \code{TRUE}; should the units be made into an expression (so we get subscripts)? Setting to \code{FALSE} may be useful if \link{parse} fails, e.g. if the unit contains symbols that assume a particular encoding
 #' @param set_units_mode character; either \code{"symbols"} or \code{"standard"}; see \link{set_units}; default is \code{"symbols"}
-#' @param strict_tokenizer logical, default \code{FALSE}; non-strict tokenization attaches constants to the following symbol.
+#' @param strict_tokenizer logical, default \code{FALSE}: a number that divides takes the next factor with it, so that \code{"ml/min/1.73m^2"} is \code{"ml/min/(1.73*m^2)"}. If \code{TRUE}, products and divisions are read strictly from left to right, and it is \code{"(ml/min/1.73)*m^2"}
 #' @param auto_convert_names_to_symbols logical, default \code{TRUE}: should names, such as \code{degree_C} be converted to their usual symbol?
 #' @param simplify logical, default \code{NA}; simplify units in expressions?
 #' @param allow_mixed logical; if \code{TRUE}, combining mixed units creates a \code{mixed_units} object, if \code{FALSE} it generates an error
 #' @param unitless_symbol character; set the symbol to use for unitless (1) units
-#' @param define_bel logical; if \code{TRUE}, define the unit \code{B} (i.e., the \emph{bel}, widely used with the \emph{deci-} prefix as \code{dB}, \emph{decibel}) as an alias of \code{lg(re 1)}. \code{TRUE} by default, unless \code{B} is already defined in the existing XML database.
+#' @param define_bel defunct: \code{B} (\emph{bel}) is part of the units database
 #' @details This sets or gets units options. Set them by using named arguments, get them by passing the option name.
 #'
 #' The default \code{NA} value for \code{simplify} means units are not simplified in \link{set_units} or \link{as_units}, but are simplified in arithmetical expressions.
@@ -74,9 +73,12 @@ units_options = function(..., sep, group, negative_power, parse, set_units_mode,
 		ret$set_units_mode = .setopt(set_units_mode)
 	}
 	if (!missing(strict_tokenizer)) {
-		stopifnot(is.logical(strict_tokenizer))
+		stopifnot(is.logical(strict_tokenizer), length(strict_tokenizer) == 1, !is.na(strict_tokenizer))
+		ud_strict(strict_tokenizer)
 		ret$strict_tokenizer = .setopt(strict_tokenizer)
 	}
+	if (!missing(define_bel))
+		warning("option 'define_bel' is defunct and has no effect")
 	if (!missing(auto_convert_names_to_symbols)) {
 		stopifnot(is.logical(auto_convert_names_to_symbols))
 		ret$auto_convert_names_to_symbols = .setopt(auto_convert_names_to_symbols)
@@ -93,17 +95,6 @@ units_options = function(..., sep, group, negative_power, parse, set_units_mode,
 		stopifnot(is.character(unitless_symbol), length(unitless_symbol) == 1)
 		ret$unitless_symbol = .setopt(unitless_symbol)
 	}
-	if (!missing(define_bel)) {
-	  stopifnot(is.logical(define_bel))
-	  ret$define_bel = .setopt(define_bel)
-	  if (!identical(ret$define_bel, define_bel)) {
-	    if (!is.na(ret$define_bel))
-	      remove_unit("B", "bel")
-	    if (define_bel)
-	      install_unit("B", "lg(re 1)", "bel")
-	  }
-	}
-
 	dots = list(...)
 	if (length(dots)) {
 		if (length(ret) > 0)
@@ -117,5 +108,5 @@ units_options = function(..., sep, group, negative_power, parse, set_units_mode,
 }
 
 .units.simplify = function() {
-  get(".units.simplify", envir = .units_options)
+  .units_options$.units.simplify
 }

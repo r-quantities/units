@@ -56,9 +56,7 @@
     value <- units(value)
   }
 
-  attr(x, "units") = value
-  class(x) <- "units"
-  x
+  .as.units(x, ud_unit(value))
 }
 
 #' @name units
@@ -76,28 +74,23 @@
     return(drop_units(x))
 
   if(!inherits(value, "units") && !inherits(value, "symbolic_units")) {
-    if ((is.character(value) && length(value) > 1))
-      return(set_units(mixed_units(x), value))
+    if (is.character(value) && length(value) > 1)
+      return(ud_mixed_convert(x, value, .to_symbols()))
     value <- as_units(value)
   }
 
-  dimx = dim(x)
   if (inherits(value, "units")) {
     if (!identical(as.numeric(value), 1))
-      x <- .as.units(unclass(x) * unclass(value), units(x))
+      x <- .as.units(unclass(x) * as.numeric(value), units(x))
     value <- units(value)
   }
 
-  if (identical(units(x), value)) # do nothing; possibly user-defined units:
+  from <- units(x)
+  if (identical(from, value))
     return(x)
-
-  str1 <- ud_char(units(x))
-  str2 <- ud_char(value)
-
-  if (ud_are_convertible(str1, str2))
-    .as.units(ud_convert(unclass(x), str1, str2), value, dim = dimx)
-  else
-    stop(paste("cannot convert", units(x), "into", value), call. = FALSE)
+  x <- ud_convert_to(x, from, value)
+  attr(x, "units") <- value
+  x
 }
 
 #unit_ambiguous = function(value) {
@@ -118,13 +111,16 @@
   x
 }
 
-#' @return The \code{units} method retrieves the units attribute, which is of
-#' class \code{symbolic_units}.
+#' @return The \code{units} method retrieves the units attribute, of class
+#' \code{symbolic_units}. It is the text of the unit in a canonical form, so
+#' that two units written in the same way are identical.
 #'
 #' @name units
 #' @export
 units.units <- function(x) {
-  attr(x, "units")
+  u <- attr(x, "units")
+  # objects saved by versions before 2.0
+  if (is.list(u)) ud_unit(u) else u
 }
 
 #' @name units
@@ -194,14 +190,14 @@ as_difftime <- function(x) {
 
 #' @export
 as.POSIXct.units = function (x, tz = "UTC", ...) {
-	units(x) = symbolic_unit("seconds since 1970-01-01 00:00:00 +00:00")
+	units(x) = "seconds since 1970-01-01"
 	as.POSIXct.numeric(as.numeric(x), tz = tz, origin = as.POSIXct("1970-01-01 00:00:00", tz = "UTC"))
 }
 
 #' @method as.Date units
 #' @export
 as.Date.units = function (x, ...) {
-	units(x) = symbolic_unit("days since 1970-01-01")
+	units(x) = "days since 1970-01-01"
 	as.Date(as.numeric(x), origin = as.Date("1970-01-01 00:00:00"))
 }
 
@@ -225,7 +221,7 @@ set_units.numeric <- function(x, value, ..., mode = units_options("set_units_mod
     if(is.numeric(value) && !identical(value, 1) && !identical(value, 1L))
       stop("The only valid number defining a unit is '1', signifying a unitless unit")
     if (is.name(value) || is.call(value))
-      value <- format(value)
+      value <- .expression_text(value)
   }
 
   units(x) <- as_units(value, ...)

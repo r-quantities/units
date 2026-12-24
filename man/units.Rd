@@ -75,19 +75,17 @@ via a global option \code{units_options(set_units_mode = "standard")}.}
 \item{bare_expression}{a bare R expression describing units. Must be valid R
 syntax (reserved R syntax words like \code{in} must be backticked).}
 
-\item{check_is_valid}{throw an error if all the unit symbols are either not
-recognized by udunits2 or not custom units
-defined via \code{install_unit()}. If \code{FALSE}, no check
-for validity is performed.}
+\item{check_is_valid}{deprecated: units must always be known. Use
+\code{install_unit()} to define new ones.}
 
-\item{force_single_symbol}{whether to perform no string parsing and force
-treatment of the string as a single symbol.}
+\item{force_single_symbol}{ignored: units are always read in the same way.}
 }
 \value{
 An object of class \code{units}.
 
-The \code{units} method retrieves the units attribute, which is of
-class \code{symbolic_units}.
+The \code{units} method retrieves the units attribute, of class
+\code{symbolic_units}. It is the text of the unit in a canonical form, so
+that two units written in the same way are identical.
 }
 \description{
 A number of functions are provided for handling unit objects.
@@ -120,39 +118,30 @@ By default, unit names are automatically substituted with unit symbols
 \section{Character strings}{
 
 
-  Generally speaking, there are 3 types of unit strings are accepted in
-  \code{as_units} (and by extension, \code{`units<-`}).
+  A unit is an expression with names or symbols, prefixes, numbers, products,
+  divisions and powers.
 
-  The first type, and likely most common, is a "standard" format unit
-  specification where the relationship between unit symbols or names is
-  specified explicitly with arithmetic symbols for division \code{/},
-  multiplication \code{*} and power exponents \code{^}.
+  \itemize{
+  \item Products are written with \code{*}, \code{.} or a space, and divisions
+  with \code{/} or \code{per}. Both have the same precedence and are read from
+  left to right: \code{"J/kg K"} is \code{"(J/kg)*K"}.
+  \item A number that divides takes the next factor with it:
+  \code{"ml/min/1.73m^2"} and \code{"ml/min/1.73*m^2"} are
+  \code{"ml/min/(1.73*m^2)"}, and also \code{"1/2 m"} is \code{"1/(2 m)"}.
+  With \code{units_options(strict_tokenizer = TRUE)}, numbers are like any
+  other factor. Parentheses, as in \code{"(1/2) m"}, have a single reading.
+  \item Powers are written as \code{"m^2"}, \code{"m2"} or \code{"m^(1/2)"}.
+  \code{"m2 s-2"} is the same as \code{"m^2/s^2"}.
+  \item Numbers are part of the unit: \code{"1000 m"} is equivalent to
+  \code{"km"}.
+  \item Units with a different zero are written as \code{"K @ 273.15"},
+  logarithmic units as \code{"lg(re 1 mW)"}, and dates as \code{"hours since
+  1970-01-01 00:00:00"}. Users are otherwise encouraged to use \code{R}'s date
+  and time functionality provided by \code{Date} and \code{POSIXt} classes.
+  }
 
-  The second type of unit string accepted is one with implicit exponents. In
-  this format, \code{/}, \code{*}, and \code{^}, may not be present in the
-  string, and unit symbol or names must be separated by a space. Each unit
-  symbol may optionally be followed by a single number, specifying the power.
-  For example \code{"m2 s-2"} is equivalent to \code{"(m^2)*(s^-2)"}.
-
-  If the string supplied fails to parse, then the string is treated as a
-  single symbolic unit and \code{symbolic_unit(chr)} is used as a fallback
-  with a warning. In that case, automatic unit simplification may not work
-  properly when performing operations on unit objects, but unit conversion
-  and other Math operations should still give correct results so long as
-  the unit string supplied returns \code{TRUE} for \code{ud_is_parsable()}.
-
-  It must be noted that prepended numbers are supported too, but are not
-  treated as magnitudes. For example, \code{"1000 m"} is interpreted as
-  a prefixed unit, and it is equivalent to \code{"km"} to all effects.
-
-  The third type of unit string format accepted is the special case of
-  udunits time duration with a reference origin, for example \code{"hours
-  since 1970-01-01 00:00:00"}. Note, that the handling of time and calendar
-  operations via the udunits library is subtly different from the way R
-  handles date and time operations. This functionality is mostly exported for
-  users that work with udunits time data, e.g., with NetCDF files. Users are
-  otherwise encouraged to use \code{R}'s date and time functionality provided
-  by \code{Date} and \code{POSIXt} classes.
+  The unit is stored in a canonical form: \code{"s-1 m"} becomes
+  \code{"m/s"}.
 }
 
 \examples{
@@ -227,7 +216,7 @@ make_units(ohm)
 x <- 500 * make_units(micrograms/liter)
 y <- set_units(200, ug/l)
 x + y
-x * y # numeric result is correct, but units not simplified completely
+x * y # units that cancel out are simplified
 
 # note, plural form of unit name accepted too ('liters' vs 'liter'), and
 # denominator simplification can be performed correctly
@@ -282,5 +271,5 @@ as_units(d)
 
 }
 \seealso{
-\code{\link{install_unit}}, \code{\link{valid_udunits}}
+\code{\link{install_unit}}, \code{\link{valid_units}}
 }

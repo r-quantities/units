@@ -77,14 +77,14 @@ test_that("various forms of unit creation and destruction work", {
   expect_identical(x, ox)
 
 
-  meter <- units:::symbolic_unit("m")
+  meter <- as_units("m")
 
   expect_identical(meter, make_units(m))
   expect_identical(meter, as_units("m"))
   expect_identical(meter, as_units(quote(m)))
   expect_identical(meter, as_units(expression(m)))
 
-  meter_per_sec <- meter/units:::symbolic_unit("s")
+  meter_per_sec <- meter/as_units("s")
 
   expect_identical(meter_per_sec, make_units(m/s))
   expect_identical(meter_per_sec, as_units("m/s"))
@@ -126,45 +126,92 @@ test_that("set_units default enforces NSE", {
   # expect_error(set_units(1:3, "m/s"))
 })
 
-expect_symbolic <- function(u, n, d)
-  expect_equal(units(as_units(u)), units:::.symbolic_units(n, d))
-expect_symbolic_nocheck <- function(u, n, d)
-  expect_equal(units(as_units(u, check_is_valid=FALSE)), units:::.symbolic_units(n, d))
+test_that("strings are read with the rules of the documentation", {
+  same <- function(x, y) expect_identical(units(as_units(x)), units(as_units(y)))
+  text <- function(x, y) expect_identical(as.character(unclass(units(as_units(x)))), y)
 
-test_that("exotic units work", {
-  # check what udunits support
-  # units:::R_ut_format(units:::R_ut_parse(some_string))
+  text("2.2 m s", "2.2 m s")
+  same("2.2*m*s", "2.2 m s")
+  same("2.2 m.s", "2.2 m s")
 
-  expect_symbolic("2.2 m s", c("2.2", "m", "s"), character(0))
-  expect_symbolic("2.2*m*s", c("2.2", "m", "s"), character(0))
-  #expect_symbolic("2.2.m.s", c("2.2", "m", "s"), character(0))
+  text("m2/s", "m^2/s")
+  text("m20/s", "m^20/s")
+  same("m^2/s", "m2/s")
+  same("m 2/s", "2 m/s")
+  same("m-2/s", "1/(m^2 s)")
+  same("m^-2/s", "1/(m^2 s)")
+  same("m/s2", "m/s^2")
+  same("m/s 2", "2 m/s")
+  same("m/s-2", "m s^2")
+  same("m/s^-2", "m s^2")
+  same("m^0.5", "m^(1/2)")
 
-  expect_symbolic("m2/s", c("m", "m"), "s")
-  expect_symbolic("m20/s", rep("m", 20), "s")
-  expect_symbolic("m^2/s", c("m", "m"), "s")
-  expect_symbolic("m 2/s", c("m", "2"), "s")
-  expect_symbolic("m-2/s", character(0), c("m", "m", "s"))
-  expect_symbolic("m^-2/s", character(0), c("m", "m", "s"))
-  expect_symbolic("m/s2", "m", c("s", "s"))
-  expect_symbolic("m/s^2", "m", c("s", "s"))
-  expect_symbolic("m/s 2", c("m", "2"), "s")
-  expect_symbolic("m/s-2", c("m", "s", "s"), character(0))
-  expect_symbolic("m/s^-2", c("m", "s", "s"), character(0))
+  same("J/kg K", "(J/kg)*K")
 
-  expect_symbolic("ml/min/(1.73m^2)", "ml", c("min", "1.73", "m", "m"))
-  expect_symbolic("ml/min/1.73/m^2", "ml", c("min", "1.73", "m", "m"))
-  expect_symbolic("ml/min/1.73m^2", "ml", c("min", "1.73", "m", "m"))
-  expect_symbolic("ml/min/1.73m-2", c("ml", "m", "m"), c("min", "1.73"))
+  # a number that divides takes the next factor with it
+  text("ml/min/(1.73m^2)", "ml/(1.73 m^2 min)")
+  same("ml/min/1.73/m^2", "ml/min/(1.73m^2)")
+  same("ml/min/1.73m^2", "ml/min/(1.73m^2)")
+  same("ml/min/1.73 m^2", "ml/min/(1.73m^2)")
+  same("ml/min/1.73*m^2", "ml/min/(1.73m^2)")
+  same("ml/min/1.73m-2", "(ml/min/1.73)*m^2")
+  expect_identical(units(set_units(1, ml/min/1.73*m^2)),
+                   units(as_units("ml/min/(1.73m^2)")))
+  install_unit("clearance", "ml/min/1.73m^2")
+  expect_equal(set_units(set_units(1, clearance), "ml/min/(1.73m^2)",
+                         mode = "standard"),
+               set_units(1, "ml/min/(1.73m^2)", mode = "standard"))
+  remove_unit("clearance")
 
-  old <- unlist(units_options(strict_tokenizer=TRUE))
-  expect_symbolic("ml/min/1.73m^2", c("ml", "m", "m"), c("min", "1.73"))
-  expect_symbolic("ml/min/1.73m-2", "ml", c("min", "1.73", "m", "m"))
-  units_options(strict_tokenizer=old)
+  # unless it is strict
+  old <- units_options(strict_tokenizer = TRUE)
+  expect_false(old$strict_tokenizer)
+  same("ml/min/1.73m^2", "(ml/min/1.73)*m^2")
+  same("ml/min/1.73m-2", "ml/min/(1.73m^2)")
+  x <- set_units(1, "(1/3) lg(re W)", mode = "standard")
+  units_options(old)
+  expect_false(units_options("strict_tokenizer"))
+  same("ml/min/1.73m^2", "ml/min/(1.73m^2)")
+  # objects mean the same in both cases
+  expect_identical(units(x), units(as_units(as.character(units(x)))))
+  expect_error(units_options(strict_tokenizer = NA))
 
-  expect_symbolic_nocheck("inH2O", "inH2O", character(0))
-  expect_symbolic_nocheck("inH2O2", c("inH2O", "inH2O"), character(0))
+  same("m/(g/(s/L))", "m*s/(g*L)")
+  expect_error(as_units("m/(g/s"))
+  expect_error(as_units("m^m"))
+  expect_error(as_units(NA_character_), "missing value")
+  expect_warning(expect_error(as_units("foo", check_is_valid = FALSE)), "deprecated")
 
-  expect_symbolic("m/(g/(s/L))", c("m", "s"), c("g", "L"))
-  expect_error(expect_warning(as_units("m/(g/s")))
-  expect_error(expect_warning(as_units("m^m")))
+  # digits at the end of an identifier
+  install_unit("inH2O2", "249 Pa")
+  text("inH2O2", "inH2O2")
+  text("inH2O2^2", "inH2O2^2")
+  expect_identical(deparse_unit(as_units("inH2O2^2")), "inH2O2^2")
+  remove_unit("inH2O2")
+})
+
+test_that("names are converted to symbols, with their prefixes", {
+  for (x in list(c("kilometers", "km"), c("microgram/liter", "\u00b5g/L"),
+                 c("meters/second^2", "m/s^2"), c("degree_Celsius", "\u00b0C"),
+                 c("ml", "ml"), c("mL", "mL"), c("percent", "%")))
+    expect_identical(as.character(units(as_units(x[1]))), x[2])
+  units_options(auto_convert_names_to_symbols = FALSE)
+  expect_identical(as.character(units(as_units("kilometers"))), "kilometers")
+  units_options(auto_convert_names_to_symbols = TRUE)
+})
+
+test_that("units of versions before 2.0 are read", {
+  old <- structure(1:2, class = "units", units = structure(
+    list(numerator = c("m", "kg"), denominator = c("s", "s")),
+    class = "symbolic_units"))
+  new <- set_units(1:2, kg*m/s^2)
+  expect_identical(units(old), units(new))
+  expect_equal(set_units(old, N), set_units(new, N))
+  expect_equal(old + new, 2 * new)
+  expect_output(print(old), "kg*m/s^2", fixed = TRUE)
+  expect_identical(units(old)$denominator, c("s", "s"))
+  level <- structure(1, class = "units", units = structure(
+    list(numerator = "ln(re 1 m)", denominator = character(0)),
+    class = "symbolic_units"))
+  expect_equal(exp(level), set_units(exp(1), m))
 })

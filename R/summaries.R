@@ -12,8 +12,11 @@ Summary.units = function(..., na.rm = FALSE) {
   if (length(args) > 1) {
     args <- do.call(c, args) # turns args into a single units vector
     do.call(.Generic, c(list(args), na.rm = na.rm)) # concatenate, convert if necessary, re-call with length 1 arg
-  } else
-	.as.units(NextMethod(), units(args[[1]]))
+  } else {
+    if (.Generic == "sum")
+      .check_sum(units(args[[1]]), "sum")
+    .as.units(NextMethod(), units(args[[1]]))
+  }
 }
 
 
@@ -56,7 +59,7 @@ quantile.units = function(x, ...) {
 #' @export
 format.units = function(x, ...) {
   gr = units_options("group")
-  u = paste0(gr[1], units(x), gr[2])
+  u = paste0(gr[1], as.character(units(x)), gr[2])
   x <- drop_units(x)
   setNames(paste(NextMethod(), u), names(x))
 }
