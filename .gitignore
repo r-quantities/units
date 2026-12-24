@@ -38,3 +38,5 @@ configure.scan
 .DS_Store
 inst/doc
 .positai
+# Clone of udu++, see tools/update-udupp.sh
+/tools/udupp/
