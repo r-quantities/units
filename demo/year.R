@@ -8,7 +8,7 @@ NISTyearSiderealTOsec(1) / (24 * 3600) # number of mean solar days days in 1 sid
 NISTyearTropicalTOsec(1) / (24 * 3600) # number of mean solar days days in 1 tropical year
 NISTyearSiderealTOsec(1) / (24 * 3600) # number of mean solar days days in 1 sidereal year
 
-# ... and in udunits2:
+# ... and in units:
 library(units)
 as_units("common_year")
 as_units("leap_year")

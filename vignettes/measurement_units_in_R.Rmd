@@ -16,10 +16,12 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, fig.asp = 0.7, fig.width = 7)
 ```
 
-This vignette is identical to @rj, except for two changes:
+This vignette is identical to @rj, except for three changes:
 
 * it has been synchronized with updates to the [units](https://cran.r-project.org/package=units) package
 * it has been converted to R-markdown
+* since version 2.0, the package includes the udu++ library instead of udunits2,
+  with a database derived from it; the text still describes the original design
 
 ## Abstract
 We briefly review SI units, and discuss R packages that deal

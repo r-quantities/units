@@ -1,3 +1,72 @@
+# version 1.99-0
+
+The package no longer depends on the udunits2 system library. It includes
+udu++, a new C++20 library, with a database derived from the one of udunits2.
+Most operations are several times faster, those with mixed units around 20 times
+or more, and mixed units take around 100 times less memory.
+
+## Breaking changes
+
+* The product of a number and a unit with its own zero is a difference:
+  `20 * as_units("degC")` gives `delta_degC`, with a warning. Use
+  `set_units(20, degC)`. Likewise, the subtraction of two temperatures in
+  Celsius, and `diff()`, give `delta_degC`; their sum, `sum()` and `cumsum()`
+  are errors. Dates and levels (`dBm`) follow the same rules.
+
+* Levels cannot be multiplied or divided, and the logarithm of a level is an
+  error: add a gain in decibels, or convert to the quantity.
+
+* The built-in database is always the default one. Previously, the one of the
+  system was used if there was any. Set `UNITS_DB_PATH` to use another.
+
+* Units whose product is a number, such as `s` and `Hz`, are not convertible.
+
+* `log(x, base)` had a wrong unit for bases other than 2, 10 and e.
+
+* Units are printed in a canonical order (alphabetical), and all names with a
+  symbol are replaced by it: `inch` is `in`, `kilometer` is `km`. Symbols are
+  kept as they are written: `l` is not changed to `L`. Different
+  units with the same dimension are not mixed up: `becquerel` is `Bq`, not `Hz`.
+
+* `units(x)` is the text of the unit, with class `symbolic_units`, instead of a
+  list. `$numerator` and `$denominator` still work, and objects saved by
+  previous versions are read.
+
+* `mixed_units` objects are numeric vectors with attributes instead of lists of
+  `units` objects. `x[[i]]` still gives a `units` object. Summaries are errors.
+
+* `check_is_valid = FALSE` is deprecated: units must be known. `B` is always
+  available, so the option `define_bel` is defunct.
+
+* A symbol installed with `install_unit()` cannot be redefined in terms of
+  itself, and symbols and names are the same thing, so that removing one removes
+  the other.
+
+## New features
+
+* Any rational power: `sqrt(set_units(4, m))` is `2 [m^(1/2)]`.
+
+* Operators accept any combination of `units` and `mixed_units` objects.
+
+* `load_units_db()` loads databases in a subset of YAML or in the XML of
+  udunits2, and the environment variable `UNITS_DB_PATH` sets the one loaded at
+  startup. If that file cannot be read, there is a warning and the built-in
+  database is used. `load_units_xml()` is deprecated in favour of
+  `load_units_db()`, and `UDUNITS2_XML_PATH` in favour of `UNITS_DB_PATH`.
+  With `add = TRUE`, the units of the file are added to the ones in use.
+  A copy of the built-in database, to be modified, is in
+  `system.file("share/units.yaml", package = "units")`.
+
+* `valid_units()` and `valid_prefixes()` replace `valid_udunits()` and
+  `valid_udunits_prefixes()`, which are deprecated. They include the units
+  defined by the user and do not need `xml2`.
+
+* Unknown units are reported with a suggestion.
+
+* Conversions do not accumulate rounding errors in the factor, so that
+  `set_units(3.6, km/h) == set_units(1, m/s)`, and they keep `dimnames` and
+  other attributes.
+
 # version 1.1-2
 
 * Fix error in `cbind()`/`rbind()` methods with R-devel, where
