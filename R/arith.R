@@ -18,9 +18,11 @@
 #'
 #' Products and divisions use the difference: \code{2 * x} with \code{x} in
 #' Celsius is a difference of temperature. Use \code{set_units(2, degC)}, not
-#' \code{2 * as_units("degC")}, to get a temperature. Levels cannot be
-#' multiplied: add a gain in decibels, or convert them to the quantity that they
-#' measure.
+#' \code{2 * as_units("degC")}, to get a temperature. There is a warning if the
+#' other operand is a number, with or without units (\code{1}, \code{\%}).
+#' To scale the values of a temperature, convert it first to kelvin. Levels
+#' cannot be multiplied: add a gain in decibels, or convert them to the quantity
+#' that they measure.
 #'
 #' Any rational exponent is accepted, as long as it is a simple fraction.
 #'
@@ -77,8 +79,7 @@ Ops.units <- function(e1, e2) {
       if (!has_units[1L]) .check_number(e1)
       if (!has_units[2L]) .check_number(e2)
       op <- ud_ops(e1, e2, .Generic, simplify)
-      if (!is.null(attr(op, "difference")))
-        .warn_difference(units(if (has_units[1L]) e1 else e2), op[[3L]])
+      .warn_difference(attr(op, "point"), op[[3L]])
       e1 <- op[[1L]]
       e2 <- op[[2L]]
       .as.units(NextMethod(), op[[3L]])
@@ -119,7 +120,10 @@ Ops.mixed_units <- Ops.units
 
 .is_unitless <- function(x) identical(units(x), unitless)
 
+# `from` is NULL if there is nothing to say
 .warn_difference <- function(from, to) {
+  if (is.null(from))
+    return(invisible())
   warning("the result of multiplying or dividing '", as.character(from),
           "' is in '", as.character(to), "', a difference without the zero of ",
           "the scale; to give units to numbers, use set_units(x, \"",
@@ -156,6 +160,7 @@ matrixOps.units <- function(x, y) {
     stop(paste("operation", .Generic, "not allowed"))
 
   op <- ud_ops(x, y, "*", !isFALSE(.units.simplify()))
+  .warn_difference(attr(op, "point"), op[[3L]])
   x <- op[[1L]]
   y <- op[[2L]]
   .as.units(NextMethod(), op[[3L]])

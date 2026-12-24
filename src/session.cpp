@@ -138,6 +138,21 @@ Unit units_of(const RObject& x) {
   return system().parse("");
 }
 
+Unit scaled_point(Unit a, Unit b) {
+  auto is_point = [](Unit u) {
+    return u && u.kind() != udu::Kind::linear;
+  };
+  auto is_number = [&](Unit u) {
+    return u && !is_point(u) &&
+           relation(u, system().parse("")) == udu::Relation::same_dimension;
+  };
+  if (is_point(a) && is_number(b))
+    return a;
+  if (is_point(b) && is_number(a))
+    return b;
+  return Unit();
+}
+
 udu::Operation operation(const std::string& op) {
   return op == "+"   ? udu::Operation::add
          : op == "-" ? udu::Operation::subtract

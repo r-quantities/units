@@ -251,6 +251,10 @@ as.data.frame.mixed_units <- function(x, row.names = NULL, optional = FALSE, ...
     stop(paste("operation", op, "not supported"))
   }
   out <- ud_mixed_ops(e1, e2, op, !isFALSE(.units.simplify()))
+  if (!is.null(attr(out, "point"))) {
+    .warn_difference(attr(out, "point"), attr(out, "result"))
+    attr(out, "point") <- attr(out, "result") <- NULL
+  }
   nm <- if (length(e1) == length(out)) names(e1)
   if (is.null(nm) && length(e2) == length(out)) nm <- names(e2)
   names(out) <- nm

@@ -281,6 +281,29 @@ test_that("units with their own zero follow the rules of points and differences"
   expect_silent(2 * d)
   expect_silent(2 * set_units(1, m))
 
+  # also for a number with units, in products of matrices and in mixed units
+  for (n in list(2, set_units(2, 1), set_units(2, "%"), set_units(2, mol/mol))) {
+    expect_warning(n * x, "use set_units")
+    expect_warning(x * n, "use set_units")
+    expect_warning(x / n, "use set_units")
+    expect_silent(n * d)
+  }
+  expect_warning(y <- c(0.5, 0.5) %*% x, "use set_units")
+  expect_equal(units(y), units(d))
+  expect_warning(set_units(c(0.5, 0.5), 1) %*% x, "use set_units")
+  m <- c(set_units(1, m), set_units(1, degC), allow_mixed = TRUE)
+  for (n in list(2, set_units(2, 1))) {
+    expect_warning(y <- m * n, "use set_units")
+    expect_identical(y, c(set_units(2, m), set_units(2, delta_degC),
+                          allow_mixed = TRUE))
+  }
+  # only if it happens
+  expect_silent(m * c(set_units(1, 1), set_units(1, J/K), allow_mixed = TRUE))
+  expect_silent(m[1] * 2)
+  expect_silent(set_units(1, J/K) * x)
+  expect_silent(x / x)
+  expect_silent(mean(x))
+
   expect_true(as_units(as.Date("2024-03-01")) - as_units(as.Date("2024-02-01")) ==
                 set_units(29, d))
 })

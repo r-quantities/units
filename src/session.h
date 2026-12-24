@@ -55,6 +55,12 @@ auto span(V& x) {
   return std::span(x.begin(), static_cast<std::size_t>(x.size()));
 }
 
+/// For a product or a quotient: the unit with its own zero, if one of them has
+/// it and the other one is only a number, such as 1 or %. The result is a
+/// difference, but it is easily read as a value with the zero: 20 * degC.
+/// Null otherwise.
+udu::Unit scaled_point(udu::Unit, udu::Unit);
+
 /// Of `+`, `-` or a comparison.
 udu::Operation operation(const std::string& op);
 

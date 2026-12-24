@@ -8,10 +8,11 @@ around 20 times or more, and mixed units take around 100 times less memory.
 ## Breaking changes
 
 * The product of a number and a unit with its own zero is a difference:
-  `20 * as_units("degC")` gives `delta_degC`, with a warning. Use
-  `set_units(20, degC)`. Likewise, the subtraction of two temperatures in
-  Celsius, and `diff()`, give `delta_degC`; their sum, `sum()` and `cumsum()`
-  are errors. Dates and levels (`dBm`) follow the same rules.
+  `20 * as_units("degC")` gives `delta_degC`, with a warning, also if the number
+  has units (`1`, `%`). Use `set_units(20, degC)`. Likewise, the subtraction of
+  two temperatures in Celsius, and `diff()`, give `delta_degC`; their sum,
+  `sum()` and `cumsum()` are errors. Dates and levels (`dBm`) follow the same
+  rules.
 
 * Levels cannot be multiplied or divided, and the logarithm of a level is an
   error: add a gain in decibels, or convert to the quantity.

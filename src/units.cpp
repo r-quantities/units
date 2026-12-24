@@ -93,10 +93,8 @@ List ud_ops(RObject e1, RObject e2, std::string op, bool simplify) {
     const Unit u = simplify ? udu::simplify(full) : full;
     List out = List::create(units::convert(e1, value(try_converter(full, u))),
                             e2, key(u));
-    // 20 * degC is read by many as a temperature, but it is a difference.
-    if (units::has_units(e1) != units::has_units(e2) &&
-        (a.kind() != udu::Kind::linear || b.kind() != udu::Kind::linear))
-      out.attr("difference") = true;
+    if (const Unit point = units::scaled_point(a, b))
+      out.attr("point") = key(point);
     return out;
   }
   const udu::Combined c = value(try_combine(a, b, units::operation(op)));

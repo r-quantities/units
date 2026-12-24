@@ -78,6 +78,30 @@ NumericVector mixed(NumericVector values, IntegerVector ids,
   return values;
 }
 
+/// The unit of units::scaled_point() for the first element that has one, and
+/// that of its result. `ids` and `units` are those of the results.
+std::pair<Unit, Unit> scaled_point(const Operand& a, const Operand& b,
+                                   const IntegerVector& ids,
+                                   const std::vector<Unit>& units) {
+  // For each pair of units, because there are few of them
+  std::vector<Unit> points;
+  bool any = false;
+  for (Unit u : a.units)
+    for (Unit v : b.units) {
+      points.push_back(units::scaled_point(u, v));
+      any = any || points.back();
+    }
+  for (R_xlen_t i = 0; any && i < ids.size(); ++i) {
+    if (ids[i] == NA_INTEGER)
+      continue;
+    const std::size_t pair =
+        (a.ids[i] - 1) * b.units.size() + (b.ids[i] - 1);
+    if (points[pair])
+      return {points[pair], units[ids[i] - 1]};
+  }
+  return {};
+}
+
 }  // namespace
 
 // [[Rcpp::export(rng=false)]]
@@ -114,7 +138,13 @@ RObject ud_mixed_ops(NumericVector e1, NumericVector e2, std::string op,
       value(udu::try_convert({span(out), span(ids), full, 1},
                              {span(out), span(ids), list, 1}, span(out)));
     }
-    return mixed(out, ids, list);
+    const auto [point, result] = scaled_point(a, b, ids, list);
+    out = mixed(out, ids, list);
+    if (point) {
+      out.attr("point") = units::key(point);
+      out.attr("result") = units::key(result);
+    }
+    return out;
   }
   NumericVector right(n);
   const std::vector<Unit> list = value(

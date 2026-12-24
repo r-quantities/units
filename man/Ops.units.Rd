@@ -32,9 +32,11 @@ account.
 
 Products and divisions use the difference: \code{2 * x} with \code{x} in
 Celsius is a difference of temperature. Use \code{set_units(2, degC)}, not
-\code{2 * as_units("degC")}, to get a temperature. Levels cannot be
-multiplied: add a gain in decibels, or convert them to the quantity that they
-measure.
+\code{2 * as_units("degC")}, to get a temperature. There is a warning if the
+other operand is a number, with or without units (\code{1}, \code{\%}).
+To scale the values of a temperature, convert it first to kelvin. Levels
+cannot be multiplied: add a gain in decibels, or convert them to the quantity
+that they measure.
 
 Any rational exponent is accepted, as long as it is a simple fraction.
 }
