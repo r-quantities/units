@@ -123,36 +123,42 @@ drop_units.mixed_units <- function(x) {
   out
 }
 
-.mixed_select <- function(x, i) {
-  values <- drop_units(x)[i]
-  id <- setNames(attr(x, "id"), names(x))[i]
-  out <- ud_mixed_make(as.numeric(values), unname(id), attr(x, "units"))
+# From values, maybe with names, and the position of the unit of each one
+.mixed_from_id <- function(values, id, units) {
+  out <- ud_mixed_make(as.numeric(values), as.integer(id), units)
   names(out) <- names(values)
   out
 }
 
+# The position of the unit of each element, with names only if `i` needs them
+.mixed_id <- function(x, i) {
+  id <- attr(x, "id")
+  if (is.character(i)) setNames(id, names(x)) else id
+}
+
 #' @export
 `[.mixed_units` <- function(x, i, ...) {
-  if (missing(i)) x else .mixed_select(x, i)
+  if (missing(i)) return(x)
+  .mixed_from_id(drop_units(x)[i], .mixed_id(x, i)[i], attr(x, "units"))
 }
 
 #' @export
 `[[.mixed_units` <- function(x, i, ...) {
-  position <- setNames(seq_along(x), names(x))[[i]]
-  text <- .mixed_text(x)[[position]]
-  value <- as.numeric(x)[[position]]
-  if (is.na(text)) value else .as.units(value, ud_unit(text))
+  # Without a copy of the vector, because this is called in loops
+  value <- .subset2(x, i)
+  id <- .subset2(.mixed_id(x, i), i)
+  if (is.na(id)) value else .as.units(value, ud_unit(attr(x, "units")[[id]]))
 }
 
 #' @export
 `[<-.mixed_units` <- function(x, i, ..., value) {
   value <- .as_mixed(value)
-  values <- drop_units(x)
-  text <- setNames(.mixed_text(x), names(x))
   if (missing(i)) i <- seq_along(x)
+  values <- drop_units(x)
+  id <- .mixed_id(x, i)
   values[i] <- as.numeric(value)
-  text[i] <- .mixed_text(value)
-  .mixed_from_text(values, text)
+  id[i] <- attr(value, "id") + length(attr(x, "units"))
+  .mixed_from_id(values, id, c(attr(x, "units"), attr(value, "units")))
 }
 
 #' @export
@@ -173,25 +179,38 @@ drop_units.mixed_units <- function(x) {
 c.mixed_units <- function(...) {
   args <- lapply(list(...), function(x) if (is.null(x)) x else .as_mixed(x))
   args <- args[lengths(args) > 0]
-  .mixed_from_text(do.call(c, c(list(numeric(0)), lapply(args, drop_units))),
-                   as.character(unlist(lapply(unname(args), .mixed_text))))
+  units <- lapply(unname(args), attr, "units")
+  before <- cumsum(c(0L, lengths(units)))[seq_along(args)]
+  id <- Map(function(x, k) attr(x, "id") + k, unname(args), before)
+  .mixed_from_id(do.call(c, c(list(numeric(0)), lapply(args, drop_units))),
+                 unlist(id), as.character(unlist(units)))
 }
 
 #' @export
 rep.mixed_units <- function(x, ...) {
-  .mixed_select(x, rep(seq_along(x), ...))
+  .mixed_from_id(rep(drop_units(x), ...), rep(attr(x, "id"), ...),
+                 attr(x, "units"))
 }
 
 #' @export
 as.list.mixed_units <- function(x, ...) {
-  out <- lapply(seq_along(x), function(i) x[[i]])
+  values <- as.numeric(x)
+  id <- attr(x, "id")
+  units <- lapply(attr(x, "units"), ud_unit)
+  out <- lapply(seq_along(x), function(i)
+    if (is.na(id[i])) values[i] else .as.units(values[i], units[[id[i]]]))
   names(out) <- names(x)
   out
 }
 
 #' @export
 duplicated.mixed_units <- function(x, incomparables = FALSE, ...) {
-  duplicated(data.frame(as.numeric(x), attr(x, "id")), ...)
+  values <- as.numeric(x)
+  out <- logical(length(x))
+  # Among those with the same unit, or without it
+  for (i in split(seq_along(x), factor(attr(x, "id"), exclude = NULL)))
+    out[i] <- duplicated(values[i], ...)
+  out
 }
 
 #' @export

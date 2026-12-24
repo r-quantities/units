@@ -258,3 +258,36 @@ test_that("missing values need no unit", {
   expect_error(c(x, 3))
   expect_error(x[1] <- 3)
 })
+
+test_that("elements of mixed units are found by position and by name", {
+  x <- mixed_units(c(a = 1, b = 2, c = 3), c("km", "s", "km"))
+  x["d"] <- NA
+  expect_identical(x[["b"]], set_units(2, s))
+  expect_identical(x[[3]], set_units(3, km))
+  expect_identical(x[[4]], NA_real_)
+  expect_error(x[["z"]], "subscript out of bounds")
+  expect_error(x[[5]], "subscript out of bounds")
+  expect_identical(as.list(x), list(a = x[[1]], b = x[[2]], c = x[[3]],
+                                    d = NA_real_))
+  expect_identical(as.character(units(x[c("c", "b")])), c("km", "s"))
+})
+
+test_that("vectors with mixed units are combined", {
+  x <- mixed_units(c(a = 1, b = 2), c("km", "s"))
+  y <- mixed_units(3:5, c("s", "kg", "km"))
+  expect_identical(c(x, y), mixed_units(c(a = 1, b = 2, 3, 4, 5),
+                                        c("km", "s", "s", "kg", "km")))
+  expect_identical(rep(x, 2), c(x, x))
+  expect_identical(rep(y, each = 2), y[c(1, 1, 2, 2, 3, 3)])
+  y[2:3] <- set_units(6, "s")
+  expect_identical(y, mixed_units(c(3, 6, 6), "s"))
+})
+
+test_that("duplicates have the same value and the same unit", {
+  x <- mixed_units(c(1, 1, 1, 2, 1, NA, NA), c("km", "s", "km", "s", "s", "s", "s"))
+  x[7] <- NA
+  expect_identical(duplicated(x), c(FALSE, FALSE, TRUE, FALSE, TRUE, FALSE, FALSE))
+  expect_identical(duplicated(x, fromLast = TRUE),
+                   c(TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE))
+  expect_identical(unique(x), x[c(1, 2, 4, 6, 7)])
+})

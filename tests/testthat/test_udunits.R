@@ -107,3 +107,11 @@ test_that("ud_convert() keeps mapply()'s recycling, names and edge cases", {
   expect_identical(ud_convert(list(1, 2), "m", "km"), c(0.001, 0.002))
   expect_error(ud_convert(c(1, 2), c("m", "s"), "kg"), "cannot convert")
 })
+
+test_that("ud_convert() does not modify nor share its argument", {
+  x <- c(1, 2)
+  y <- ud_convert(x, "m", "m")
+  y[1] <- 9
+  expect_identical(x, c(1, 2))
+  expect_identical(ud_convert(c(a = 1), "km", "m"), c(a = 1000))
+})

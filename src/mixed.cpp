@@ -148,6 +148,11 @@ NumericVector ud_mixed_convert(NumericVector x, CharacterVector units) {
 // [[Rcpp::export(rng=false)]]
 NumericVector ud_convert_text(NumericVector x, CharacterVector from,
                               CharacterVector to) {
+  // The usual case does not need one unit per element
+  if (units::is_string(from) && units::is_string(to)) {
+    const Unit a = units_from(from, true)[0], b = units_from(to, true)[0];
+    return as<NumericVector>(units::convert(x, value(try_converter(a, b))));
+  }
   const R_xlen_t n = x.size() && from.size() && to.size()
                          ? std::max({x.size(), from.size(), to.size()})
                          : 0;
