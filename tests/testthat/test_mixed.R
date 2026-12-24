@@ -230,3 +230,31 @@ test_that("vctrs and dplyr handle mixed units", {
   expect_identical(dplyr::bind_rows(df[1:2, ], df[3:4, ])$x, x)
   expect_identical(vctrs::vec_c(x[1], x[4]), x[c(1, 4)])
 })
+
+test_that("missing values need no unit", {
+  x <- mixed_units(c(a = 1, b = 2), c("m", "s"))
+  y <- c(x, NA)
+  expect_s3_class(y, "mixed_units")
+  expect_equal(as.numeric(y), c(1, 2, NA))
+  expect_identical(as.character(units(y)), c("m", "s", NA))
+  expect_identical(y, c(x, NA_real_))
+  expect_identical(c(x, c(d = NA))["d"], setNames(y, c("a", "b", "d"))["d"])
+  expect_true(is.na((y * 2)[[3]]))
+
+  z <- x
+  z[3] <- NA
+  expect_identical(unname(z), unname(y))
+  z <- x
+  z[["a"]] <- NA
+  expect_identical(is.na(z), c(a = TRUE, b = FALSE))
+  expect_identical(as.character(units(z)), c(NA, "s"))
+  z["a"] <- set_units(3, kg)
+  expect_identical(z, mixed_units(c(a = 3, b = 2), c("kg", "s")))
+  is.na(z) <- "b"
+  expect_equal(as.numeric(z), c(3, NA))
+
+  df <- rbind(data.frame(x = unname(x)), data.frame(x = NA))
+  expect_identical(df$x, unname(y))
+  expect_error(c(x, 3))
+  expect_error(x[1] <- 3)
+})

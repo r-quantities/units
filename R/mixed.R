@@ -109,6 +109,15 @@ drop_units.mixed_units <- function(x) {
 
 # ---- Vectors ----
 
+# Missing values need no unit: c(x, NA), x[i] <- NA
+.as_mixed <- function(x) {
+  if (is.object(x) || !is.atomic(x) || !all(is.na(x)))
+    return(mixed_units(x))
+  out <- ud_mixed_make(as.numeric(x), rep(NA_integer_, length(x)), character(0))
+  names(out) <- names(x)
+  out
+}
+
 .mixed_select <- function(x, i) {
   values <- drop_units(x)[i]
   id <- setNames(attr(x, "id"), names(x))[i]
@@ -132,8 +141,7 @@ drop_units.mixed_units <- function(x) {
 
 #' @export
 `[<-.mixed_units` <- function(x, i, ..., value) {
-  if (!inherits(value, "mixed_units"))
-    value <- mixed_units(value)
+  value <- .as_mixed(value)
   values <- drop_units(x)
   text <- setNames(.mixed_text(x), names(x))
   if (missing(i)) i <- seq_along(x)
@@ -158,7 +166,7 @@ drop_units.mixed_units <- function(x) {
 
 #' @export
 c.mixed_units <- function(...) {
-  args <- lapply(list(...), function(x) if (is.null(x)) x else mixed_units(x))
+  args <- lapply(list(...), function(x) if (is.null(x)) x else .as_mixed(x))
   args <- args[lengths(args) > 0]
   .mixed_from_text(do.call(c, c(list(numeric(0)), lapply(args, drop_units))),
                    as.character(unlist(lapply(unname(args), .mixed_text))))
