@@ -22,7 +22,7 @@ test_that("base plots work as expected", {
   units_options(sep = c("~", "~~"), group = c("[", "]"))
   gallon = as_units("gallon")
   consumption = mtcars$mpg * make_units(mi/gallon)
-  units(consumption) = make_units(km/l)
+  units(consumption) = make_units(km/L)
   vdiffr::expect_doppelganger("plot division", fplot(displacement, consumption))
 
   units_options(negative_power = TRUE) # division becomes ^-1
