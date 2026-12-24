@@ -46,17 +46,33 @@ print.symbolic_units <- function(x, ...) {
   invisible(x)
 }
 
-# For packages that read the two fields that this class used to have.
+# For packages that read or change the two fields that this class used to have,
+# by name or by position.
+.parts <- function(x) ud_parts(if (is.list(x)) ud_unit(x) else x)
+
 #' @export
 `$.symbolic_units` <- function(x, name) {
-  if (is.list(x)) x <- ud_unit(x)
-  ud_parts(x)[[name]]
+  .parts(x)[[name]]
 }
 
 #' @export
 `[[.symbolic_units` <- function(x, i, ...) {
-  if (is.character(i)) return(ud_parts(if (is.list(x)) ud_unit(x) else x)[[i]])
-  structure(.text(x)[[i]], class = "symbolic_units")
+  .parts(x)[[i]]
+}
+
+#' @export
+`[[<-.symbolic_units` <- function(x, i, value) {
+  parts <- .parts(x)
+  if (!i %in% c(names(parts), seq_along(parts)))
+    stop("only the numerator and the denominator of a unit can be changed")
+  parts[[i]] <- as.character(value)
+  ud_unit(parts, TRUE)
+}
+
+#' @export
+`$<-.symbolic_units` <- function(x, name, value) {
+  x[[name]] <- value
+  x
 }
 
 #' Convert units to their base units

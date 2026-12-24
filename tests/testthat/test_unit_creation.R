@@ -173,7 +173,6 @@ test_that("strings are read with the rules of the documentation", {
   expect_error(as_units("m/(g/s"))
   expect_error(as_units("m^m"))
   expect_error(as_units(NA_character_), "missing value")
-  expect_warning(expect_error(as_units("foo", check_is_valid = FALSE)), "deprecated")
 
   # digits at the end of an identifier
   install_unit("inH2O2", "249 Pa")
@@ -254,4 +253,30 @@ test_that("the usual abbreviations of time are replaced by symbols", {
   expect_identical(deparse_unit(as_units("hr")), "h")
   expect_identical(deparse_unit(as_units("sec")), "s")
   expect_identical(as_units("km/hr"), as_units("km/h"))
+})
+
+# Some packages use this internal function
+test_that("ud_is_parseable() tells whether a text is a unit", {
+  expect_true(ud_is_parseable("kg m-2"))
+  expect_true(ud_is_parseable("1"))
+  expect_false(ud_is_parseable("zzlink"))
+  expect_false(ud_is_parseable("m/(g/s"))
+  expect_false(ud_is_parseable(NA_character_))
+})
+
+test_that("a unit can be used before it is defined", {
+  expect_error(as_units("zzlink"), "Unknown unit")
+  expect_silent(x <- as_units("zzlink", check_is_valid = FALSE))
+  expect_identical(make_units(zzlink, check_is_valid = FALSE), x)
+  expect_identical(format(x), "1 [zzlink]")
+  expect_error(set_units(x, "m"), "Unknown unit")
+  expect_error(x * set_units(1, "m"), "Unknown unit")
+
+  install_unit("zzlink", "0.201168 m")
+  on.exit(remove_unit("zzlink"))
+  expect_identical(x, as_units("zzlink"))
+  expect_equal(set_units(x, "m"), set_units(0.201168, "m"))
+
+  # known units are read as always
+  expect_identical(as_units("meter", check_is_valid = FALSE), as_units("m"))
 })

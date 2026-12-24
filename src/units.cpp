@@ -16,6 +16,11 @@ CharacterVector ud_unit(RObject x, bool symbols = false) {
 }
 
 // [[Rcpp::export(rng=false)]]
+bool ud_is_parseable(String x) {
+  return bool(units::find(x));
+}
+
+// [[Rcpp::export(rng=false)]]
 CharacterVector ud_label(RObject x, bool neg_power, bool escape,
                          std::string prod_sep, std::string plot_sep,
                          std::string unitless, std::string style) {

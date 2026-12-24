@@ -192,8 +192,9 @@ as_units.difftime <- function(x, value, ...) {
 #' @name units
 #' @export
 #'
-#' @param check_is_valid deprecated: units must always be known. Use
-#'   \code{install_unit()} to define new ones.
+#' @param check_is_valid if \code{FALSE}, a unit that cannot be read is not
+#'   an error, so that it can be defined later with \code{install_unit()}. Until
+#'   then, objects with this unit can be printed, but not operated or converted.
 #'
 #' @param force_single_symbol ignored: units are always read in the same way.
 #'
@@ -237,8 +238,9 @@ as_units.character <- function(x, ...,
 
   if (is.na(x))
     stop("a missing value for units is not allowed")
-  if (!isTRUE(check_is_valid))
-    warning("'check_is_valid' is deprecated: units must be known", call. = FALSE)
+  # The text is kept as it is, and read when it is needed
+  if (!isTRUE(check_is_valid) && !ud_is_parseable(x))
+    return(.as.units(1, structure(enc2utf8(x), class = "symbolic_units")))
 
   u <- ud_unit(x, TRUE)
   if (!isTRUE(.units.simplify()))

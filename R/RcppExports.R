@@ -57,6 +57,10 @@ ud_unit <- function(x, symbols = FALSE) {
     .Call('_units_ud_unit', PACKAGE = 'units', x, symbols)
 }
 
+ud_is_parseable <- function(x) {
+    .Call('_units_ud_is_parseable', PACKAGE = 'units', x)
+}
+
 ud_label <- function(x, neg_power, escape, prod_sep, plot_sep, unitless, style) {
     .Call('_units_ud_label', PACKAGE = 'units', x, neg_power, escape, prod_sep, plot_sep, unitless, style)
 }

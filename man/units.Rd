@@ -75,8 +75,9 @@ via a global option \code{units_options(set_units_mode = "standard")}.}
 \item{bare_expression}{a bare R expression describing units. Must be valid R
 syntax (reserved R syntax words like \code{in} must be backticked).}
 
-\item{check_is_valid}{deprecated: units must always be known. Use
-\code{install_unit()} to define new ones.}
+\item{check_is_valid}{if \code{FALSE}, a unit that cannot be read is not
+an error, so that it can be defined later with \code{install_unit()}. Until
+then, objects with this unit can be printed, but not operated or converted.}
 
 \item{force_single_symbol}{ignored: units are always read in the same way.}
 }

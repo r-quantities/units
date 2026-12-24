@@ -93,3 +93,39 @@ test_that("convert_to_base works", {
 test_that("a number with an offset is a unit too", {
   expect_equal(as.character(units(as_units("99 @ 10"))), "99 @ 10")
 })
+
+test_that("the numerator and the denominator are read by name and by position", {
+  u <- units(as_units("kg*m^2/s"))
+  expect_identical(u$numerator, c("kg", "m", "m"))
+  expect_identical(u[["numerator"]], u$numerator)
+  expect_identical(u[[1]], u$numerator)
+  expect_identical(u[[2]], u$denominator)
+  expect_identical(u[[2]], "s")
+  expect_identical(units(as_units("m"))[[2]], character(0))
+  expect_error(u[[3]], "subscript out of bounds")
+})
+
+test_that("the numerator and the denominator can be changed", {
+  u <- units(as_units("kg*m/s"))
+  u$numerator[u$numerator == "kg"] <- "mg"
+  expect_identical(u, units(as_units("mg*m/s")))
+  u$denominator <- c("h", "liter")
+  expect_identical(u, units(as_units("mg*m/(h*L)")))
+  u[["numerator"]] <- "(g/mol)"
+  expect_identical(u, units(as_units("g/(mol*h*L)")))
+  u[[2]] <- character(0)
+  expect_identical(u, units(as_units("g")))
+  u[[1]] <- NULL
+  expect_identical(u, unitless)
+
+  x <- set_units(1, "km")
+  u <- units(x)
+  u$numerator <- "m"
+  units(x) <- u
+  expect_equal(x, set_units(1000, "m"))
+
+  expect_error(u$numerator <- "zzfoo", "Unknown unit")
+  expect_error(u$foo <- "m", "only the numerator and the denominator")
+  expect_error(u[[3]] <- "m", "only the numerator and the denominator")
+  expect_identical(u, units(as_units("m")))
+})

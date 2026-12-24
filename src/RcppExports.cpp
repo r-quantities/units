@@ -161,6 +161,16 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// ud_is_parseable
+bool ud_is_parseable(String x);
+RcppExport SEXP _units_ud_is_parseable(SEXP xSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< String >::type x(xSEXP);
+    rcpp_result_gen = Rcpp::wrap(ud_is_parseable(x));
+    return rcpp_result_gen;
+END_RCPP
+}
 // ud_label
 CharacterVector ud_label(RObject x, bool neg_power, bool escape, std::string prod_sep, std::string plot_sep, std::string unitless, std::string style);
 RcppExport SEXP _units_ud_label(SEXP xSEXP, SEXP neg_powerSEXP, SEXP escapeSEXP, SEXP prod_sepSEXP, SEXP plot_sepSEXP, SEXP unitlessSEXP, SEXP styleSEXP) {
@@ -303,6 +313,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_units_ud_convert_text", (DL_FUNC) &_units_ud_convert_text, 3},
     {"_units_ud_convertible_text", (DL_FUNC) &_units_ud_convertible_text, 2},
     {"_units_ud_unit", (DL_FUNC) &_units_ud_unit, 2},
+    {"_units_ud_is_parseable", (DL_FUNC) &_units_ud_is_parseable, 1},
     {"_units_ud_label", (DL_FUNC) &_units_ud_label, 7},
     {"_units_ud_parts", (DL_FUNC) &_units_ud_parts, 1},
     {"_units_ud_ops", (DL_FUNC) &_units_ud_ops, 4},

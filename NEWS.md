@@ -37,14 +37,16 @@ around 20 times or more, and mixed units take around 100 times less memory.
   units with the same dimension are not mixed up: `becquerel` is `Bq`, not `Hz`.
 
 * `units(x)` is the text of the unit, with class `symbolic_units`, instead of a
-  list. `$numerator` and `$denominator` still work, and objects saved by
-  previous versions are read.
+  list. `$numerator` and `$denominator` still work, also as `[[1]]` and `[[2]]`,
+  and can be changed. Objects saved by previous versions are read.
 
 * `mixed_units` objects are numeric vectors with attributes instead of lists of
   `units` objects. `x[[i]]` still gives a `units` object. Summaries are errors.
 
-* `check_is_valid = FALSE` is deprecated: units must be known. `B` is always
-  available, so the option `define_bel` is defunct.
+* With `check_is_valid = FALSE`, units that are not known can be printed, but
+  they cannot be operated until they are defined.
+
+* `B` is always available, so the option `define_bel` is defunct.
 
 * The option `auto_convert_names_to_symbols` is defunct: units are always kept
   with symbols. See the new option `unit_style` to show names.
