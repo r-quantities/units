@@ -1,9 +1,9 @@
 # version 1.99-0
 
 The package no longer depends on the udunits2 system library. It includes
-udu++, a new C++20 library, with a database derived from the one of udunits2.
-Most operations are several times faster, those with mixed units around 20 times
-or more, and mixed units take around 100 times less memory.
+udu++ 0.1.0, a new C++20 library, with a database derived from the one of
+udunits2. Most operations are several times faster, those with mixed units
+around 20 times or more, and mixed units take around 100 times less memory.
 
 ## Breaking changes
 
@@ -18,6 +18,14 @@ or more, and mixed units take around 100 times less memory.
 
 * The built-in database is always the default one. Previously, the one of the
   system was used if there was any. Set `UNITS_DB_PATH` to use another.
+
+* Some units of the built-in database have another value. The constants are
+  those of the current SI (`eV`, `u`, `e`), and other units have an exact
+  definition instead of a rounded value (`gallon`, `parsec`, `light_year`).
+  `acre` and other units of land use the international foot. `nmi` is a nautical
+  mile and not a nano-mile, and levels such as `dBV` are those of the square:
+  100 V^2 are 20 dBV, and V cannot be converted to them. All the differences are
+  in <https://r-quantities.github.io/udupp/>.
 
 * Units whose product is a number, such as `s` and `Hz`, are not convertible.
 
@@ -60,6 +68,10 @@ or more, and mixed units take around 100 times less memory.
 * `valid_units()` and `valid_prefixes()` replace `valid_udunits()` and
   `valid_udunits_prefixes()`, which are deprecated. They include the units
   defined by the user and do not need `xml2`.
+
+* New units and symbols: `Wh` and `Ah` (`kWh`, `mAh`), `Da`, `Np`, `M`, `pc`,
+  `ly`, `P`, `dyn`, `G` and `Mx`, and the prefixes `quetta`, `ronna`, `ronto`
+  and `quecto`.
 
 * Unknown units are reported with a suggestion.
 

@@ -119,6 +119,10 @@ Magnitude from_decimal(const Decimal&);
 /// Shortest usual spelling: 1000, 0.001, 1.5e+30 is written 1.5e30.
 std::string to_text(const Decimal&);
 
+/// As "%.*g" of printf, but always with a decimal point: that of printf depends
+/// on the locale of the program.
+std::string to_text(double, int digits);
+
 /// Natural logarithm of the absolute value. Never out of range.
 long double log_of(const Magnitude&);
 

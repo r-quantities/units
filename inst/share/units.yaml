@@ -7,6 +7,12 @@ format: 1
 prefixes:
 
   # ---- prefixes ----
+  - names: quetta
+    symbols: Q
+    value: 1e30
+  - names: ronna
+    symbols: R
+    value: 1e27
   - names: yotta
     symbols: Y
     value: 1e24
@@ -67,6 +73,12 @@ prefixes:
   - names: yocto
     symbols: y
     value: 1e-24
+  - names: ronto
+    symbols: r
+    value: 1e-27
+  - names: quecto
+    symbols: q
+    value: 1e-30
 
 units:
 
@@ -74,46 +86,41 @@ units:
   - names: [meter, metre]
     symbols: m
     base: length
-    description: The meter is the length of the path travelled by light in
-      vacuum during a time interval of 1/299 792 458 of a second.
+    description: The metre is defined by the value of the speed of light in
+      vacuum, 299 792 458 m/s, with the definition of the second.
   - names: kilogram
     symbols: kg
     base: mass
-    description: The kilogram is the unit of mass; it is equal to the mass of
-      the international prototype of the kilogram.
+    description: The kilogram is defined by the value of the Planck constant,
+      6.62607015e-34 J s, with the definitions of the metre and the second.
   - names: second
     symbols: s
     base: time
-    description: The second is the duration of 9 192 631 770 periods of the
-      radiation corresponding to the transition between the two hyperfine levels
-      of the ground state of the cesium 133 atom.
+    description: The second is defined by the frequency of the hyperfine
+      transition of the ground state of the caesium 133 atom, 9 192 631 770 Hz.
   - names: ampere
     symbols: A
     base: electric_current
-    description: The ampere is that constant current which, if maintained in two
-      straight parallel conductors of infinite length, of negligible circular
-      cross-section, and placed 1 meter apart in vacuum, would produce between
-      these conductors a force equal to 2e-7 newton per meter of length.
+    description: The ampere is defined by the value of the elementary charge,
+      1.602176634e-19 C, with the definition of the second.
   - names: kelvin
     symbols: K
     base: temperature
-    description: The kelvin, unit of thermodynamic temperature, is the fraction
-      1/273.16 of the thermodynamic temperature of the triple point of water.
+    description: The kelvin is defined by the value of the Boltzmann constant,
+      1.380649e-23 J/K, with the definitions of the kilogram, the metre and the
+      second.
   - names: mole
     symbols: mol
     base: amount_of_substance
-    description: The mole is the amount of substance of a system which contains
-      as many elementary entities as there are atoms in 0.012 kilogram of carbon
-      12. When the mole is used, the elementary entities must be specified and
-      may be atoms, molecules, ions, electrons, other particles, or specified
-      groups of such particles.
+    description: The mole is the amount of substance with exactly
+      6.02214076e23 elementary entities, such as atoms, molecules, ions or
+      electrons, which must be specified.
   - names: candela
     symbols: cd
     base: luminous_intensity
-    description: The candela is the luminous intensity, in a given direction, of
-      a source that emits monochromatic radiation of frequency 540e12 hertz and
-      that has a radiant intensity in that direction of 1/683 watt per
-      steradian.
+    description: The candela is defined by the luminous efficacy of
+      monochromatic radiation of frequency 540e12 Hz, 683 lm/W, with the
+      definitions of the kilogram, the metre and the second.
 
   # ---- derived ----
   - names: radian
@@ -311,25 +318,46 @@ units:
     description: unit of capacity equal to 1000 cubic centimeters
     comment: The definition is exact. From 1901 to 1964, however, 1 liter was
       1.000028 dm^3 (volume of 1 kg of water under standard conditions).
+  - names: molar
+    symbols: M
+    def: mol/L
+    description: unit of amount concentration
   - names: [metric_ton, tonne]
     symbols: t
     def: 1000 kg
     description: unit of weight equal to 1000 kilograms
 
-  # Units whose values are obtained experimentally
+  # Capacity of batteries and consumption of electricity
+  - names: watt_hour
+    symbols: Wh
+    def: W h
+    description: unit of energy equal to a power of one watt during one hour
+    comment: exact
+  - names: ampere_hour
+    symbols: Ah
+    def: A h
+    description: unit of electric charge equal to a current of one ampere during
+      one hour
+    comment: exact
+
+  # Units of atomic physics and astronomy
   - names: [electronvolt, electron_volt]
     symbols: eV
-    def: 1.60217733e-19 J
+    def: 1.602176634e-19 J
     description: unit of energy equal to the work accelerating an electron
       through a potential difference of one volt
-    comment: Unit's value is obtained experimentally
+    comment: Exact since 2019
   - names: [unified_atomic_mass_unit, atomic_mass_unit, atomicmassunit, amu|]
     symbols: u
-    def: 1.6605402e-27 kg
+    def: 1.66053906892e-27 kg
     description: standard unit for indicating mass on an atomic or molecular
       scale; is approximately the mass of one nucleon (either a single proton or
       neutron), and equivalent to 1 g/mol
-    comment: Unit's value is obtained experimentally
+    comment: CODATA 2022, with an uncertainty of 5.2e-37 kg
+  - names: dalton
+    symbols: Da
+    def: u
+    description: unit of mass equal to 1/12 of the mass of an atom of carbon 12
   - names: astronomical_unit
     symbols: au
     def: 1.49597870700e11 m
@@ -349,6 +377,7 @@ units:
   # Units temporarily accepted for use with the SI. NB: <name> and <symbol>
   # elements appear only within <aliases>.
   - names: nautical_mile
+    symbols: nmi
     def: 1852 m
     description: unit of distance at sea, set at 1852 meters (approximately one
       minute of arc measured along any meridian)
@@ -457,10 +486,10 @@ units:
 
   # Constants
   - names: avogadro_constant|
-    def: 6.02214179e23/mol
+    def: 6.02214076e23/mol
     description: number of constituent particles (usually atoms or molecules)
       per mole of a given substance
-    comment: Constant; value is +-30e15
+    comment: Constant; exact since 2019
   - names: percent|
     symbols: '%'
     def: 0.01
@@ -498,6 +527,11 @@ units:
     def: lg(re 1)
     description: logarithmic unit used to express dimensionless ratios; a value
       of 0 B (0 dB) corresponds to a ratio of 1
+  - names: neper
+    symbols: Np
+    def: 2 ln(re 1)
+    description: natural logarithm of a ratio of field quantities, such as
+      voltages; about 8.686 dB
 
   # Plane Angle
   - names: grade
@@ -517,11 +551,11 @@ units:
 
   # Mass
   - names: assay_ton
-    def: 2.916667e-2 kg
+    def: (short_ton/troy_ounce) mg
     description: reference unit of mass for a body of ore; roughly equal to
       29167 milligrams
   - names: avoirdupois_ounce
-    def: 2.834952e-2 kg
+    def: pound/16
     description: unit of mass equal to 1/16 avoirdupois pound, commonly used in
       the United States (16 oz = 1 pound = 7000 grains)
   - names: [avoirdupois_pound, pound]
@@ -534,30 +568,30 @@ units:
     description: unit of mass equal to 0.2 gram (defined 1907)
   - names: grain
     symbols: gr
-    def: 6.479891e-5 kg
+    def: pound/7000
     description: unit of mass equal to 1/7000 pound
   - names: long_hundredweight
-    def: 5.080235e1 kg
+    def: 112 pound
     description: unit of mass; a British hundredweight, which is 8 stone * 14
       pounds/stone
   - names: pennyweight
-    def: 1.555174e-3 kg
+    def: 24 grain
     description: unit of mass; based on historical US troy weight system (is
       1/20 troy ounce)
   - names: short_hundredweight
-    def: 4.535924e1 kg
+    def: 100 pound
     description: unit of mass, a US hundredweight, which is 100 pounds
   - names: slug
-    def: 14.59390 kg
+    def: lbf s^2/ft
     description: unit of mass associated with Imperial units; a mass that
       accelerates by 1 ft/s2 when a force of one pound-force (lbF) is exerted on
       it
   - names: [troy_ounce, apothecary_ounce]
-    def: 3.110348e-2 kg
+    def: 480 grain
     description: unit of mass; based on historical US troy weight system (is
       1/12 troy pound)
   - names: [troy_pound, apothecary_pound]
-    def: 3.732417e-1 kg
+    def: 5760 grain
     description: unit of mass; based on historical US troy weight system (is
       5760 grain)
   - names: scruple
@@ -595,9 +629,10 @@ units:
     description: unit of length equal to 10e-15 meters, a typical length-scale
       of nuclear physics
   - names: light_year
-    def: 9.46073e15 m
+    symbols: ly
+    def: 299792458 (m/s) Julian_year
     description: unit of length equal to the distance traversed by light in one
-      mean solar year (365.2422 days), a typical length-scale of astronomy
+      Julian year (365.25 days), a typical length-scale of astronomy
   - names: micron
     def: 1e-6 m
     description: unit of length, a typical length-scale of technology and
@@ -607,17 +642,19 @@ units:
     description: unit of length equal to 0.001 inch, a typical length-scale for
       measuring wire diameters
   - names: parsec
-    def: 3.085678e16 m
+    symbols: pc
+    def: (648000/pi) au
     description: unit of length corresponding to the distance at which the mean
       radius of the earth's orbit subtends an angle of one second of arc, a
       typical length-scale of astronomy
+    comment: Exact, by the resolution B2 of the IAU in 2015
   - names: printers_point
-    def: 3.514598e-4 m
+    def: 0.013837 inch
     description: unit of length equal to 1/72.27 inch, the original
       (standardized 1886) unit for measuring font size and other small items on
       a printed page (see also big_point)
   - names: chain
-    def: 2.011684e1 m
+    def: 66 feet
     description: unit of length equal to 66 feet (4 poles), or 1/10 furlong, a
       typical (historical) scale of land surveying
   - names: [printers_pica, pica]
@@ -640,13 +677,13 @@ units:
     description: unit of length used for earlier survey data in some countries,
       slightly slightly different than the current international mile
   - names: [rod, pole, perch]
-    def: 16.5 US_survey_feet
+    def: 16.5 feet
     description: unit of length equal to one-fourth of a surveyor's chain
   - names: furlong
-    def: 660 US_survey_feet
+    def: 660 feet
     description: unit of length equal to 1/8 mile or 10 chains
   - names: fathom
-    def: 6 US_survey_feet
+    def: 6 feet
     description: unit of length equal to 6 feet in the imperial and US customary
       systems, typically used for measuring depth of water
   - names: [international_inch, inch]
@@ -702,7 +739,7 @@ units:
 
   # Lineic Mass
   - names: denier
-    def: 1.111111e-7 kg/m
+    def: g/(9000 m)
     description: unit of lineic mass density for fibers, equal to the mass in
       grams per 9000 meters (more common in United States and United Kingdom); a
       single strand of silk is approximately one denier
@@ -726,36 +763,35 @@ units:
 
   # Area
   - names: circular_mil
-    def: 5.067075e-10 m^2
+    def: (pi/4) mil^2
     description: unit of area equal to the area of a one-mil diameter circle
   - names: darcy
-    def: 9.869233e-13 m^2
+    def: 1e-7 Pa.s m^2/(s atm)
     description: unit of area for measuring permeability to fluid, equal to 1
       cubic centimeter of fluid with 1 centipoise viscosity in 1 second through
       a 1-square-centimeter cross section of porous medium 1 centimeter long at
       1 atmosphere
     comment: porous solid permeability
   - names: acre
-    def: 160 rod^2
+    def: 10 chain^2
     description: unit of area in the US Customary System, used in land and sea
       floor measurement, equal to 43560 square feet
-    comment: exact
+    comment: With the international foot, as recommended by NIST since 2023
 
   # Volume
   - names: acre_foot|acre_feet
-    def: 1.233489e3 m^3
+    def: acre foot
     description: unit of volume used to describe large-scale water resources in
       the United State; equal to the volume of one acre of surface area with one
       foot of depth depth
-    comment: An "acre.foot", however, is 1233.4867714897 m^3. Odd.
   - names: board_foot|board_feet
-    def: 2.359737e-3 m^3
+    def: 144 inch^3
     description: unit of volume equal to the cubic contents of a piece of lumber
       one foot square and one inch thick, used in measuring logs and lumber in
       the United States and Canada
   - names: bushel
     symbols: bu
-    def: 3.523907e-2 m^3
+    def: 2150.42 inch^3
     description: unit of volume defined as 2150.42 cubic inches or 4 pecks in
       the US Customary system (and formerly in England), where it is used as a
       dry measure
@@ -771,7 +807,7 @@ units:
     description: unit of volume for liquids in the Imperial system
     comment: exact
   - names: US_dry_gallon
-    def: 4.404884e-3 m^3
+    def: bushel/8
     description: unit of volume for dry measure in the US Customary system,
       defined as 1/2 peck or 1/8 bushel
   - symbols: cc
@@ -785,7 +821,7 @@ units:
       primarily as a measure for firewood
     comment: exact
   - names: register_ton
-    def: 2.831685 m^3
+    def: 100 feet^3
     description: unit of volume used for internal capacity of ships, equal to
       100 cubic feet
   - names: [US_dry_quart, dry_quart]
@@ -799,9 +835,9 @@ units:
       equal to 1/2 US dry quart
     comment: exact
   - names: [US_liquid_gallon, liquid_gallon, gallon]
-    def: 3.785412e-3 m^3
+    def: 231 inch^3
     description: unit of volume for liquid measure in the US Customary system,
-      defined as 3.785412 liters
+      defined as 231 cubic inches
   - names: barrel
     symbols: bbl
     def: 42 US_liquid_gallon
@@ -912,13 +948,13 @@ units:
     description: unit of time that it takes the earth to complete one revolution
       with respect to a star, roughly 23 hours, 56 minutes, 4 seconds
   - names: sidereal_hour
-    def: 3.590170e3 s
+    def: sidereal_day/24
     description: unit of time equal to 1/24 sidereal day
   - names: sidereal_minute
-    def: 5.983617e1 s
+    def: sidereal_hour/60
     description: unit of time equal to 1/60 sidereal hour
   - names: sidereal_second
-    def: 0.9972696 s
+    def: sidereal_minute/60
     description: unit of time equal to 1/60 sidereal minute
   - names: sidereal_year
     def: 3.155815e7 s
@@ -1028,6 +1064,7 @@ units:
     description: unit of force equivalent to the force generated by the effect
       of gravity
   - names: dyne
+    symbols: dyn
     def: 1e-5 N
     description: unit of force, equal to the force that produces an acceleration
       of one centimeter per second per second on a mass of one gram (the
@@ -1046,18 +1083,18 @@ units:
     comment: exact
   - names: [force_ounce, ounce_force|ounces_force]
     symbols: ozf
-    def: 2.780139e-1 N
+    def: avoirdupois_ounce standard_free_fall
     description: unit of force, equal to the magnitude of the force exerted by
       one ounce of mass in a 9.80665 m/s2 gravitational field
     comment: exact
   - names: [force_pound, pound_force|pounds_force]
     symbols: lbf
-    def: 4.4482216152605 N
+    def: pound standard_free_fall
     description: unit of force, equal to the magnitude of the force exerted by
       one pound of mass in a 9.80665 m/s2 gravitational field
     comment: exact
   - names: poundal
-    def: 1.382550e-1 N
+    def: pound feet/s^2
     description: unit of force, that which is necessary to accelerate 1
       pound-mass to 1 foot per second per second
     comment: exact
@@ -1161,17 +1198,19 @@ units:
     description: unit of pressure equal to one dyne per square centimeter
     comment: exact
   - symbols: B_SPL
-    def: lg(re 20e-6 Pa)
-    description: logarithmic unit used to compare the sound pressure of an
-      unknown sound to a standard reference sound pressure; is the base unit for
-      "dB_SPL", a more typical logarithmic unit for measuring sound pressure
-      (the SI unit for sound pressure is pascal); the standard reference sound
-      pressure in air or other gases is 20 microPascal, which is usually
-      considered the threshold of human hearing (at 1 kHz)
+    def: lg(re (20e-6 Pa)^2)
+    description: logarithmic unit used to compare the square of the sound
+      pressure of an unknown sound to that of a standard reference sound
+      pressure, so that 20 dB are a factor of 10 in the pressure; is the base
+      unit for "dB_SPL", a more typical logarithmic unit for measuring sound
+      pressure (the SI unit for sound pressure is pascal); the standard
+      reference sound pressure in air or other gases is 20 microPascal, which is
+      usually considered the threshold of human hearing (at 1 kHz)
     comment: sound pressure level
 
   # Viscosity
   - names: poise
+    symbols: P
     def: 1e-1 Pa.s
     description: 'unit of dynamic viscosity, corresponding to 0.1 pascal-second
       (pascal-second: a fluid placed between two plates, when one plate is
@@ -1268,7 +1307,7 @@ units:
       to deliver steam to a steam engine
   - names: [shaft_horsepower, horsepower]
     symbols: hp
-    def: 7.456999e2 W
+    def: 550 feet lbf/s
     description: unit of power originally corresponding to the estimated typical
       power of draft horses, calculated as lifting 33000 pounds one foot in one
       minute (550 foot-pounds/second)
@@ -1276,7 +1315,7 @@ units:
       at its output (e.g., of a ship, aircraft engine, or helicopter rotor;
       typically not automobiles due to drive train losses)
   - names: metric_horsepower
-    def: 7.35499e2 W
+    def: 75 m kgf/s
     description: unit of power corresponding to a calculation of 75
       kilogram-meters/second
   - names: electric_horsepower
@@ -1292,7 +1331,7 @@ units:
       calculation assumes water density is 8 1/3 pounds per U.S. gallon, which
       is not exact.
   - names: UK_horsepower
-    def: 7.4570e2 W
+    def: 550 feet lbf/s
     description: unit of power originally corresponding to the estimated typical
       power of draft horses, calculated as lifting 33000 pounds one foot in one
       minute (550 foot-pounds/second), as calculated/specified in the United
@@ -1329,10 +1368,10 @@ units:
     description: basic unit of electricity in the electromagnetic CGS system of
       units
   - names: gilbert
-    def: 7.957747e-1 A
+    def: (10/(4 pi)) A
     description: unit of electricity/magnetism
   - names: statampere
-    def: 3.335640e-10 A
+    def: (1/2997924580) A
     description: unit of electricity/magnetism
   - names: biot
     def: 10 A
@@ -1359,7 +1398,7 @@ units:
     description: unit of electricity/magnetism
     comment: exact
   - symbols: e
-    def: 1.602176487e-19 C
+    def: 1.602176634e-19 C
     description: unit of electricity/magnetism
   - names: chemical_faraday
     def: 9.64957e4 C
@@ -1368,55 +1407,60 @@ units:
     def: 9.65219e4 C
     description: unit of electricity/magnetism
   - names: [C12_faraday, faraday]
-    def: 9.648531e4 C
+    def: avogadro_constant mole e
     description: unit of electricity/magnetism
   - names: gamma
     def: 1e-9 T
     description: unit of electricity/magnetism
     comment: exact
   - names: gauss
+    symbols: G
     def: 1e-4 T
     description: unit of electricity/magnetism
     comment: exact
   - names: maxwell
+    symbols: Mx
     def: 1e-8 Wb
     description: unit of electricity/magnetism
     comment: exact
   - names: oersted
     symbols: Oe
-    def: 7.957747e1 A/m
+    def: (1000/(4 pi)) A/m
     description: unit of electricity/magnetism
   - names: statcoulomb
-    def: 3.335640e-10 C
+    def: statampere s
     description: unit of electricity/magnetism
   - names: statfarad
-    def: 1.112650e-12 F
+    def: statcoulomb/statvolt
     description: unit of electricity/magnetism
   - names: stathenry
-    def: 8.987554e11 H
+    def: statvolt s/statampere
     description: unit of electricity/magnetism
   - names: statmho
-    def: 1.112650e-12 S
+    def: statampere/statvolt
     description: unit of electricity/magnetism
   - names: statohm
-    def: 8.987554e11 ohm
+    def: statvolt/statampere
     description: unit of electricity/magnetism
   - names: statvolt
-    def: 2.997925e2 V
+    def: 299.792458 V
     description: unit of electricity/magnetism
   - names: unit_pole
-    def: 1.256637e-7 Wb
+    def: 4e-8 pi Wb
     description: unit of electricity/magnetism
   - symbols: BV
-    def: lg(re 1 V)
-    description: unit of electricity/magnetism
+    def: lg(re (1 V)^2)
+    description: level of the square of a voltage, so that 20 dB are a factor of
+      10 in the voltage
   - symbols: Bv
-    def: lg(re 0.775 V)
-    description: unit of electricity/magnetism
+    def: lg(re (0.775 V)^2)
+    description: level of the square of a voltage, so that 20 dB are a factor of
+      10 in the voltage
     comment: rms voltage
   - symbols: BµV
-    def: lg(re 1e-6 V)
-    description: unit of electricity/magnetism
+    def: lg(re (1e-6 V)^2)
+    description: level of the square of a voltage, so that 20 dB are a factor of
+      10 in the voltage
 
   # Thermodynamic Temperature
   - names: [degree_rankine|degrees_rankine, degreeR|degreesR,
@@ -1432,10 +1476,10 @@ units:
 
   # Illumination
   - names: footcandle
-    def: 1.076391e1 lx
+    def: lumen/foot^2
     description: unit of illumination
   - names: footlambert
-    def: 3.426259 cd/m^2
+    def: (1/pi) cd/foot^2
     description: unit of illumination
     comment: exact
   - names: lambert
@@ -1492,6 +1536,8 @@ units:
     def: 8
   - names: dobson
     symbols: DU
-    def: 446.2 micromoles/meter^2
+    def: 1e-5 m atm/(8.31446261815324 J/(mol K) 273.15 K)
+    description: amount of a gas in a column of the atmosphere, equal to 10
+      micrometres of ideal gas at 0 degrees Celsius and 1 atm
   - names: [molecule, molec, nucleon, nuc]
     def: 1/avogadro_constant

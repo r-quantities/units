@@ -18,7 +18,7 @@ namespace {
 using Units = Registry::Entries;
 
 /// The origin of what is installed, neither built-in nor from a file.
-const std::string user = "user";
+constexpr const char* user = "user";
 
 bool same_letters(const std::string& a, const std::string& b) {
     auto lower = [](char c) {
@@ -333,7 +333,8 @@ std::optional<Error> read_file(const std::string& path, int depth,
                      path + ": too many nested imports");
     std::ifstream file(path, std::ios::binary);
     std::ostringstream text;
-    if (!file || !(text << file.rdbuf()))
+    // An empty file is an error for <<
+    if (!file || (file.peek() != EOF && !(text << file.rdbuf())))
         return error(Errc::invalid_database, "Cannot read '" + path + "'.");
     auto db = read_database(text.str(), path);
     if (!db)
@@ -361,7 +362,7 @@ System::System(Empty) : impl_(std::make_unique<detail::SystemImpl>()) {
 }
 
 System::System() : System(Empty{}) {
-    try_load(detail::builtin_database, "built-in").value();
+    try_load(detail::builtin_database(), "built-in").value();
 }
 
 System System::empty() {

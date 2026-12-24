@@ -148,6 +148,8 @@ struct Database {
 Result<Database> read_database(std::string_view text,
                                const std::string& origin);
 
-extern const std::string_view builtin_database;
+/// A function, so that a global System can use it before the variables of other
+/// files are initialised.
+std::string_view builtin_database();
 
 }  // namespace udu::detail

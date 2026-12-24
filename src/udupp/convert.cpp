@@ -2,7 +2,6 @@
 #include "core.hpp"
 
 #include <cmath>
-#include <cstdio>
 #include <limits>
 #include <numeric>
 
@@ -369,9 +368,7 @@ void Converter::operator()(std::span<const float> in,
 
 std::string Converter::expression(std::string_view x) const {
     auto number = [](double v) {
-        char buffer[40];
-        std::snprintf(buffer, sizeof buffer, "%.15g", v);
-        return std::string(buffer);
+        return detail::to_text(v, 15);
     };
     auto affine = [&](const Affine& a, std::string s) {
         const double factor = a.p / a.q, shift = a.r / a.q;

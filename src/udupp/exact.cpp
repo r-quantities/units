@@ -1,6 +1,8 @@
 #include "exact.hpp"
 
 #include <cmath>
+#include <cstdio>
+#include <cstring>
 #include <limits>
 #include <numbers>
 #include <numeric>
@@ -191,18 +193,62 @@ bool is_prime(std::uint64_t n) {
     return true;
 }
 
-// Pollard's rho, for an odd composite n.
+/// The upper 64 bits of the product.
+std::uint64_t mul_high(std::uint64_t a, std::uint64_t b) {
+#ifdef __SIZEOF_INT128__
+    __extension__ typedef unsigned __int128 wide;
+    return static_cast<std::uint64_t>(static_cast<wide>(a) * b >> 64);
+#else
+    const std::uint64_t half = 0xFFFFFFFF, a0 = a & half, a1 = a >> 32,
+                        b0 = b & half, b1 = b >> 32;
+    const std::uint64_t x = a1 * b0 + (a0 * b0 >> 32);
+    const std::uint64_t y = a0 * b1 + (x & half);
+    return a1 * b1 + (x >> 32) + (y >> 32);
+#endif
+}
+
+/// Pollard's rho, for an odd composite n, with the cycles of Brent. Products
+/// are those of Montgomery, a*b/2^64 modulo n: they need no division, and the
+/// factor 1/2^64 does not change which numbers share a divisor with n.
 std::uint64_t find_divisor(std::uint64_t n) {
+    std::uint64_t inverse = n;  // of n modulo 2^64, right in its last 3 bits
+    for (int i = 0; i < 5; ++i)
+        inverse *= 2 - n * inverse;  // twice as many
+    auto times = [&](std::uint64_t a, std::uint64_t b) {
+        const std::uint64_t high = mul_high(a, b),
+                            less = mul_high(a * b * inverse, n);
+        return high >= less ? high - less : high - less + n;
+    };
+    auto distance = [](std::uint64_t a, std::uint64_t b) {
+        return a > b ? a - b : b - a;
+    };
+    constexpr std::uint64_t batch = 128;  // steps for each gcd, which is slow
     for (std::uint64_t c = 1;; ++c) {
         auto step = [&](std::uint64_t x) {
-            x = mul_mod(x, x, n);
+            x = times(x, x);
             return x >= n - c ? x - (n - c) : x + c;
         };
-        std::uint64_t x = 2, y = 2, g = 1;
-        while (g == 1) {
-            x = step(x);
-            y = step(step(y));
-            g = std::gcd(x > y ? x - y : y - x, n);
+        std::uint64_t x = 2, y = 2, start = 2, g = 1;
+        for (std::uint64_t length = 1; g == 1; length *= 2) {
+            x = y;
+            for (std::uint64_t i = 0; i < length; ++i)
+                y = step(y);
+            for (std::uint64_t done = 0; done < length && g == 1;
+                 done += batch) {
+                start = y;
+                std::uint64_t product = 1;
+                for (std::uint64_t i = std::min(batch, length - done); i; --i) {
+                    y = step(y);
+                    product = times(product, distance(x, y));
+                }
+                g = std::gcd(product, n);
+            }
+        }
+        if (g == n) {  // several divisors in the same batch: one by one
+            do {
+                start = step(start);
+                g = std::gcd(distance(x, start), n);
+            } while (g == 1);
         }
         if (g != n)
             return g;
@@ -329,6 +375,22 @@ std::string to_text(const Decimal& d) {
     return s + "e" + std::to_string(point - 1);
 }
 
+std::string to_text(double x, int digits) {
+    char buffer[40];
+    std::snprintf(buffer, sizeof buffer, "%.*g", digits, x);
+    std::string out;
+    bool point = false;  // it may have several bytes
+    for (const char* p = buffer; *p != '\0'; ++p) {
+        const bool usual = std::strchr("0123456789+-einfa", *p) != nullptr;
+        if (usual)
+            out += *p;
+        else if (!point)
+            out += '.';
+        point = !usual;
+    }
+    return out;
+}
+
 // ---- Conversion to double ----
 
 namespace {
@@ -414,6 +476,30 @@ private:
     std::vector<std::uint32_t> w_;
 };
 
+bool multiply_checked(std::uint64_t& a, std::uint64_t b) {
+    if (b != 0 && a > std::numeric_limits<std::uint64_t>::max() / b)
+        return false;
+    a *= b;
+    return true;
+}
+
+/// The product of base^|exp| for the powers whose exponent has that sign.
+Big product_of(const PowerList& powers, bool positive) {
+    Big out;
+    std::uint64_t pending = 1;  // to multiply as few times as possible
+    for (const Power& p : powers)
+        for (long i = std::labs(p.exp.num); i > 0; --i) {
+            if ((p.exp.num > 0) != positive)
+                break;
+            if (multiply_checked(pending, p.base))
+                continue;
+            out.multiply64(pending);
+            pending = p.base;
+        }
+    out.multiply64(pending);
+    return out;
+}
+
 /// num/den * 2^e, rounded to nearest even. num and den are not zero.
 double divide(Big num, Big den, long e) {
     long shift = static_cast<long>(den.bits()) - static_cast<long>(num.bits());
@@ -450,13 +536,6 @@ double divide(Big num, Big den, long e) {
                       static_cast<int>(std::max(e, -5000L) - keep + 1));
 }
 
-bool multiply_checked(std::uint64_t& a, std::uint64_t b) {
-    if (b != 0 && a > std::numeric_limits<std::uint64_t>::max() / b)
-        return false;
-    a *= b;
-    return true;
-}
-
 }  // namespace
 
 namespace {
@@ -486,7 +565,8 @@ long double log_of(const Magnitude& m) {
 double to_double(const Magnitude& m) {
     constexpr std::uint64_t exact = std::uint64_t{1} << 53;
     std::uint64_t num = 1, den = 1;
-    long two = 0, work = 0;
+    long two = 0;
+    double bits = 0;  // of both products
     bool fits = true;
     Magnitude rest;  // constants and fractional exponents
     PowerList whole;
@@ -498,7 +578,8 @@ double to_double(const Magnitude& m) {
         } else {
             whole.push(p.base, p.exp);
             long n = std::labs(p.exp.num);
-            work += n;
+            bits +=
+                static_cast<double>(n) * std::log2(static_cast<double>(p.base));
             for (long i = 0; fits && i < n; ++i)
                 fits = multiply_checked(p.exp.num > 0 ? num : den, p.base);
         }
@@ -508,18 +589,15 @@ double to_double(const Magnitude& m) {
     if (fits && num <= exact && den <= exact && two > -900 && two < 900) {
         r = std::ldexp(static_cast<double>(num) / static_cast<double>(den),
                        static_cast<int>(two));
-    } else if (work >
-               20000) {  // far out of range, or absurd: an estimate is enough
+    } else if (bits > 32768) {
+        // Far out of range, or absurd: an estimate is enough. A double has
+        // about 1000 bits at each side of the point.
         long double l = static_cast<long double>(two) * std::log(2.0L);
         for (const Power& p : whole)
             l += p.exp.num * std::log(static_cast<long double>(p.base));
         r = static_cast<double>(std::exp(l));
     } else {
-        Big n, d;
-        for (const Power& p : whole)
-            for (long i = std::labs(p.exp.num); i > 0; --i)
-                (p.exp.num > 0 ? n : d).multiply64(p.base);
-        r = divide(std::move(n), std::move(d), two);
+        r = divide(product_of(whole, true), product_of(whole, false), two);
     }
     if (!rest.powers.empty()) {
         long double x = r;

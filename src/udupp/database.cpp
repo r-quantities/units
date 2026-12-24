@@ -616,6 +616,8 @@ private:
         d.strict = true;  // as udunits2 reads it
         if (const Element* a = e.child("aliases"))
             add_identifiers(*a, d);
+        if (d.names.empty() && d.symbols.empty())
+            return fail("a unit needs a name or a symbol", e.line);
         d.def = e.child_text("def");
         d.description = e.child_text("definition");
         if (e.child("base") || e.child("dimensionless")) {

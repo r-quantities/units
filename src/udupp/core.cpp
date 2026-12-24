@@ -412,6 +412,9 @@ Result<const Symbol*> SystemImpl::intern_logarithm(std::string_view function,
     if (reference.is_level())
         return error(Errc::level_in_operation,
                      "The reference of a logarithm cannot be another level.");
+    // Also -2 degree_west, whose meaning is positive: the grammar has no sign
+    // there
+    const bool negative = reference.coefficient.negative;
     to_difference(reference);
     auto node = intern(std::move(reference));
     if (!node)
@@ -422,7 +425,7 @@ Result<const Symbol*> SystemImpl::intern_logarithm(std::string_view function,
         return error(
             Errc::level_in_operation,
             "The reference of a logarithm cannot be another logarithm.");
-    if (quantity.magnitude.negative)
+    if (negative || quantity.magnitude.negative)
         return error(Errc::level_in_operation,
                      "The reference of a logarithm must be positive.");
     Magnitude scale;

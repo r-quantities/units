@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <span>
@@ -23,7 +24,7 @@
 #define UDUPP_VERSION_MINOR 1  ///< 2 in 1.2.3
 #define UDUPP_VERSION_PATCH 0  ///< 3 in 1.2.3
 /// "-dev" between two releases, and empty in a release.
-#define UDUPP_VERSION_SUFFIX "-dev"
+#define UDUPP_VERSION_SUFFIX ""
 
 /// As a number, to compare it: 10203 for 1.2.3.
 #define UDUPP_VERSION                                          \
@@ -31,6 +32,25 @@
      UDUPP_VERSION_PATCH)
 
 /// @}
+
+/// @cond
+// What a shared library exports. CMakeLists.txt defines UDUPP_SHARED, also for
+// the programs that use it, and UDUPP_BUILD only for the library.
+#if !defined(UDUPP_SHARED)
+#define UDUPP_API
+#elif !defined(_WIN32)
+#define UDUPP_API __attribute__((visibility("default")))
+#elif defined(UDUPP_BUILD)
+#define UDUPP_API __declspec(dllexport)
+#else
+#define UDUPP_API __declspec(dllimport)
+#endif
+#ifdef _MSC_VER
+// Private members and base classes from the standard library
+#pragma warning(push)
+#pragma warning(disable : 4251 4275)
+#endif
+/// @endcond
 
 /// @defgroup api_units Units
 /// Units and their algebra.
@@ -58,13 +78,13 @@ class Result;
 /// @ingroup api_version
 /// Version of the library that is linked, such as "1.2.3" or "1.2.3-dev". It
 /// is that of the header with which the library was compiled.
-const char* version() noexcept;
+UDUPP_API const char* version() noexcept;
 
 /// @addtogroup api_errors
 /// @{
 
 /// Exact exponent, always normalised, with a positive denominator.
-struct Rational {
+struct UDUPP_API Rational {
     std::int32_t num = 0;  ///< with the sign
     std::int32_t den = 1;  ///< always positive
 
@@ -116,7 +136,7 @@ struct Error {
 };
 
 /// Thrown by the functions without `try_`.
-class Exception : public std::runtime_error {
+class UDUPP_API Exception : public std::runtime_error {
 public:
     /// what() is the message.
     explicit Exception(Error e)
@@ -238,7 +258,10 @@ struct Coefficient {
 ///
 /// A unit has a meaning, which `==` compares, and an expression: how it is
 /// written, which same_expression() compares.
-class Unit {
+///
+/// There is a `std::hash`, so units can be the keys of a `std::unordered_map`.
+/// As with `==`, those with the same meaning are the same key: J and N m.
+class UDUPP_API Unit {
 public:
     Unit() = default;  ///< null handle
 
@@ -249,10 +272,13 @@ public:
     Kind kind() const noexcept;
     std::span<const Term> terms() const noexcept;  ///< as written: km, h^-1
     Coefficient coefficient() const;               ///< the number, as written
-    /// The factors with a positive exponent, and the number: J for J/kg.
+    /// The factors with a positive exponent, and the number: J for J/kg. Throws
+    /// Exception (Errc::overflow) if it is out of the range of exact
+    /// arithmetic, although the whole unit is not: with exponents of millions.
     Unit numerator() const;
     /// The rest, with positive exponents: kg for J/kg, and 1 if there is none.
-    /// The numerator divided by it is the same expression.
+    /// The numerator divided by it is the same expression. Throws as
+    /// numerator().
     Unit denominator() const;
     /// Unit of the difference of two values: delta_degC for degC, dB for dBm,
     /// and days for a date in days. Itself if linear.
@@ -270,11 +296,11 @@ public:
     std::string str(const Format&) const;
 
     /// Equivalent: N m == J, ft == 0.3048 m.
-    friend bool operator==(Unit, Unit) noexcept;
+    friend UDUPP_API bool operator==(Unit, Unit) noexcept;
 
     /// Written alike: km/h and km h-1, but not N m and J. In that case they
     /// also mean the same.
-    friend bool same_expression(Unit, Unit) noexcept;
+    friend UDUPP_API bool same_expression(Unit, Unit) noexcept;
 
 private:
     friend struct detail::Access;
@@ -282,31 +308,31 @@ private:
 };
 
 /// Equivalent: N m == J, ft == 0.3048 m.
-bool operator==(Unit, Unit) noexcept;
+UDUPP_API bool operator==(Unit, Unit) noexcept;
 /// Written alike: km/h and km h-1, but not N m and J. In that case they also
 /// mean the same.
-bool same_expression(Unit, Unit) noexcept;
+UDUPP_API bool same_expression(Unit, Unit) noexcept;
 
 /// Whether there is a conversion between two units. Null units, and those of
 /// different systems, are incompatible.
-Relation relation(Unit, Unit) noexcept;
+UDUPP_API Relation relation(Unit, Unit) noexcept;
 
 /// What a unit means, as text in base units: "1000 m" for km. If it has its own
 /// zero, the unit as written.
-std::string describe(Unit);
+UDUPP_API std::string describe(Unit);
 
 /// Product of units. An offset or a date takes part as its difference, and
 /// levels are an error (Errc::level_in_operation).
-Result<Unit> try_multiply(Unit, Unit);
+UDUPP_API Result<Unit> try_multiply(Unit, Unit);
 /// Quotient of units, with the rules of try_multiply().
-Result<Unit> try_divide(Unit, Unit);
+UDUPP_API Result<Unit> try_divide(Unit, Unit);
 /// Power of a unit. The exponent 1 is the only one valid for levels.
-Result<Unit> try_pow(Unit, Rational);
+UDUPP_API Result<Unit> try_pow(Unit, Rational);
 /// The exponent is the simplest fraction equal to the number up to rounding
 /// error, with a denominator of at most 10000: 0.5, 1.0/3 and 2.53 are
 /// accepted. For others, such as 0.7512345, the error is Errc::overflow. The
 /// unit 1 accepts any exponent.
-Result<Unit> try_pow(Unit, double);
+UDUPP_API Result<Unit> try_pow(Unit, double);
 
 /// As try_multiply(), or throws Exception.
 inline Unit operator*(Unit a, Unit b) {
@@ -331,25 +357,25 @@ inline Unit pow(Unit u, double e) {
 /// Cancels the factors with the same dimension: m/km is 1. It does not combine
 /// different dimensions: J/N stays as it is. To convert the values, use
 /// `converter(u, simplify(u))`.
-Unit simplify(Unit);
+UDUPP_API Unit simplify(Unit);
 
 /// Written with the symbols of the present definitions instead of names: km/s
 /// for kilometres per second. A date, an offset or a logarithm written as such
 /// stays as it is.
-Unit with_symbols(Unit);
+UDUPP_API Unit with_symbols(Unit);
 
 /// J for kg m^2/s^2: the first unit with a symbol in the present definitions
 /// that means the same, without prefixes. The same unit if there is none.
-Unit named(Unit);
+UDUPP_API Unit named(Unit);
 
 /// The unit of the logarithm of a quantity: lg(re mW) for mW and 10. With a
 /// base other than 2, 10 and e, a multiple of ln(re mW).
-Result<Unit> try_log(Unit, double base);
+UDUPP_API Result<Unit> try_log(Unit, double base);
 
 /// The quantity of a level, for base^x: mW for lg(re mW) and 10. The base must
 /// be that of the unit. To compute the values, use `converter(u, exp(u,
 /// base))`.
-Result<Unit> try_exp(Unit, double base);
+UDUPP_API Result<Unit> try_exp(Unit, double base);
 
 /// As try_log(), or throws Exception.
 inline Unit log(Unit u, double base) {
@@ -374,7 +400,7 @@ struct ConvertOptions {
 
 /// Conversion between two units, as a small value: affine, reciprocal, or an
 /// affine step, then an exponential or a logarithm, then another affine step.
-class Converter {
+class UDUPP_API Converter {
 public:
     bool is_identity() const noexcept;  ///< whether values do not change
     double operator()(double x) const noexcept;  ///< converts one value
@@ -419,7 +445,8 @@ private:
 
 /// How to convert values in `from` to values in `to`. The error is
 /// Errc::not_convertible or Errc::reciprocal_only.
-Result<Converter> try_converter(Unit from, Unit to, ConvertOptions = {});
+UDUPP_API Result<Converter> try_converter(Unit from, Unit to,
+                                          ConvertOptions = {});
 
 /// As try_converter(), or throws Exception.
 inline Converter converter(Unit from, Unit to, ConvertOptions o = {}) {
@@ -444,7 +471,7 @@ struct Combined {
 /// Applies the rules for points and differences: degC - degC gives delta_degC,
 /// degC + K gives degC, degC + degC is an error. The same goes for levels (dBm
 /// and dB) and times. Never uses reciprocals.
-Result<Combined> try_combine(Unit left, Unit right, Operation);
+UDUPP_API Result<Combined> try_combine(Unit left, Unit right, Operation);
 
 /// As try_combine(), or throws Exception.
 inline Combined combine(Unit left, Unit right, Operation o) {
@@ -474,40 +501,42 @@ struct Mixed {
 };
 
 /// Everything to a single unit.
-Result<std::monostate> try_convert(const Mixed&, Unit target,
-                                   std::span<double> out, ConvertOptions = {});
+UDUPP_API Result<std::monostate> try_convert(const Mixed&, Unit target,
+                                             std::span<double> out,
+                                             ConvertOptions = {});
 
 /// Each element to the unit of the same element of `target`, whose values are
 /// not used.
-Result<std::monostate> try_convert(const Mixed&, const Mixed& target,
-                                   std::span<double> out, ConvertOptions = {});
+UDUPP_API Result<std::monostate> try_convert(const Mixed&, const Mixed& target,
+                                             std::span<double> out,
+                                             ConvertOptions = {});
 
 /// Changes the ids so that they refer to the units returned: the distinct ones
 /// that are used, in order of appearance. Units are distinct if they are not
 /// written alike. Missing units get `missing_id`.
-std::vector<Unit> normalize(std::span<std::int32_t> ids,
-                            std::span<const Unit> units,
-                            std::int32_t first_id = 0);
+UDUPP_API std::vector<Unit> normalize(std::span<std::int32_t> ids,
+                                      std::span<const Unit> units,
+                                      std::int32_t first_id = 0);
 
 /// Products element by element. Returns the distinct units of the result, in
 /// order of appearance, which `out_ids` refers to with the `first_id` of the
 /// left operand.
-Result<std::vector<Unit>> try_multiply(const Mixed&, const Mixed&,
-                                       std::span<double> out,
-                                       std::span<std::int32_t> out_ids);
+UDUPP_API Result<std::vector<Unit>> try_multiply(
+    const Mixed&, const Mixed&, std::span<double> out,
+    std::span<std::int32_t> out_ids);
 /// Quotients element by element, as try_multiply(const Mixed&, const Mixed&,
 /// std::span<double>, std::span<std::int32_t>).
-Result<std::vector<Unit>> try_divide(const Mixed&, const Mixed&,
-                                     std::span<double> out,
-                                     std::span<std::int32_t> out_ids);
+UDUPP_API Result<std::vector<Unit>> try_divide(const Mixed&, const Mixed&,
+                                               std::span<double> out,
+                                               std::span<std::int32_t> out_ids);
 
 /// Both operands converted, so that the operation is then plain arithmetic. The
 /// units are returned as in the products; comparisons have none, and `out_ids`
 /// can be empty.
-Result<std::vector<Unit>> try_combine(const Mixed& left, const Mixed& right,
-                                      Operation, std::span<double> out_left,
-                                      std::span<double> out_right,
-                                      std::span<std::int32_t> out_ids);
+UDUPP_API Result<std::vector<Unit>> try_combine(
+    const Mixed& left, const Mixed& right, Operation,
+    std::span<double> out_left, std::span<double> out_right,
+    std::span<std::int32_t> out_ids);
 
 /// As try_convert(), or throws Exception.
 inline void convert(const Mixed& m, Unit target, std::span<double> out,
@@ -614,13 +643,16 @@ struct Redefined {
 /// once, except for moving and destroying it. A copy is not possible; a move
 /// keeps the units valid.
 ///
+/// Its memory is only freed when it is destroyed, so it grows with each new
+/// text or unit, and with each change of the definitions.
+///
 /// The functions that change definitions are all or nothing. What can be read
 /// already, prefixed units included, keeps its meaning: to define it again with
 /// the same meaning has no effect, and with another one is an error
 /// (Errc::already_defined), unless the definition says that it overrides it.
 /// Then, units defined in terms of it follow the change. The `Unit` objects
 /// that exist never change.
-class System {
+class UDUPP_API System {
 public:
     System();                   ///< with the built-in database
     static System empty();      ///< without units or prefixes
@@ -630,7 +662,9 @@ public:
     ~System();
 
     /// Reads the text of a unit. The result is remembered, so reading the same
-    /// text again is fast.
+    /// text again is fast. New texts with many numbers of 19 digits are the
+    /// slowest, with tens of milliseconds per kB: limit the length of those
+    /// that come from outside.
     Result<Unit> try_parse(std::string_view, ParseOptions = {}) const;
 
     /// As try_parse(), or throws Exception.
@@ -700,3 +734,15 @@ private:
 /// @}
 
 }  // namespace udu
+
+/// @cond
+template <>
+struct std::hash<udu::Unit> {
+    UDUPP_API std::size_t operator()(udu::Unit) const noexcept;
+};
+
+/// @endcond
+
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
