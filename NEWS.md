@@ -41,7 +41,8 @@ around 20 times or more, and mixed units take around 100 times less memory.
 
 * `units(x)` is the text of the unit, with class `symbolic_units`, instead of a
   list. `$numerator` and `$denominator` still work, also as `[[1]]` and `[[2]]`,
-  and can be changed. Objects saved by previous versions are read.
+  and can be changed. `units(x)[1:2]` is a list with both. Objects saved by
+  previous versions are read.
 
 * `mixed_units` objects are numeric vectors with attributes instead of lists of
   `units` objects. `x[[i]]` and `x$name` still give a `units` object. Summaries

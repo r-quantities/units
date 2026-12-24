@@ -103,6 +103,11 @@ test_that("the numerator and the denominator are read by name and by position", 
   expect_identical(u[[2]], "s")
   expect_identical(units(as_units("m"))[[2]], character(0))
   expect_error(u[[3]], "subscript out of bounds")
+  expect_identical(u[1:2],
+                   list(numerator = c("kg", "m", "m"), denominator = "s"))
+  expect_identical(u["denominator"], list(denominator = "s"))
+  expect_identical(u[-1], u[2])
+  expect_identical(u[], u[1:2])
 })
 
 test_that("the numerator and the denominator can be changed", {

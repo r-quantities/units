@@ -56,6 +56,11 @@ print.symbolic_units <- function(x, ...) {
 }
 
 #' @export
+`[.symbolic_units` <- function(x, i) {
+  .parts(x)[i]
+}
+
+#' @export
 `[[.symbolic_units` <- function(x, i, ...) {
   .parts(x)[[i]]
 }
