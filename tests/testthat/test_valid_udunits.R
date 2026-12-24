@@ -36,8 +36,16 @@ test_that("the former names are deprecated", {
   expect_identical(x, valid_prefixes(quiet = TRUE))
 })
 
-test_that("databases can be added to the one in use", {
+# As the package shows it: the path of tempfile() can have links or, in Windows,
+# short names
+temporary_database <- function() {
   path <- tempfile(fileext = ".yaml")
+  file.create(path)
+  normalizePath(path)
+}
+
+test_that("databases can be added to the one in use", {
+  path <- temporary_database()
   on.exit(load_units_db(""))
   load_units_db("")
   add <- function(...) {
@@ -105,7 +113,7 @@ test_that("the database can be chosen with environment variables", {
     load_units_db("")
   })
   base <- function(symbol) {
-    path <- tempfile(fileext = ".yaml")
+    path <- temporary_database()
     writeLines(c("format: 1", "units:", paste("  - symbols:", symbol),
                  "    base: length"), path)
     path
