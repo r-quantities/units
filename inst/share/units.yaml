@@ -82,7 +82,7 @@ prefixes:
 
 units:
 
-  # ---- base ----
+  base:
   - names: [meter, metre]
     symbols: m
     base: length
@@ -122,7 +122,7 @@ units:
       monochromatic radiation of frequency 540e12 Hz, 683 lm/W, with the
       definitions of the kilogram, the metre and the second.
 
-  # ---- derived ----
+  derived:
   - names: radian
     symbols: rad
     base: angle
@@ -278,15 +278,15 @@ units:
     comment: SI derived unit with special names/symbols admitted for reasons of
       safeguarding human health
 
-  # ---- accepted ----
+  accepted:
 
   # Hour, degree, liter, and the like
   - names: minute
     symbols: min
     def: 60 s
     description: period of time equal to 60 seconds
-  - names: hour
-    symbols: [h, hr]
+  - names: [hour, hr]
+    symbols: h
     def: 60 min
     description: period of time equal to 60 minutes
   - names: day
@@ -443,7 +443,7 @@ units:
       hundredth of a sievert
     comment: Unit is temporarily accepted for use with the SI.
 
-  # ---- common ----
+  common:
 
   # Synonyms for SI Units
   - names: sec
@@ -1048,7 +1048,7 @@ units:
     description: specifies the acceleration at the earth's surface of a
       substance with the density of water at 60 degrees F
   - names: [mercury_0C|mercuries_0C, mercury_32F|mercuries_32F,
-      conventional_mercury]
+      conventional_mercury|conventional_mercuries]
     symbols: Hg
     def: gravity 13595.10 kg/m^3
     description: specifies the acceleration at the earth's surface of a
@@ -1237,7 +1237,7 @@ units:
       one dyne exerted for a distance of one centimeter (in CGS base units, one
       gram centimeter-squared per second-squared)
     comment: exact
-  - names: [IT_Btu, Btu]
+  - names: [IT_Btu|IT_Btus, Btu|Btus]
     def: 1.05505585262e3 J
     description: unit of energy, equal to the energy needed to cool or heat one
       pound of water by one degree F; this uses the International Steam Table

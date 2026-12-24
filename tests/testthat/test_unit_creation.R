@@ -249,3 +249,9 @@ test_that("units of versions before 2.0 are read", {
     class = "symbolic_units"))
   expect_equal(exp(level), set_units(exp(1), m))
 })
+
+test_that("the usual abbreviations of time are replaced by symbols", {
+  expect_identical(deparse_unit(as_units("hr")), "h")
+  expect_identical(deparse_unit(as_units("sec")), "s")
+  expect_identical(as_units("km/hr"), as_units("km/h"))
+})

@@ -88,7 +88,7 @@ List ud_entries() {
   const std::vector<udu::Entry> all = units::system().entries();
   const R_xlen_t n = static_cast<R_xlen_t>(all.size());
   CharacterVector symbol(n), symbols(n), singular(n), singulars(n), plural(n),
-      plurals(n), def(n), description(n), source(n);
+      plurals(n), def(n), description(n), category(n), file(n);
   LogicalVector dimensionless(n);
   for (R_xlen_t i = 0; i < n; ++i) {
     const Definition& d = all[i].definition;
@@ -106,7 +106,8 @@ List ud_entries() {
     plurals[i] = joined(many, 1);
     def[i] = String(d.constant.empty() ? d.def : d.constant);
     description[i] = String(d.description);
-    source[i] = String(all[i].origin);
+    category[i] = String(d.category);
+    file[i] = String(all[i].origin);
     dimensionless[i] = d.dimensionless;
   }
   return List::create(
@@ -114,7 +115,8 @@ List ud_entries() {
       _["name_singular"] = singular, _["name_singular_aliases"] = singulars,
       _["name_plural"] = plural, _["name_plural_aliases"] = plurals,
       _["def"] = def, _["definition"] = description,
-      _["dimensionless"] = dimensionless, _["source"] = source);
+      _["dimensionless"] = dimensionless, _["category"] = category,
+      _["file"] = file);
 }
 
 // [[Rcpp::export(rng=false)]]

@@ -74,7 +74,8 @@ around 20 times or more, and mixed units take around 100 times less memory.
 
 * `valid_units()` and `valid_prefixes()` replace `valid_udunits()` and
   `valid_udunits_prefixes()`, which are deprecated. They include the units
-  defined by the user and do not need `xml2`.
+  defined by the user and do not need `xml2`. The column `source_xml` is now
+  `category`, and there is a new column `file`.
 
 * New units and symbols: `Wh` and `Ah` (`kWh`, `mAh`), `Da`, `Np`, `M`, `pc`,
   `ly`, `P`, `dyn`, `G` and `Mx`, and the prefixes `quetta`, `ronna`, `ronto`

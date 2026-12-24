@@ -9,6 +9,12 @@ test_that("the database can be read", {
   install_unit("zzu", "3 m", "zzname")
   x <- valid_units(quiet = TRUE)
   expect_equal(x$def[x$symbol == "zzu"], "3 m")
+  expect_equal(x$file[x$symbol == "zzu"], "user")
+  expect_equal(x$category[x$symbol == "zzu"], "")
+  expect_setequal(x$category[x$file == "built-in"],
+                  c("base", "derived", "accepted", "common"))
+  expect_equal(x$category[match(c("m", "N", "h", "ft"), x$symbol)],
+               c("base", "derived", "accepted", "common"))
   remove_unit("zzu", "zzname")
 })
 
@@ -19,6 +25,9 @@ test_that("other databases can be loaded", {
                "    base: length", "  - names: foot|feet", "    def: 0.3 m"), yaml)
   load_units_db(yaml)
   expect_equal(set_units(set_units(10, feet), m), set_units(3, m))
+  x <- valid_units(quiet = TRUE)
+  expect_equal(x$file, rep(normalizePath(yaml), 2))
+  expect_equal(x$category, c("", ""))
   expect_error(as_units("s"), "Unknown unit")
   expect_error(load_units_db(file.path(tempdir(), "missing.xml")))
   expect_silent(as_units("m")) # a failure changes nothing
@@ -30,7 +39,10 @@ test_that("other databases can be loaded", {
 test_that("the former names are deprecated", {
   expect_warning(x <- valid_udunits(quiet = TRUE), "valid_units",
                  class = "deprecatedWarning")
-  expect_identical(x, valid_units(quiet = TRUE))
+  units <- valid_units(quiet = TRUE)
+  expect_identical(x$source_xml, units$category)
+  names(x)[names(x) == "source_xml"] <- "category"
+  expect_identical(x, units)
   expect_warning(x <- valid_udunits_prefixes(quiet = TRUE), "valid_prefixes",
                  class = "deprecatedWarning")
   expect_identical(x, valid_prefixes(quiet = TRUE))
@@ -61,7 +73,7 @@ test_that("databases can be added to the one in use", {
   expect_equal(value("mine", "m"), 3)
   expect_message(valid_units(), paste("built-in +", path), fixed = TRUE)
   x <- valid_units(quiet = TRUE)
-  expect_equal(x$source[x$name_singular == "smoot"], path)
+  expect_equal(x$file[x$name_singular == "smoot"], path)
 
   # the same meaning
   add(smoot, "  - names: foot|feet", "    def: 12 inch")
@@ -97,7 +109,7 @@ test_that("the copy of the built-in database is the same one", {
   on.exit(load_units_db())
   tables <- function() {
     entries <- units:::ud_entries()
-    list(entries[names(entries) != "source"], units:::ud_prefixes())
+    list(entries[names(entries) != "file"], units:::ud_prefixes())
   }
   load_units_db("")
   builtin <- tables()

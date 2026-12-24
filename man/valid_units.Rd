@@ -23,7 +23,11 @@ database in use.}
 A data frame with columns \code{symbol}, \code{symbol_aliases},
   \code{name_singular}, \code{name_singular_aliases}, \code{name_plural},
   \code{name_plural_aliases}, \code{def}, \code{definition},
-  \code{dimensionless} and \code{source}.
+  \code{dimensionless}, \code{category} and \code{file}. In the built-in
+  database, the category is \code{"base"} or \code{"derived"} for SI units,
+  \code{"accepted"} for those accepted for use with the SI, and
+  \code{"common"} for the rest. The file is \code{"built-in"}, the path of the
+  file with the definition, or \code{"user"} for \code{\link{install_unit}}.
 }
 \description{
 These functions return data frames with complete information about the units
@@ -42,7 +46,9 @@ Note, this is primarily intended for interactive use. The exact format of the
 returned data frames may change in the future.
 
 \code{valid_udunits} and \code{valid_udunits_prefixes} are deprecated: use
-\code{valid_units} and \code{valid_prefixes}, which return the same.
+\code{valid_units} and \code{valid_prefixes}, which return the same, except
+that \code{valid_udunits} keeps the former name of the column \code{category},
+\code{source_xml}.
 }
 \examples{
 valid_units()

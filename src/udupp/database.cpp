@@ -52,7 +52,7 @@ private:
         Section section = Section::none;
         Record record;
         std::size_t record_line = 0;
-        std::vector<std::string> seen;
+        std::vector<std::string> seen, categories;
         auto finish = [&] {
             if (record.empty())
                 return true;
@@ -100,6 +100,18 @@ private:
                 } else {
                     return fail("unknown key '" + key + "'");
                 }
+                continue;
+            }
+            if (section == Section::units && indent == 2 && !item && empty) {
+                if (!finish())
+                    return false;
+                if (category_.empty() && !out.units.empty())
+                    return fail("all the units must be in a category, or none");
+                if (std::find(categories.begin(), categories.end(), key) !=
+                    categories.end())
+                    return fail("duplicate key '" + key + "'");
+                categories.push_back(key);
+                category_ = key;
                 continue;
             }
             if (empty)
@@ -340,11 +352,13 @@ private:
             if (!ok)
                 return false;
         }
+        d.category = category_;
         out.units.push_back(std::move(d));
         return true;
     }
 
     std::string_view text_;
+    std::string category_;  // of the units being read
     std::size_t next_ = 0;  // start of the next line
     std::size_t line_ = 0;
     std::size_t last_line_ = 0;  // where the last line of a joined value starts

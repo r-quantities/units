@@ -610,6 +610,7 @@ struct Definition {
     /// Changes the meaning of identifiers that exist, instead of an error.
     bool override_existing = false;
     bool strict = false;        ///< how `def` is read: see ParseOptions
+    std::string category{};     ///< such as "accepted" for use with the SI
     std::string description{};  ///< free text
 };
 
