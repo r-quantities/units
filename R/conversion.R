@@ -56,7 +56,10 @@
     value <- units(value)
   }
 
-  .as.units(x, ud_unit(value))
+  # objects saved by versions before 2.0
+  if (is.list(value))
+    value <- ud_unit(value)
+  .as.units(x, value)
 }
 
 #' @name units

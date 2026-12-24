@@ -269,6 +269,9 @@ test_that("a unit can be used before it is defined", {
   expect_silent(x <- as_units("zzlink", check_is_valid = FALSE))
   expect_identical(make_units(zzlink, check_is_valid = FALSE), x)
   expect_identical(format(x), "1 [zzlink]")
+  expect_identical(set_units(1, zzlink, check_is_valid = FALSE), x)
+  expect_identical(set_units(1, "zzlink", mode = "standard",
+                             check_is_valid = FALSE), x)
   expect_error(set_units(x, "m"), "Unknown unit")
   expect_error(x * set_units(1, "m"), "Unknown unit")
 
