@@ -5,7 +5,7 @@ PKG_LIBS = -pthread
 UDUPP = udupp/builtin.o udupp/calendar.o udupp/convert.o udupp/core.o \
 	udupp/database.o udupp/exact.o udupp/mixed.o udupp/parser.o \
 	udupp/registry.o udupp/system.o udupp/units.o
-OBJECTS = RcppExports.o session.o units.o mixed.o database.o $(UDUPP)
+OBJECTS = $(UDUPP) RcppExports.o session.o units.o mixed.o database.o
 
 all: $(SHLIB)
 
