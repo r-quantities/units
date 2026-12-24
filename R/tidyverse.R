@@ -14,9 +14,14 @@ pillar_shaft.units <- function(x, ...) {
 }
 
 pillar_shaft.mixed_units <- function(x, ...) {
-  u_char <- pillar::style_subtle(sapply(x, function(unit) format(unit[0])))
+  u_char <- pillar::style_subtle(paste0(" ", .mixed_brackets(x)))
   out <- paste0(as.numeric(x), u_char)
   pillar::new_pillar_shaft_simple(out, ..., align = "right", min_width = 6)
+}
+
+.mixed_brackets <- function(x) {
+  gr <- units_options("group")
+  paste0(gr[1], as.character(units(x)), gr[2])
 }
 
 format_type_sum.type_sum_units <- function(x, width, ...) {
@@ -75,6 +80,20 @@ vec_cast.units.units = function(x, to, ..., x_arg = "", to_arg = "") {
   set_units(out, to_units, mode = "standard")
 }
 
+# The units of a vector with mixed units have one id per element: it is handled
+# as a data frame with the value and the text of the unit.
+vec_proxy.mixed_units <- function(x, ...) {
+  vctrs::new_data_frame(list(value = as.numeric(x), unit = .mixed_text(x)),
+                        n = length(x))
+}
+
+vec_restore.mixed_units <- function(x, to, ...) {
+  .mixed_from_text(x$value, x$unit)
+}
+
+vec_ptype2.mixed_units.mixed_units <- function(x, y, ...) x[0]
+
+vec_cast.mixed_units.mixed_units <- function(x, to, ...) x
 
 #nocov start
 register_all_s3_methods <- function() {
@@ -87,6 +106,10 @@ register_all_s3_methods <- function() {
   register_s3_method("vctrs::vec_restore", "units")
   register_s3_method("vctrs::vec_ptype2", "units.units")
   register_s3_method("vctrs::vec_cast", "units.units")
+  register_s3_method("vctrs::vec_proxy", "mixed_units")
+  register_s3_method("vctrs::vec_restore", "mixed_units")
+  register_s3_method("vctrs::vec_ptype2", "mixed_units.mixed_units")
+  register_s3_method("vctrs::vec_cast", "mixed_units.mixed_units")
   register_s3_method("ggplot2::scale_type", "units")
   register_s3_method("ggplot2::limits", "units")
 }

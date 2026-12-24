@@ -3,7 +3,7 @@
 \name{mixed_units}
 \alias{mixed_units}
 \alias{units<-.mixed_units}
-\title{Create or convert to a mixed units list-column}
+\title{Create or convert to a vector with mixed units}
 \usage{
 mixed_units(x, values, ...)
 
@@ -12,17 +12,22 @@ mixed_units(x, values, ...)
 \arguments{
 \item{x}{numeric, or vector of class \code{units}}
 
-\item{values}{character vector with units encodings, or list with symbolic units of class \code{mixed_symbolic_units}}
+\item{values}{character vector with units encodings; it is recycled if needed}
 
 \item{...}{ignored}
 
-\item{value}{see values}
+\item{value}{character vector with the target units, or a single unit}
 }
 \description{
-Create or convert to a mixed units list-column
+Each element of the vector has its own unit.
 }
 \details{
-if \code{x} is of class \code{units}, \code{values} should be missing or of class \code{mixed_symbolic_units}; if \code{x} is numeric, \code{values} should be a character vector the length of \code{x}.
+if \code{x} is of class \code{units}, \code{values} should be missing; if \code{x} is numeric, \code{values} should be a character vector the length of \code{x}.
+
+Arithmetic and comparison operators work element by element, also with an
+operand of class \code{units}. An element, \code{x[[i]]}, is an object of class
+\code{units}. Summaries are not available: convert the vector first to a
+single unit with \code{as_units}, which uses the unit of the first element.
 }
 \examples{
 a <- 1:4

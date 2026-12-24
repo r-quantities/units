@@ -35,19 +35,16 @@ test_that("mixed units work", {
    m0 <- mixed_units(as_units(m[1:3]))
    expect_identical(m[1:3], m0)
 
-   # Ops using by single unit: needs to be explicitly coerced to mixed_units:
-   expect_s3_class(m[1:3] * mixed_units(set_units(1, mm)), "mixed_units")
-   expect_s3_class(m[1:3] / mixed_units(set_units(1, mm)), "mixed_units")
-   expect_s3_class(m[1:3] + mixed_units(set_units(1, mm)), "mixed_units")
-   expect_s3_class(m[1:3] - mixed_units(set_units(1, mm)), "mixed_units")
-   expect_type(m[1:3] == mixed_units(set_units(1, mm)), "logical")
-   expect_type(m[1:3] != mixed_units(set_units(1, mm)), "logical")
-   expect_error(m[1:3] ^ mixed_units(set_units(1, mm)))
-
-   # FIXME: Ops.mixed_units and Ops.units must be the same method
-   # to avoid the warning and the error.
-   # We can discriminate by switchpatching.
-   expect_error(expect_warning(m[1:3] * set_units(1, mm)))
+   # Ops with a single unit, which may have either class
+   for (mm in list(set_units(1, mm), mixed_units(set_units(1, mm)))) {
+      expect_s3_class(m[1:3] * mm, "mixed_units")
+      expect_s3_class(mm / m[1:3], "mixed_units")
+      expect_s3_class(m[1:3] + mm, "mixed_units")
+      expect_s3_class(m[1:3] - mm, "mixed_units")
+      expect_type(m[1:3] == mm, "logical")
+      expect_type(m[1:3] != mm, "logical")
+      expect_error(m[1:3] ^ mm)
+   }
 
    expect_s3_class(units(m), "mixed_symbolic_units")
    expect_type(format(m), "character")
@@ -101,8 +98,8 @@ test_that("mixed_units() matches units made one by one", {
                 list(5, c("m", "ft", "m")),
                 list(c(1, NA, 3), "kg"))
   for (a in cases)
-    expect_identical(unclass(mixed_units(a[[1]], a[[2]])),
-                     mapply(set_units, a[[1]], a[[2]], mode = "standard", SIMPLIFY = FALSE))
+    expect_equal(as.list(mixed_units(a[[1]], a[[2]])),
+                 mapply(set_units, a[[1]], a[[2]], mode = "standard", SIMPLIFY = FALSE))
 })
 
 test_that("set_units() converts mixed units in order", {
@@ -134,4 +131,102 @@ test_that("mixed units print names above their formatted values", {
     names(x) <- labels
     expect_identical(trimws(capture.output(print(x, digits = 2))[-1]), "1.2 [m], 2 [s]")
   }
+})
+
+# element by element, with the operators of "units" objects
+elementwise <- function(a, b, op) {
+  n <- max(length(a), length(b))
+  out <- lapply(seq_len(n) - 1, function(i)
+    do.call(op, list(a[[i %% length(a) + 1]], b[[i %% length(b) + 1]])))
+  if (op %in% c("+", "-", "*", "/")) do.call(c, lapply(out, mixed_units))
+  else unlist(out)
+}
+
+test_that("mixed operations match those of each element", {
+  set.seed(42)
+  labels <- rep(c("m", "s", "kg", "L", "degC", "m/km"), 8)
+  x <- mixed_units(runif(48), labels)
+  y <- mixed_units(runif(48), rep(c("cm", "min", "g", "mL", "K", "%"), 8))
+  z <- mixed_units(runif(32), rep(c("m", "km/s", "1/kg", "mL"), each = 8))
+  for (op in c("+", "-", "==", "!=", "<", ">", "<=", ">="))
+    expect_equal(do.call(op, list(x, y)), elementwise(x, y, op))
+  x <- mixed_units(runif(32), rep(c("m", "s", "kg", "L"), 8))
+  for (op in c("*", "/")) for (b in list(z, 2, 2L, c(2, 3), set_units(3, mm))) {
+    expect_equal(do.call(op, list(x, b)), elementwise(x, b, op))
+    expect_equal(do.call(op, list(b, x)), elementwise(b, x, op))
+  }
+
+  missing <- mixed_units(c(NA_real_, NaN, Inf, 1, -Inf), "m")
+  for (op in c("+", "-", "*", "/", "==", "!="))
+    expect_equal(do.call(op, list(missing, missing)),
+                 elementwise(missing, missing, op))
+
+  x <- mixed_units(1:4, c("m", "s", "m", "s"))
+  expect_warning(x[1:3] * c(2, 3), "longer object")
+  expect_error(x + 1, "both operands")
+  expect_error(x * TRUE, "non-NA logical not supported")
+  expect_error(x + x[4:1], "convert")
+  expect_identical(x[FALSE] * 2, x[FALSE])
+  expect_true(is.na((x[c(1, NA, 3)] * 2)[[2]]))
+  expect_identical(-x, -1 * x)
+  names(x) <- letters[1:4]
+  expect_named(x * 2, letters[1:4])
+})
+
+test_that("mixed units with the same contents are identical", {
+  x <- mixed_units(1:4, c("m", "s", "m", "kg"))
+  expect_identical(mixed_units(2:1, c("s", "m")), x[2:1])
+  expect_identical(c(x[1:2], x[3:4]), x)
+  expect_identical(x * 2 / 2, x)
+  y <- set_units(x, c("cm", "min", "km", "g"))
+  expect_equal(set_units(y, c("m", "s", "m", "kg")), x)
+  y <- x
+  y[4] <- set_units(4, m)
+  expect_identical(attr(y, "units"), c("m", "s"))
+  expect_identical(mixed_units(1, "meter"), mixed_units(set_units(1, m)))
+  expect_identical(unserialize(serialize(x, NULL)), x)
+})
+
+test_that("mixed units behave as vectors", {
+  x <- mixed_units(c(a = 1, b = 2, c = 3), c("m", "s", "m"))
+  expect_identical(x[["b"]], set_units(2, s))
+  expect_identical(names(x[c("c", "a")]), c("c", "a"))
+  expect_identical(length(rep(x, 2)), 6L)
+  expect_identical(names(as.list(x)), names(x))
+  expect_identical(drop_units(x), c(a = 1, b = 2, c = 3))
+  expect_identical(drop_units(x[FALSE]), setNames(numeric(0), character(0)))
+  expect_false(is.numeric(x))
+  x[["b"]] <- set_units(5, kg)
+  expect_identical(x[["b"]], set_units(5, kg))
+  expect_error(x[[9]])
+  expect_length(split(x, c(1, 1, 2)), 2)
+  expect_output(str(x), "Mixed units")
+})
+
+test_that("summaries of mixed units are errors", {
+  x <- mixed_units(1:3, c("m", "s", "m"))
+  for (f in list(sum, max, range, mean, median, quantile, abs, cumsum, sort))
+    expect_error(f(x), "not available for mixed units")
+  expect_equal(sum(as_units(x[c(1, 3)])), set_units(4, m))
+})
+
+test_that("conversions of mixed units are checked", {
+  x <- mixed_units(1:4, "m")
+  expect_error(set_units(x, rep("cm", 8)))
+  expect_error(set_units(x, rep("cm", 3)))
+  expect_error(set_units(x, character()))
+  expect_error(set_units(x, "s"), "cannot convert m into s")
+  expect_equal(as.numeric(set_units(mixed_units(c(0, 32), c("degC", "degF")), "K")),
+               c(273.15, 273.15))
+  expect_error(mixed_units(1, "foo"), "Unknown unit")
+  expect_error(mixed_units(set_units(1, m), "cm"), "missing\\(values\\)")
+})
+
+test_that("vctrs and dplyr handle mixed units", {
+  skip_if_not_installed("dplyr")
+  x <- mixed_units(1:4, c("m", "s", "m", "kg"))
+  df <- dplyr::tibble(g = c(1, 1, 2, 2), x = x)
+  expect_identical(dplyr::filter(df, g == 2)$x, x[3:4])
+  expect_identical(dplyr::bind_rows(df[1:2, ], df[3:4, ])$x, x)
+  expect_identical(vctrs::vec_c(x[1], x[4]), x[c(1, 4)])
 })
