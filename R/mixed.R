@@ -55,11 +55,8 @@ mixed_units.numeric <- function(x, values, ...) {
 #' @param value character vector with the target units, or a single unit
 #' @export
 `units<-.mixed_units` <- function(x, value) {
-  if (is.null(value)) drop_units(x) else set_units(x, value)
-}
-
-#' @export
-set_units.mixed_units <- function(x, value, ..., mode = "standard") {
+  if (is.null(value))
+    return(drop_units(x))
   if (inherits(value, "units"))
     value <- units(value)
   if (inherits(value, "symbolic_units") || inherits(value, "mixed_symbolic_units"))
@@ -71,6 +68,13 @@ set_units.mixed_units <- function(x, value, ..., mode = "standard") {
   out <- ud_mixed_convert(x, value)
   names(out) <- names(x)
   out
+}
+
+# As with a single unit, so that other classes need to define only `units<-`
+#' @export
+set_units.mixed_units <- function(x, value, ..., mode = "standard") {
+  units(x) <- value
+  x
 }
 
 #' @export
@@ -340,6 +344,7 @@ format.mixed_units <- function(x, ...) {
 .cat_units_table <- function(x) {
   cat("Mixed units: ")
   if (!length(x)) return()
+  if (!length(attr(x, "units"))) return(cat("\n"))
   n <- tabulate(attr(x, "index"), length(attr(x, "units")))
   u <- format.symbolic_units(attr(x, "units"))
   cat(paste(u, " (", n, ")", sep = "", collapse = ", "), "\n")
