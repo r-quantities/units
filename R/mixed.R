@@ -1,7 +1,8 @@
 # A vector with one unit per element is stored like a factor: a numeric vector
-# with two attributes, `id` (the position of the unit of each element, or NA)
-# and `units` (the text of the distinct units). ud_mixed*() always return it in
-# the same form, so that two vectors with the same contents are identical.
+# with two attributes, `index` (the position of the unit of each element, or
+# NA) and `units` (the text of the distinct units). ud_mixed*() always return it
+# in the same form, so that two vectors with the same contents are identical.
+# The name `id` is not used because package 'errors' has an attribute with it.
 
 # constructor function:
 #' Create or convert to a vector with mixed units
@@ -109,7 +110,7 @@ as.list.mixed_symbolic_units <- function(x, ...) {
   lapply(unclass(x), function(text) if (!is.na(text)) ud_unit(text))
 }
 
-.mixed_text <- function(x) attr(x, "units")[attr(x, "id")]
+.mixed_text <- function(x) attr(x, "units")[attr(x, "index")]
 
 #' @export
 as.character.mixed_symbolic_units <- function(x, ...) {
@@ -154,7 +155,7 @@ drop_units.mixed_units <- function(x) {
 
 # The position of the unit of each element, with names only if `i` needs them
 .mixed_id <- function(x, i) {
-  id <- attr(x, "id")
+  id <- attr(x, "index")
   if (is.character(i)) setNames(id, names(x)) else id
 }
 
@@ -172,14 +173,25 @@ drop_units.mixed_units <- function(x) {
   if (is.na(id)) value else .as.units(value, ud_unit(attr(x, "units")[[id]]))
 }
 
+# Classes that extend this one, such as quantities, have more than units. They
+# would lose it if another argument selects the method, so theirs is called.
+.is_extended <- function(x) {
+  inherits(x, "mixed_units") && class(x)[1L] != "mixed_units"
+}
+
 #' @export
 `[<-.mixed_units` <- function(x, i, ..., value) {
   value <- .as_mixed(value)
   if (missing(i)) i <- seq_along(x)
+  if (.is_extended(value[0]) && !.is_extended(x)) {
+    x <- c(value[0], x)
+    x[i] <- value
+    return(x)
+  }
   values <- drop_units(x)
   id <- .mixed_id(x, i)
   values[i] <- as.numeric(value)
-  id[i] <- attr(value, "id") + length(attr(x, "units"))
+  id[i] <- attr(value, "index") + length(attr(x, "units"))
   .mixed_from_id(values, id, c(attr(x, "units"), attr(value, "units")))
 }
 
@@ -212,24 +224,29 @@ drop_units.mixed_units <- function(x) {
 #' @export
 c.mixed_units <- function(...) {
   args <- lapply(list(...), function(x) if (is.null(x)) x else .as_mixed(x))
+  if (!.is_extended(args[[1L]])) {
+    empty <- lapply(unname(Filter(.is_extended, args)), `[`, 0)
+    if (length(empty) && .is_extended(empty[[1L]]))
+      return(do.call(c, c(empty[1L], args)))
+  }
   args <- args[lengths(args) > 0]
   units <- lapply(unname(args), attr, "units")
   before <- cumsum(c(0L, lengths(units)))[seq_along(args)]
-  id <- Map(function(x, k) attr(x, "id") + k, unname(args), before)
+  id <- Map(function(x, k) attr(x, "index") + k, unname(args), before)
   .mixed_from_id(do.call(c, c(list(numeric(0)), lapply(args, drop_units))),
                  unlist(id), as.character(unlist(units)))
 }
 
 #' @export
 rep.mixed_units <- function(x, ...) {
-  .mixed_from_id(rep(drop_units(x), ...), rep(attr(x, "id"), ...),
+  .mixed_from_id(rep(drop_units(x), ...), rep(attr(x, "index"), ...),
                  attr(x, "units"))
 }
 
 #' @export
 as.list.mixed_units <- function(x, ...) {
   values <- as.numeric(x)
-  id <- attr(x, "id")
+  id <- attr(x, "index")
   units <- lapply(attr(x, "units"), ud_unit)
   out <- lapply(seq_along(x), function(i)
     if (is.na(id[i])) values[i] else .as.units(values[i], units[[id[i]]]))
@@ -242,7 +259,7 @@ duplicated.mixed_units <- function(x, incomparables = FALSE, ...) {
   values <- as.numeric(x)
   out <- logical(length(x))
   # Among those with the same unit, or without it
-  for (i in split(seq_along(x), factor(attr(x, "id"), exclude = NULL)))
+  for (i in split(seq_along(x), factor(attr(x, "index"), exclude = NULL)))
     out[i] <- duplicated(values[i], ...)
   out
 }
@@ -323,7 +340,7 @@ format.mixed_units <- function(x, ...) {
 .cat_units_table <- function(x) {
   cat("Mixed units: ")
   if (!length(x)) return()
-  n <- tabulate(attr(x, "id"), length(attr(x, "units")))
+  n <- tabulate(attr(x, "index"), length(attr(x, "units")))
   u <- format.symbolic_units(attr(x, "units"))
   cat(paste(u, " (", n, ")", sep = "", collapse = ", "), "\n")
 }

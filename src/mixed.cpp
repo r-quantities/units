@@ -46,7 +46,7 @@ std::vector<Unit> units_from(const CharacterVector& x, bool symbols = false) {
 Operand operand(const NumericVector& x, R_xlen_t n) {
   if (!x.inherits("mixed_units"))
     return {recycled(x, n), IntegerVector(n, 1), {units::units_of(x)}};
-  const RObject units = x.attr("units"), id = x.attr("id");
+  const RObject units = x.attr("units"), id = x.attr("index");
   if (!is<CharacterVector>(units) || !is<IntegerVector>(id) ||
       as<IntegerVector>(id).size() != x.size())
     stop("this object with mixed units is not valid");
@@ -73,7 +73,7 @@ NumericVector mixed(NumericVector values, IntegerVector ids,
     if (ids[i] == NA_INTEGER)
       values[i] = NA_REAL;
   values.attr("units") = text;
-  values.attr("id") = ids;
+  values.attr("index") = ids;
   values.attr("class") = "mixed_units";
   return values;
 }
