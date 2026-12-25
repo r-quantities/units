@@ -271,13 +271,37 @@ operations <- operations[order(match(operations$section, operations$section),
 
 # The values and the text of the units, without how they are stored
 contents <- function(x) {
-  if (inherits(x, "mixed_units"))
-    return(list(as.numeric(drop_units(x)), as.character(units(x))))
+  if (inherits(x, c("symbolic_units", "mixed_symbolic_units")))
+    return(unit_text(x))
   if (inherits(x, "units"))
-    return(list(as.numeric(x), as.character(units(x))))
+    return(list(as.numeric(x), unit_text(units(x))))
+  # A list of values with units is the same as a vector with mixed units
+  if (inherits(x, "mixed_units") || is_list_of_units(x))
+    return(list(as.numeric(unlist(lapply(x, as.numeric))),
+                unit_text(unlist(lapply(x, function(e)
+                  as.character(units(e)))))))
   if (is.data.frame(x) || is.list(x) && !is.object(x))
     return(lapply(unname(as.list(x)), contents))
   if (is.numeric(x)) as.numeric(x) else if (is.atomic(x)) as.vector(x)
+}
+
+is_list_of_units <- function(x)
+  is.list(x) && !is.object(x) && length(x) > 0 && all(lengths(x) == 1) &&
+    all(vapply(x, inherits, NA, "units"))
+
+# Marks the text of units, to tell it from any other text
+unit_text <- function(x) structure(list(as.character(x)), class = "unit_text")
+
+# Writes the text of the units as the loaded version does: mile and mi are the
+# same unit. A text that cannot be read does not change.
+rewrite_units <- function(x) {
+  if (inherits(x, "unit_text")) {
+    text <- unique(x[[1]])
+    new <- vapply(text, function(e) tryCatch(
+      as.character(units(as_units(e))), error = function(e2) e), "")
+    return(unname(new[match(x[[1]], text)]))
+  }
+  if (is.list(x) && !is.object(x)) lapply(x, rewrite_units) else x
 }
 
 quietly <- function(expr) suppressWarnings(suppressMessages(expr))
@@ -385,8 +409,11 @@ measure <- function(refs, runs, only) {
   both <- processes(libraries)
   checks <- parallel::clusterCall(both$cluster, function(chosen)
     lapply(chosen, try_operation, time = FALSE), chosen)
-  parallel::stopCluster(both$cluster)
   values <- lapply(checks, lapply, `[[`, "value")
+  # The new version reads the units of both
+  values <- parallel::clusterCall(both$cluster[2], function(values)
+    quietly(lapply(values, lapply, rewrite_units)), values)[[1]]
+  parallel::stopCluster(both$cluster)
   memory <- lapply(checks, vapply, `[[`, 0, "memory")
 
   # The speed of the computer changes in some seconds, so each operation is
@@ -413,8 +440,9 @@ measure <- function(refs, runs, only) {
 processes <- function(libraries, reverse = FALSE) {
   cluster <- parallel::makePSOCKcluster(2)
   parallel::clusterExport(cluster, c(
-    "sizes", "setup", "operations", "contents", "quietly", "allocated", "start",
-    "try_operation"), globalenv())
+    "sizes", "setup", "operations", "contents", "is_list_of_units", "unit_text",
+    "rewrite_units", "quietly", "allocated", "start", "try_operation"),
+    globalenv())
   seconds <- numeric(2)
   for (version in if (reverse) 2:1 else 1:2)
     seconds[version] <- parallel::clusterCall(
