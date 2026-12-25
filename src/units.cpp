@@ -83,6 +83,15 @@ List ud_parts(RObject x) {
 
 // ---- Algebra ----
 
+/// An operand in another unit. Classes that extend units may have more to
+/// convert than the numbers, such as uncertainties: their method does it.
+static RObject operand(const RObject& x, const udu::Converter& c, Unit to) {
+  if (c.is_identity() || Rf_xlength(x.attr("class")) == 1)
+    return units::convert(x, c);
+  const Function set = Environment::base_env()["units<-"];
+  return set(x, key(to));
+}
+
 /// What is needed to compute `e1 op e2`: both operands, converted, and the
 /// unit of the result (null for comparisons).
 // [[Rcpp::export(rng=false)]]
@@ -101,7 +110,11 @@ List ud_ops(RObject e1, RObject e2, std::string op, bool simplify) {
   RObject unit;
   if (c.unit)
     unit = key(c.unit);
-  return List::create(units::convert(e1, c.left), units::convert(e2, c.right),
+  // If a unit has its own zero and the other does not, the latter is converted
+  // as a difference: degC + K.
+  const bool absolute = !c.unit || b.kind() != udu::Kind::linear;
+  return List::create(operand(e1, c.left, b.difference()),
+                      operand(e2, c.right, absolute ? a : a.difference()),
                       unit);
 }
 
