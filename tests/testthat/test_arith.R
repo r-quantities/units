@@ -216,6 +216,12 @@ test_that("%*% work", {
   mat = set_units(matrix(1:5, 1), m)
   expect_equal(mat %*% t(mat), set_units(matrix(55), m^2))
   expect_equal(t(mat) %*% mat, set_units(t(unclass(mat)) %*% unclass(mat), m^2))
+
+  # with a unit with its own zero, the result is a difference
+  x <- set_units(c(10, 20), degC)
+  expect_warning(y <- c(0.5, 0.5) %*% x, "use set_units")
+  expect_equal(units(y), units(set_units(1, delta_degC)))
+  expect_warning(set_units(c(0.5, 0.5), 1) %*% x, "use set_units")
 })
 
 test_that("The order of multiplication for basic units is commutative", {
@@ -281,16 +287,13 @@ test_that("units with their own zero follow the rules of points and differences"
   expect_silent(2 * d)
   expect_silent(2 * set_units(1, m))
 
-  # also for a number with units, in products of matrices and in mixed units
+  # also for a number with units and in mixed units
   for (n in list(2, set_units(2, 1), set_units(2, "%"), set_units(2, mol/mol))) {
     expect_warning(n * x, "use set_units")
     expect_warning(x * n, "use set_units")
     expect_warning(x / n, "use set_units")
     expect_silent(n * d)
   }
-  expect_warning(y <- c(0.5, 0.5) %*% x, "use set_units")
-  expect_equal(units(y), units(d))
-  expect_warning(set_units(c(0.5, 0.5), 1) %*% x, "use set_units")
   m <- c(set_units(1, m), set_units(1, degC), allow_mixed = TRUE)
   for (n in list(2, set_units(2, 1))) {
     expect_warning(y <- m * n, "use set_units")
