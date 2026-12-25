@@ -84,7 +84,29 @@ as_units.mixed_units <- function(x, ...) {
 
 #' @export
 units.mixed_units <- function(x) {
-  structure(.mixed_text(x), class = "mixed_symbolic_units")
+  structure(setNames(.mixed_text(x), names(x)), class = "mixed_symbolic_units")
+}
+
+#' @export
+`[.mixed_symbolic_units` <- function(x, i) {
+  structure(unclass(x)[i], class = "mixed_symbolic_units")
+}
+
+# The unit of one element, or NULL if it is a missing value without a unit
+#' @export
+`[[.mixed_symbolic_units` <- function(x, i, ...) {
+  text <- .subset2(x, i)
+  if (!is.na(text)) ud_unit(text)
+}
+
+#' @export
+`$.mixed_symbolic_units` <- function(x, name) {
+  if (name %in% names(x)) x[[name]]
+}
+
+#' @export
+as.list.mixed_symbolic_units <- function(x, ...) {
+  lapply(unclass(x), function(text) if (!is.na(text)) ud_unit(text))
 }
 
 .mixed_text <- function(x) attr(x, "units")[attr(x, "id")]

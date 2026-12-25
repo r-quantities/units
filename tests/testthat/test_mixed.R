@@ -304,3 +304,23 @@ test_that("elements of mixed units are read and changed with $", {
   expect_identical(x[["z"]], set_units(1, "s"))
   expect_error(x$y <- NULL)
 })
+
+test_that("each of the units of a vector with mixed units is a unit", {
+  x <- mixed_units(c(a = 1, b = 2, c = 3), c("m/s", "kg", "m/s"))
+  x["d"] <- NA
+  u <- units(x)
+  speed <- units(set_units(1, "m/s"))
+  expect_identical(names(u), names(x))
+  expect_identical(u[[1]], speed)
+  expect_identical(u[["c"]], speed)
+  expect_identical(u$a, speed)
+  expect_identical(u$a$denominator, "s")
+  expect_null(u$z)
+  expect_null(u[["d"]])
+  expect_error(u[["z"]], "subscript out of bounds")
+  expect_identical(u[2:3], units(x[2:3]))
+  expect_identical(u["b"], units(x["b"]))
+  expect_identical(as.list(u), lapply(x, function(e) if (!is.na(e)) units(e)))
+  expect_identical(set_units(x[1:3], u[1:3]), x[1:3])
+  expect_identical(units(unname(x))[[2]], units(set_units(1, "kg")))
+})

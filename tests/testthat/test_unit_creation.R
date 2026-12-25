@@ -202,7 +202,7 @@ test_that("units are shown with symbols or with names", {
   expect_output(print(units(name)), "km/h", fixed = TRUE)
   expect_identical(format(mixed), c("1 [kg]", "2 [fortnight]", "3 [dBm]"))
   # as an object from another version
-  attr(name, "units")[] <- "kilometer/hour"
+  attr(name, "units") <- structure("kilometer/hour", class = "symbolic_units")
   expect_identical(format(name), "1 [km/h]")
 
   units_options(unit_style = "names")

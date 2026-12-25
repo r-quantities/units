@@ -123,6 +123,22 @@ test_that("the numerator and the denominator can be changed", {
   u[[1]] <- NULL
   expect_identical(u, unitless)
 
+  u <- units(as_units("kg*m/s^2"))
+  u[1] <- "g"
+  expect_identical(u, units(as_units("g/s^2")))
+  u["denominator"] <- list(c("h", "L"))
+  expect_identical(u, units(as_units("g/(h*L)")))
+  u[1:2] <- u[2:1]
+  expect_identical(u, units(as_units("h*L/g")))
+  u[2] <- NULL
+  expect_identical(u, units(as_units("h*L")))
+  u[] <- list("m", "s")
+  expect_identical(u, units(as_units("m/s")))
+  u$denominator <- ""
+  expect_identical(u, units(as_units("m")))
+  u[1] <- ""
+  expect_identical(u, unitless)
+
   x <- set_units(1, "km")
   u <- units(x)
   u$numerator <- "m"
@@ -132,5 +148,8 @@ test_that("the numerator and the denominator can be changed", {
   expect_error(u$numerator <- "zzfoo", "Unknown unit")
   expect_error(u$foo <- "m", "only the numerator and the denominator")
   expect_error(u[[3]] <- "m", "only the numerator and the denominator")
+  expect_error(u["foo"] <- "m", "only the numerator and the denominator")
+  expect_error(u[3] <- "m", "only the numerator and the denominator")
+  expect_error(u[1] <- "zzfoo", "Unknown unit")
   expect_identical(u, units(as_units("m")))
 })

@@ -50,6 +50,11 @@ print.symbolic_units <- function(x, ...) {
 # by name or by position.
 .parts <- function(x) ud_parts(if (is.list(x)) ud_unit(x) else x)
 
+# An empty text is the same as nothing.
+.from_parts <- function(parts) {
+  ud_unit(lapply(parts, function(x) x[!x %in% ""]), TRUE)
+}
+
 #' @export
 `$.symbolic_units` <- function(x, name) {
   .parts(x)[[name]]
@@ -71,7 +76,17 @@ print.symbolic_units <- function(x, ...) {
   if (!i %in% c(names(parts), seq_along(parts)))
     stop("only the numerator and the denominator of a unit can be changed")
   parts[[i]] <- as.character(value)
-  ud_unit(parts, TRUE)
+  .from_parts(parts)
+}
+
+#' @export
+`[<-.symbolic_units` <- function(x, i, value) {
+  parts <- .parts(x)
+  fields <- names(parts)
+  parts[i] <- if (is.null(value)) list(NULL) else value
+  if (!identical(names(parts), fields))
+    stop("only the numerator and the denominator of a unit can be changed")
+  .from_parts(lapply(parts, as.character))
 }
 
 #' @export
