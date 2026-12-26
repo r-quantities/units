@@ -2,8 +2,11 @@
 
 The package no longer depends on the udunits2 system library. It includes
 udu++ 0.1.0, a new C++20 library, with a database derived from the one of
-udunits2. Most operations are several times faster, those with mixed units
-around 20 times or more, and mixed units take around 100 times less memory.
+udunits2. Creating, converting and operating with units is several times faster,
+and more than 15 times for large vectors with mixed units, which take around 100
+times less memory. Summaries and selections of vectors take about the same time
+as before, and a few operations with mixed units, such as `as.list()`, are
+slower.
 
 ## Breaking changes
 
