@@ -1,87 +1,133 @@
-.startup_msg <- function(warn = FALSE) {
-  paste("udunits database from" , default_units_xml(warn))
+# paths of the databases in use, with "" for the built-in one
+.database <- new.env(parent = emptyenv())
+.database$path <- ""
+
+.startup_msg <- function() {
+  path <- .database$path
+  path[!nzchar(path)] <- "built-in"
+  paste0("units database: ", paste(path, collapse = " + "),
+         " (udu++ ", ud_version(), ")")
 }
 
-default_units_xml <- function(warn = FALSE) {
-  paths = c(
-    Sys.getenv("UDUNITS2_XML_PATH"),
-    "/usr/local/share/udunits/udunits2.xml",
-    "/usr/share/xml/udunits/udunits2.xml",
-    "/usr/share/udunits/udunits2.xml")
+.default_database <- function() {
+  path <- Sys.getenv("UNITS_DB_PATH")
+  if (nzchar(path)) return(path)
+  path <- Sys.getenv("UDUNITS2_XML_PATH")
+  if (nzchar(path))
+    .Deprecated(msg = paste("The environment variable UDUNITS2_XML_PATH is",
+                            "deprecated.\nUse UNITS_DB_PATH instead."))
+  path
+}
 
-  fallback = system.file("share/udunits/udunits2.xml", package="units")
-
-  w = which(file.exists(paths))
-  if (length(w) > 1 && warn)
-    warning(paste("multiple udunits databases present:\n - "),
-            paste(paths[w], collapse = "\n - "), call.=FALSE)
-  p = if (length(w) == 0) fallback else paths[w[1]]
-
-  if (!file.exists(p))
-    stop("Failed to identify udunits database: units will not work properly.",
-         "\nPlease set the UDUNITS2_XML_PATH environment variable before ",
-         "attempting to read the units database")
-  p
+# A wrong path in the environment must not prevent the package from loading
+.load_default_database <- function() {
+  tryCatch(load_units_db(), error = function(e) {
+    warning(conditionMessage(e), "\nUsing the built-in units database ",
+            "instead; check the environment variable ",
+            if (nzchar(Sys.getenv("UNITS_DB_PATH"))) "UNITS_DB_PATH"
+            else "UDUNITS2_XML_PATH", call. = FALSE)
+    load_units_db("")
+  })
 }
 
 #' Load a unit system
 #'
-#' Load an XML database containing a unit system compatible with UDUNITS2.
+#' Load a file with a database of units, instead of the one built in the package
+#' or on top of the one in use.
 #'
-#' A unit system comprises a root \code{<unit-system>} and a number of children
-#' defining prefixes (\code{<prefix>}) or units (\code{<unit>}).
-#' See the contents of
+#' Two formats are accepted: the XML of UDUNITS-2, and the one of the built-in
+#' database, which is a subset of YAML with a list of prefixes and a list of
+#' units (see examples).
 #'
-#' \code{system.file("share/udunits", package="units")}
+#' The package includes a copy of the built-in database, in
+#' \code{system.file("share/units.yaml", package = "units")}, to be used as a
+#' starting point: copy it somewhere else, modify it and load it. Changes in the
+#' original file have no effect on the built-in database.
 #'
-#' for examples.
+#' \code{load_units_xml} is deprecated: use \code{load_units_db}, which reads the
+#' same files.
 #'
-#' @param path a path to a valid unit system in XML format.
+#' @param path a path to a file with a database, or \code{""} for the built-in
+#' one. By default, the value of the environment variable \code{UNITS_DB_PATH}
+#' or, if it is not set, of \code{UDUNITS2_XML_PATH} (deprecated). If none is
+#' set, the built-in database.
+#'
+#' @param add logical; if \code{TRUE}, the units and prefixes of the file are
+#' added to the ones in use, and those defined with \code{\link{install_unit}}
+#' are kept. Otherwise, they replace them all.
+#'
+#' @section Adding units:
+#' With \code{add = TRUE}, what can be read already keeps its meaning, prefixed
+#' units such as \code{km} included:
+#' \itemize{
+#'   \item If the file defines it again with the same meaning, whatever the
+#'     definition, nothing changes. New names and symbols are added.
+#'   \item If the file gives it another meaning, it is an error and nothing is
+#'     loaded, unless the definition of the unit includes the line
+#'     \code{override: yes}. Then, the units defined in terms of it follow the
+#'     change. Prefixes cannot be redefined.
+#' }
+#' These are the rules of \code{\link{install_unit}} too.
+#'
+#' @section Database at startup:
+#' The default value of \code{path} is also what the package loads at startup,
+#' so that the environment variables can be set in \file{.Renviron} to always use
+#' another database. If the file cannot be read, there is a warning and the
+#' built-in database is used.
 #'
 #' @examples
 #' # load a new unit system
-#' load_units_xml(system.file("share/udunits/udunits2-base.xml", package="units"))
-#' \dontrun{
-#' set_units(1, rad) # doesn'twork
-#' }
+#' path <- tempfile(fileext = ".yaml")
+#' writeLines("format: 1
+#' prefixes:
+#'   - names: kilo
+#'     symbols: k
+#'     value: 1e3
+#' units:
+#'   - names: [meter, metre]
+#'     symbols: m
+#'     base: length
+#'   - names: foot|feet
+#'     symbols: ft
+#'     def: 0.3048 m
+#' ", path)
+#' load_units_db(path)
+#' set_units(set_units(1, km), ft)
+#' try(set_units(1, rad)) # does not exist
 #'
 #' # reload the default unit system
-#' load_units_xml()
+#' load_units_db()
 #' set_units(1, rad) # works again
 #'
+#' # add some units to it
+#' writeLines("format: 1
+#' units:
+#'   - names: smoot
+#'     def: 1.702 m
+#'   - symbols: gal    # it was cm/s^2
+#'     def: 1 gallon
+#'     override: yes
+#' ", path)
+#' load_units_db(path, add = TRUE)
+#' set_units(set_units(1, smoot), cm)
+#' set_units(set_units(1, gal), L)
+#' load_units_db()
+#'
 #' @export
-load_units_xml <- function(path = default_units_xml()) {
-  if (.Platform$OS.type == "windows")
-    path <- shortPathName(path)
-  ud_init(path)
+load_units_db <- function(path = .default_database(), add = FALSE) {
+  stopifnot(is.logical(add), length(add) == 1, !is.na(add))
+  if (add && (missing(path) || !nzchar(path)))
+    stop("a path is needed to add units")
+  # for the message, in case the working directory changes
+  if (nzchar(path)) path <- normalizePath(path, mustWork = FALSE)
+  ud_load(path, add)
+  .database$path <- if (add) unique(c(.database$path, path)) else path
+  invisible(NULL)
 }
 
-.read_ud_db <- function(path = default_units_xml(), type) {
-  if (! requireNamespace("xml2", quietly = TRUE))
-    stop("package 'xml2' is required for this functionality", call.=FALSE)
-
-  db <- xml2::read_xml(path)
-
-  # resolve imports
-  imports <- xml2::xml_find_all(db, "import")
-  files <- sapply(imports, xml2::xml_text)
-  for (i in files) {
-    import <- xml2::read_xml(file.path(dirname(path), i))
-    for (child in xml2::xml_children(import)) {
-      source <- gsub("udunits2-|\\.xml", "", i)
-      source <- paste0("<doc><source>", source, "</source></doc>")
-      source <- xml2::xml_child(xml2::read_xml(source))
-      xml2::xml_add_child(child, source)
-      xml2::xml_add_child(db, child)
-    }
-  }
-  xml2::xml_remove(imports)
-
-  # filter by type
-  if (!missing(type)) {
-    children <- xml2::xml_children(db)
-    xml2::xml_remove(children[xml2::xml_name(children) != type])
-  }
-
-  db
+#' @rdname load_units_db
+#' @export
+load_units_xml <- function(path = .default_database()) {
+  .Deprecated("load_units_db")
+  load_units_db(path)
 }

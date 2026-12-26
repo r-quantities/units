@@ -1,3 +1,104 @@
+# version 1.99-0
+
+The package no longer depends on the udunits2 system library. It includes
+udu++ 0.1.0, a new C++20 library, with a database derived from the one of
+udunits2. Creating, converting and operating with units is several times faster,
+and more than 15 times for large vectors with mixed units, which take around 100
+times less memory. Summaries and selections of vectors take about the same time
+as before, and a few operations with mixed units, such as `as.list()`, are
+slower.
+
+## Breaking changes
+
+* The product of a number and a unit with its own zero is a difference:
+  `20 * as_units("degC")` gives `delta_degC`, with a warning, also if the number
+  has units (`1`, `%`). Use `set_units(20, degC)`. Likewise, the subtraction of
+  two temperatures in Celsius, and `diff()`, give `delta_degC`; their sum,
+  `sum()` and `cumsum()` are errors. Dates and levels (`dBm`) follow the same
+  rules.
+
+* Levels cannot be multiplied or divided, and the logarithm of a level is an
+  error: add a gain in decibels, or convert to the quantity.
+
+* `convert_to_base()` gives `ln(re 1)` for gains, such as `dB`, instead of a
+  ratio. Use `set_units(x, 1)` for the ratio.
+
+* The built-in database is always the default one. Previously, the one of the
+  system was used if there was any. Set `UNITS_DB_PATH` to use another.
+
+* Some units of the built-in database have another value. The constants are
+  those of the current SI (`eV`, `u`, `e`), and other units have an exact
+  definition instead of a rounded value (`gallon`, `parsec`, `light_year`).
+  `acre` and other units of land use the international foot. `nmi` is a nautical
+  mile and not a nano-mile, and levels such as `dBV` are those of the square:
+  100 V^2 are 20 dBV, and V cannot be converted to them. All the differences are
+  in <https://r-quantities.github.io/udupp/>.
+
+* Units whose product is a number, such as `s` and `Hz`, are not convertible.
+
+* `log(x, base)` had a wrong unit for bases other than 2, 10 and e.
+
+* Units are printed in a canonical order (alphabetical), and all names with a
+  symbol are replaced by it: `inch` is `in`, `kilometer` is `km`. Symbols are
+  kept as they are written: `l` is not changed to `L`. Different
+  units with the same dimension are not mixed up: `becquerel` is `Bq`, not `Hz`.
+
+* `units(x)` is the text of the unit, with class `symbolic_units`, instead of a
+  list. `$numerator` and `$denominator` still work, also as `[[1]]` and `[[2]]`,
+  and can be changed. `units(x)[1:2]` is a list with both. However, it is not a
+  list anymore for functions such as `names()`, `length()` or `lapply()`.
+  Objects saved by previous versions are read.
+
+* `mixed_units` objects are numeric vectors with attributes instead of lists of
+  `units` objects. `x[[i]]` and `x$name` still give a `units` object. Summaries
+  are errors.
+
+* With `check_is_valid = FALSE`, units that are not known can be printed, but
+  they cannot be operated until they are defined.
+
+* `B` is always available, so the option `define_bel` is defunct.
+
+* The option `auto_convert_names_to_symbols` is defunct: units are always kept
+  with symbols. See the new option `unit_style` to show names.
+
+* A symbol installed with `install_unit()` cannot be redefined in terms of
+  itself, and symbols and names are the same thing, so that removing one removes
+  the other.
+
+## New features
+
+* Any rational power: `sqrt(set_units(4, m))` is `2 [m^(1/2)]`.
+
+* Operators accept any combination of `units` and `mixed_units` objects.
+
+* `units_options(unit_style = "names")` prints and plots units with names
+  (`kilometer/hour`) instead of symbols (`km/h`), however they were written;
+  #215.
+
+* `load_units_db()` loads databases in a subset of YAML or in the XML of
+  udunits2, and the environment variable `UNITS_DB_PATH` sets the one loaded at
+  startup. If that file cannot be read, there is a warning and the built-in
+  database is used. `load_units_xml()` is deprecated in favour of
+  `load_units_db()`, and `UDUNITS2_XML_PATH` in favour of `UNITS_DB_PATH`.
+  With `add = TRUE`, the units of the file are added to the ones in use.
+  A copy of the built-in database, to be modified, is in
+  `system.file("share/units.yaml", package = "units")`.
+
+* `valid_units()` and `valid_prefixes()` replace `valid_udunits()` and
+  `valid_udunits_prefixes()`, which are deprecated. They include the units
+  defined by the user and do not need `xml2`. The column `source_xml` is now
+  `category`, and there is a new column `file`.
+
+* New units and symbols: `Wh` and `Ah` (`kWh`, `mAh`), `Da`, `Np`, `M`, `pc`,
+  `ly`, `P`, `dyn`, `G` and `Mx`, and the prefixes `quetta`, `ronna`, `ronto`
+  and `quecto`.
+
+* Unknown units are reported with a suggestion.
+
+* Conversions do not accumulate rounding errors in the factor, so that
+  `set_units(3.6, km/h) == set_units(1, m/s)`, and they keep `dimnames` and
+  other attributes.
+
 # version 1.1-2
 
 * Fix error in `cbind()`/`rbind()` methods with R-devel, where

@@ -11,8 +11,8 @@ Support for measurement units in R vectors, matrices
 and arrays: automatic propagation, conversion, derivation
 and simplification of units; raising errors in case of unit
 incompatibility. Compatible with the POSIXct, Date and difftime 
-classes. Uses the UNIDATA udunits library and unit database for 
-unit compatibility checking and conversion.
+classes. Includes the udu++ library, with a unit database derived from the one
+of UNIDATA udunits, for unit compatibility checking and conversion.
 
 ### Documentation
 
@@ -29,7 +29,10 @@ derives from this manuscript and is kept up to date with the package development
 - Blog posts: [first](https://r-spatial.org/r/2016/06/10/units.html),
   [second](https://r-spatial.org/r/2016/08/16/units2.html),
   [third](https://r-spatial.org/r/2016/09/29/plot_units.html).
-- The UNIDATA [udunits2](https://github.com/Unidata/UDUNITS-2) library at GitHub.
+- The [udu++](https://github.com/r-quantities/udupp) library, included in this
+  package.
+- The UNIDATA [udunits2](https://github.com/Unidata/UDUNITS-2) library at GitHub,
+  the source of the database of units.
 
 ### What it does
 
@@ -71,28 +74,4 @@ The installation of the development version from GitHub requires, e.g., the `rem
 remotes::install_github("r-quantities/units")
 ```
 
-If the installation fails due to a missing udunits2 system library, either install it e.g. on Ubuntu or Debian by
-
-```
-sudo apt-get install libudunits2-dev
-```
-on Fedora or RHEL/CentOS with
-```
-sudo dnf install udunits2-devel
-```
-or on MacOS with
-```
-brew install udunits
-```
-or equivalent in your distribution. Alternatively, install it from the sources by downloading the latest version from [UDUNITS downloads](https://downloads.unidata.ucar.edu/udunits/), and executing the following commands in the download directory:
-
-```
-tar zxf udunits-<version>.tar.gz
-cd ./udunits-<version>/
-./configure
-make
-sudo make install
-sudo ldconfig
-```
-
-Then, retry the installation of `units`.
+The package has no system dependencies: it only needs a C++20 compiler, such as GCC 10 or later.

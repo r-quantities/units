@@ -32,37 +32,30 @@ defined between such symbols/names and existing ones (see details and examples).
 \details{
 At least one symbol or name is expected, but multiple symbols and/or names
 can be installed (and thus mapped to the same unit) or removed at the same
-time. If \code{def} resolves to a unit that already has a symbol (resp.
-name), the new symbols (resp. names) are installed as aliases: they can be
-used as input, but the unit keeps its own symbol (resp. name) for output.
-Otherwise, the first symbol and the first name become those of the unit.
+time. Symbols and names are read in the same way, with any prefix. The
+differences are that names are also found in any other letter case, and that
+the first symbol is used for output (see \code{\link{units_options}}).
 
-An installation either succeeds as a whole or leaves the system unchanged:
-if any symbol or name is already read as a different unit, nothing is
-installed. Note that UDUNITS-2 reads an identifier by name (regardless of
-case), then by symbol, and then by removing a prefix, so a new symbol or
-name also collides with names or symbols of the other kind, with prefixed
-units (e.g., \code{"km"}), and, for names, with symbols that differ only in
-case (e.g., a name \code{"KG"} would shadow \code{"kg"}). Removing a symbol
-or name only undoes what \code{install_unit} did for it; symbols and names
-from the units database, or from anywhere else, are left untouched with a
-warning.
+An installation either succeeds as a whole or leaves the system unchanged: if
+any symbol or name is already read as a different unit, nothing is installed.
+The same goes for prefixed units (e.g., \code{"km"}). A symbol or name may end
+in digits (e.g., \code{"CO2"}) unless what comes before them is a unit, because
+it would be read as a power. Removing a symbol or name only undoes what
+\code{install_unit} did for it; those from the units database are left
+untouched with a warning. A unit cannot be removed while others are defined in
+terms of it.
 
 To redefine a symbol or name from the database on purpose, use
-\code{override = TRUE}: the database mappings that give it another meaning
-are set aside (and reported with a message), and \code{remove_unit} puts
-them back. The new meaning also applies to prefixed forms (e.g., redefining
-\code{"gal"} redefines \code{"kgal"}), and to existing \code{units} objects
-that use the identifier, so it is best done at the start of a session.
-Identifiers installed by \code{install_unit} cannot be overridden, but must
-be removed first, and other identifiers that a new name would shadow are
-still refused. As names are matched regardless of case, overriding a symbol
-also sets aside a database name spelled the same in any letter case (e.g.,
-overriding the symbol \code{"gal"} makes \code{"Gal"} unavailable until it
-is removed); override the name instead to redefine every spelling.
+\code{override = TRUE}; \code{remove_unit} puts the original back. The new
+meaning also applies to prefixed forms (e.g., redefining \code{"gal"}
+redefines \code{"kgal"}), to the units of the database defined in terms of it,
+and to existing \code{units} objects that use the identifier, so it is best
+done at the start of a session. A unit installed by
+\code{install_unit} can be redefined in the same way, and then the previous
+definition is forgotten: \code{remove_unit} always goes back to the database.
 
 The \code{def} argument enables arbitrary relationships with existing
-units using UDUNITS-2 syntax:
+units using the syntax explained in \code{\link{as_units}}:
 \tabular{llll}{
   \strong{String Type} \tab \strong{Using Names} \tab \strong{Using Symbols}
     \tab \strong{Comment}\cr
@@ -73,15 +66,15 @@ units using UDUNITS-2 syntax:
   Quotient \tab meter per second \tab m/s \tab \cr
   Scaled \tab 60 second \tab 60 s \tab \cr
   Prefixed \tab kilometer \tab km \tab \cr
-  Offset \tab kelvin from 273.15 \tab K @ 273.15 \tab
+  Offset \tab kelvin @ 273.15 \tab K @ 273.15 \tab
     lower precedence than multiplying or dividing\cr
   Logarithmic \tab lg(re milliwatt) \tab lg(re mW) \tab
     "lg" is base 10, "ln" is base e, and "lb" is base 2\cr
   Grouped \tab (5 meter)/(30 second) \tab (5 m)/(30 s) \tab
 }
 The above may be combined, e.g., \code{"0.1 lg(re m/(5 s)^2) @ 50"}.
-You may also look at the \code{<def>} elements in the units database to see
-examples of string unit specifications.
+You may also look at the \code{def} column of \code{\link{valid_units}()} to
+see examples of string unit specifications.
 }
 \examples{
 # define a fortnight

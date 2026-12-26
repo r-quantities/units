@@ -1,15 +1,24 @@
-.as.mixed_units = function(x) {
-	stopifnot(is.list(unclass(x)))
-	structure(x, class = c("mixed_units", "list"))
-}
+# A vector with one unit per element is stored like a factor: a numeric vector
+# with two attributes, `index` (the position of the unit of each element, or
+# NA) and `units` (the text of the distinct units). ud_mixed*() always return it
+# in the same form, so that two vectors with the same contents are identical.
+# The name `id` is not used because package 'errors' has an attribute with it.
 
 # constructor function:
-#' Create or convert to a mixed units list-column
+#' Create or convert to a vector with mixed units
+#'
+#' Each element of the vector has its own unit.
+#'
 #' @param x numeric, or vector of class \code{units}
-#' @param values character vector with units encodings, or list with symbolic units of class \code{mixed_symbolic_units}
-#' @param value see values
+#' @param values character vector with units encodings; it is recycled if needed
 #' @param ... ignored
-#' @details if \code{x} is of class \code{units}, \code{values} should be missing or of class \code{mixed_symbolic_units}; if \code{x} is numeric, \code{values} should be a character vector the length of \code{x}.
+#' @details if \code{x} is of class \code{units}, \code{values} should be missing; if \code{x} is numeric, \code{values} should be a character vector the length of \code{x}.
+#'
+#' Arithmetic and comparison operators work element by element, also with an
+#' operand of class \code{units}. An element, \code{x[[i]]}, is an object of class
+#' \code{units}. Summaries are not available: convert the vector first to a
+#' single unit with \code{as_units}, which uses the unit of the first element.
+#'
 #' @examples
 #' a <- 1:4
 #' u <- c("m/s", "km/h", "mg/L", "g")
@@ -19,179 +28,330 @@
 #' @export
 mixed_units <- function(x, values, ...) UseMethod("mixed_units")
 
-
 #' @export
-mixed_units.units = function(x, values, ...) {
-	stopifnot(missing(values))
-	u = as.character(units(x))
-	mixed_units(unclass(x), rep(u, length(x)))
-}
-
-
-#' @export
-mixed_units.numeric = function(x, values, ...) {
-  #stopifnot(length(x) == length(values), is.character(values), is.numeric(x))
-  stopifnot(is.character(values), is.numeric(x))
-  if (!ud_recycles(x, values))
-    return(.as.mixed_units(mapply(set_units, x, values, mode = "standard", SIMPLIFY = FALSE)))
-
-  # one set_units() per distinct unit, split back into one units object per value
-  n <- max(length(x), length(values))
+mixed_units.units <- function(x, values, ...) {
+  stopifnot(missing(values))
   nm <- names(x)
-  attributes(x) <- NULL
-  x <- rep_len(x, n)
-  values <- rep_len(values, n)
-  out <- vector("list", n)
-  for (i in split(seq_len(n), match(values, unique(values)))) {
-    u <- set_units(x[i], values[[i[1L]]], mode = "standard")
-    out[i] <- mixed_reconstruct(as.numeric(u), units(u))
-  }
-  names(out) <- nm # as mapply() names its result
-  .as.mixed_units(out)
+  out <- ud_mixed_make(as.numeric(x), rep.int(1L, length(x)), .text(units(x)))
+  names(out) <- nm
+  out
 }
 
 #' @export
+mixed_units.mixed_units <- function(x, values, ...) {
+  stopifnot(missing(values))
+  x
+}
+
+#' @export
+mixed_units.numeric <- function(x, values, ...) {
+  stopifnot(is.character(values), is.numeric(x))
+  out <- ud_mixed(as.numeric(x), values)
+  if (length(x) == length(out)) names(out) <- names(x)
+  out
+}
+
 #' @name mixed_units
-`units<-.mixed_units` = function(x, value) {
-	set_units(x, value)
+#' @param value character vector with the target units, or a single unit
+#' @export
+`units<-.mixed_units` <- function(x, value) {
+  if (is.null(value))
+    return(drop_units(x))
+  if (inherits(value, "units"))
+    value <- units(value)
+  if (inherits(value, "symbolic_units") || inherits(value, "mixed_symbolic_units"))
+    value <- .text(value)
+  if (!is.character(value))
+    stop("use character string to denote target unit")
+  if (!length(value))
+    stop("no target units")
+  out <- ud_mixed_convert(x, value)
+  names(out) <- names(x)
+  out
 }
 
-
+# As with a single unit, so that other classes need to define only `units<-`
 #' @export
-format.mixed_units = function(x, ...) {
-	sapply(x, format, ...)
+set_units.mixed_units <- function(x, value, ..., mode = "standard") {
+  units(x) <- value
+  x
 }
 
 #' @export
-`[.mixed_units` = function(x, i, ...) {
-  x <- unclass(x)
-  .as.mixed_units(NextMethod())
+as_units.mixed_units <- function(x, ...) {
+  if (!length(x))
+    return(.as.units(numeric(0), unitless))
+  u <- ud_unit(.mixed_text(x)[1L])
+  out <- .as.units(as.numeric(set_units(x, .text(u))), u)
+  names(out) <- names(x)
+  out
+}
+
+#' @export
+units.mixed_units <- function(x) {
+  structure(setNames(.mixed_text(x), names(x)), class = "mixed_symbolic_units")
+}
+
+#' @export
+`[.mixed_symbolic_units` <- function(x, i) {
+  structure(unclass(x)[i], class = "mixed_symbolic_units")
+}
+
+# The unit of one element, or NULL if it is a missing value without a unit
+#' @export
+`[[.mixed_symbolic_units` <- function(x, i, ...) {
+  text <- .subset2(x, i)
+  if (!is.na(text)) ud_unit(text)
+}
+
+#' @export
+`$.mixed_symbolic_units` <- function(x, name) {
+  if (name %in% names(x)) x[[name]]
+}
+
+#' @export
+as.list.mixed_symbolic_units <- function(x, ...) {
+  lapply(unclass(x), function(text) if (!is.na(text)) ud_unit(text))
+}
+
+.mixed_text <- function(x) attr(x, "units")[attr(x, "index")]
+
+#' @export
+as.character.mixed_symbolic_units <- function(x, ...) {
+  as.character.symbolic_units(unclass(x), ...)
+}
+
+#' @export
+format.mixed_symbolic_units <- function(x, ...) {
+  format.symbolic_units(unclass(x), ...)
+}
+
+#' @export
+print.mixed_symbolic_units <- function(x, ...) {
+  print(format(x), quote = FALSE)
+  invisible(x)
+}
+
+#' @name drop_units
+#' @export
+drop_units.mixed_units <- function(x) {
+  attributes(x) <- list(names = names(x))
+  x
+}
+
+# ---- Vectors ----
+
+# Missing values need no unit: c(x, NA), x[i] <- NA
+.as_mixed <- function(x) {
+  if (is.object(x) || !is.atomic(x) || !all(is.na(x)))
+    return(mixed_units(x))
+  out <- ud_mixed_make(as.numeric(x), rep(NA_integer_, length(x)), character(0))
+  names(out) <- names(x)
+  out
+}
+
+# From values, maybe with names, and the position of the unit of each one
+.mixed_from_id <- function(values, id, units) {
+  out <- ud_mixed_make(as.numeric(values), as.integer(id), units)
+  names(out) <- names(values)
+  out
+}
+
+# The position of the unit of each element, with names only if `i` needs them
+.mixed_id <- function(x, i) {
+  id <- attr(x, "index")
+  if (is.character(i)) setNames(id, names(x)) else id
+}
+
+#' @export
+`[.mixed_units` <- function(x, i, ...) {
+  if (missing(i)) return(x)
+  .mixed_from_id(drop_units(x)[i], .mixed_id(x, i)[i], attr(x, "units"))
+}
+
+#' @export
+`[[.mixed_units` <- function(x, i, ...) {
+  # Without a copy of the vector, because this is called in loops
+  value <- .subset2(x, i)
+  id <- .subset2(.mixed_id(x, i), i)
+  if (is.na(id)) value else .as.units(value, ud_unit(attr(x, "units")[[id]]))
+}
+
+# Classes that extend this one, such as quantities, have more than units. They
+# would lose it if another argument selects the method, so theirs is called.
+.is_extended <- function(x) {
+  inherits(x, "mixed_units") && class(x)[1L] != "mixed_units"
 }
 
 #' @export
 `[<-.mixed_units` <- function(x, i, ..., value) {
-  if (inherits(value, "units"))
-    value <- mixed_units(value)
-  x <- unclass(x)
-  .as.mixed_units(NextMethod())
+  value <- .as_mixed(value)
+  if (missing(i)) i <- seq_along(x)
+  if (.is_extended(value[0]) && !.is_extended(x)) {
+    x <- c(value[0], x)
+    x[i] <- value
+    return(x)
+  }
+  values <- drop_units(x)
+  id <- .mixed_id(x, i)
+  values[i] <- as.numeric(value)
+  id[i] <- attr(value, "index") + length(attr(x, "units"))
+  .mixed_from_id(values, id, c(attr(x, "units"), attr(value, "units")))
 }
 
 #' @export
-c.mixed_units = function(...) {
-	args = list(...)
-	.as.mixed_units(do.call(c, lapply(args, unclass)))
+`[[<-.mixed_units` <- function(x, i, ..., value) {
+  stopifnot(length(i) == 1L, length(value) == 1L)
+  x[i] <- value
+  x
+}
+
+# As in a list, but without partial matching
+#' @export
+`$.mixed_units` <- function(x, name) {
+  if (name %in% names(x)) x[[name]]
 }
 
 #' @export
-set_units.mixed_units = function(x, value, ..., mode = "standard") {
-  if (! is.character(value))
-    stop("use character string to denote target unit") # FIXME: rlang::quo stuff needed here?
-  grouped <- .mixed_set_units_grouped(x, value)
-  if (!is.null(grouped)) return(grouped)
-  .mixed_set_units_legacy(x, value)
+`$<-.mixed_units` <- function(x, name, value) {
+  x[[name]] <- value
+  x
 }
 
-# Conservative fast path. Conversion policy stays in ordinary set_units methods.
-.mixed_set_units_grouped <- function(x, value) {
-  if (!identical(class(x), c("mixed_units", "list")) ||
-      !all(names(attributes(x)) %in% c("class", "names")) ||
-      is.object(value) || !all(names(attributes(value)) %in% "names") ||
-      !ud_recycles(x, value) || length(value) > length(x)) return(NULL)
-  # data.frame() can reject invalid row names even though the result is unnamed.
-  for (nm in list(names(x), names(value)))
-    if (!is.null(nm) && anyNA(nm))
-      return(NULL)
-  prepared <- mixed_prepare(unclass(x))
-  if (is.null(prepared)) return(NULL)
-  tryCatch(withCallingHandlers({
-    values <- prepared$values
-    from <- prepared$units
-    to <- rep_len(value, length(x))
-    # Preserve the legacy key's equivalence, including structurally different
-    # symbolic units with the same ud_char(), but encode each dictionary entry once.
-    keys <- vapply(from, .mixed_units_key, "")
-    from_id <- match(keys, unique(keys))[prepared$id]
-    groups <- ud_pairs(from_id, to)
-    first <- vapply(groups, function(i) i[1L], 1L)
-    # Legacy pasted keys can collide across different pairs. Preserve that old
-    # behavior by replaying the original implementation for those unusual inputs.
-    if (anyDuplicated(paste(keys[prepared$id[first]], to[first], sep = ".")))
-      return(NULL)
-    out <- vector("list", length(x))
-    for (i in groups) {
-      u <- set_units(values[i], from[[prepared$id[i[1L]]]], mode = "standard")
-      converted <- set_units(u, to[i[1L]], mode = "standard")
-      plain <- function(z) identical(class(z), "units") &&
-        typeof(z) == "double" && length(z) == length(i) &&
-        all(names(attributes(z)) %in% c("class", "units"))
-      if (!plain(converted)) return(NULL)
-      # Use the same public constructor as the legacy path. Its shared native
-      # assembly is already fast; normalization and method policy belong there.
-      rebuilt <- mixed_units(converted)
-      if (!identical(class(rebuilt), c("mixed_units", "list")) ||
-          length(rebuilt) != length(i) ||
-          !identical(names(attributes(rebuilt)), "class")) return(NULL)
-      out[i] <- unclass(rebuilt)
-    }
-    .as.mixed_units(out)
-  }, warning = function(w) stop("use original conversion"),
-     message = function(m) stop("use original conversion")),
-  error = function(e) NULL)
-}
-
-# Unusual shapes, enriched elements and diagnostic replay retain the original path.
-.mixed_set_units_legacy <- function(x, value) {
-
-  # conversion data frame and split
-  cv <- data.frame(
-    val = as.numeric(x), from = I(units(x)), to = value, idx = seq_along(x),
-    stringsAsFactors = FALSE)
-  sp <- paste(vapply(cv$from, .mixed_units_key, ""), cv$to, sep=".")
-  sp <- factor(sp, levels=unique(sp))
-
-  # grouped conversion
-  cv <- do.call(rbind, unname(by(cv, sp, function(x) {
-    x$val <- set_units(x$val, x$from[[1]], mode="standard")
-    x$val <- mixed_units(set_units(x$val, x$to[1], mode="standard"))
-    x
-  }, simplify=FALSE)))
-
-  # reordering
-  cv[order(cv$idx), ]$val
-}
-
-# Grouping key for the units of one mixed_units element: ud_char() is much
-# cheaper than as.character(), which pretty-prints.
-.mixed_units_key <- function(u) if (is.null(u)) "NULL" else ud_char(u)
-
-#' @export
-as_units.mixed_units = function(x, ...) {
-	set_units(do.call(c, x), value = units(x[[1]]), mode = "standard")
-}
-
-
-#' @export
-units.mixed_units = function(x) {
-  u = lapply(x, function(i) if (inherits(i, "units")) units(i) else NULL)
-	structure(u, class = "mixed_symbolic_units")
+.mixed_from_text <- function(values, text) {
+  u <- unique(text[!is.na(text)])
+  out <- ud_mixed_make(as.numeric(values), match(text, u), u)
+  names(out) <- names(values)
+  out
 }
 
 #' @export
-as.character.mixed_symbolic_units = function(x, ...) {
-	sapply(x, function(i) if (!is.null(i)) as.character(i) else "NULL")
+c.mixed_units <- function(...) {
+  args <- lapply(list(...), function(x) if (is.null(x)) x else .as_mixed(x))
+  if (!.is_extended(args[[1L]])) {
+    empty <- lapply(unname(Filter(.is_extended, args)), `[`, 0)
+    if (length(empty) && .is_extended(empty[[1L]]))
+      return(do.call(c, c(empty[1L], args)))
+  }
+  args <- args[lengths(args) > 0]
+  units <- lapply(unname(args), attr, "units")
+  before <- cumsum(c(0L, lengths(units)))[seq_along(args)]
+  id <- Map(function(x, k) attr(x, "index") + k, unname(args), before)
+  .mixed_from_id(do.call(c, c(list(numeric(0)), lapply(args, drop_units))),
+                 unlist(id), as.character(unlist(units)))
+}
+
+#' @export
+rep.mixed_units <- function(x, ...) {
+  .mixed_from_id(rep(drop_units(x), ...), rep(attr(x, "index"), ...),
+                 attr(x, "units"))
+}
+
+#' @export
+as.list.mixed_units <- function(x, ...) {
+  values <- as.numeric(x)
+  id <- attr(x, "index")
+  units <- lapply(attr(x, "units"), ud_unit)
+  out <- lapply(seq_along(x), function(i)
+    if (is.na(id[i])) values[i] else .as.units(values[i], units[[id[i]]]))
+  names(out) <- names(x)
+  out
+}
+
+#' @export
+duplicated.mixed_units <- function(x, incomparables = FALSE, ...) {
+  values <- as.numeric(x)
+  out <- logical(length(x))
+  # Among those with the same unit, or without it
+  for (i in split(seq_along(x), factor(attr(x, "index"), exclude = NULL)))
+    out[i] <- duplicated(values[i], ...)
+  out
+}
+
+#' @export
+unique.mixed_units <- function(x, incomparables = FALSE, ...) {
+  unname(x[!duplicated(x, ...)])
+}
+
+#' @export
+as.data.frame.mixed_units <- function(x, row.names = NULL, optional = FALSE, ...,
+                                      nm = deparse1(substitute(x))) {
+  force(nm)
+  as.data.frame.vector(x, row.names, optional, ..., nm = nm)
+}
+
+# ---- Operations ----
+
+.mixed_ops <- function(e1, e2, op) {
+  classed <- function(x) inherits(x, "units") || inherits(x, "mixed_units")
+  if (op %in% c("*", "/")) {
+    if (!classed(e1)) .check_number(e1)
+    if (!classed(e2)) .check_number(e2)
+  } else if (op %in% c("+", "-", "==", "!=", "<", ">", "<=", ">=")) {
+    if (!classed(e1) || !classed(e2))
+      stop("both operands of the expression should be \"units\" objects")
+  } else {
+    stop(paste("operation", op, "not supported"))
+  }
+  out <- ud_mixed_ops(e1, e2, op, !isFALSE(.units.simplify()))
+  if (!is.null(attr(out, "point"))) {
+    .warn_difference(attr(out, "point"), attr(out, "result"))
+    attr(out, "point") <- attr(out, "result") <- NULL
+  }
+  nm <- if (length(e1) == length(out)) names(e1)
+  if (is.null(nm) && length(e2) == length(out)) nm <- names(e2)
+  names(out) <- nm
+  out
+}
+
+# The numbers alone have no meaning, because their units differ.
+.mixed_error <- function(what)
+  stop("'", what, "' is not available for mixed units: convert them first to a ",
+       "single unit with as_units()", call. = FALSE)
+
+#' @export
+Math.mixed_units <- function(x, ...) .mixed_error(.Generic)
+
+#' @export
+Summary.mixed_units <- function(..., na.rm = FALSE) .mixed_error(.Generic)
+
+#' @export
+mean.mixed_units <- function(x, ...) .mixed_error("mean")
+
+#' @export
+median.mixed_units <- function(x, na.rm = FALSE, ...) .mixed_error("median")
+
+#' @export
+quantile.mixed_units <- function(x, ...) .mixed_error("quantile")
+
+#' @export
+xtfrm.mixed_units <- function(x) .mixed_error("order")
+
+#' @export
+is.numeric.mixed_units <- function(x) FALSE
+
+# ---- Text ----
+
+#' @export
+format.mixed_units <- function(x, ...) {
+  gr <- units_options("group")
+  u <- format(units(x))
+  values <- vapply(as.numeric(x), format, "", ...)
+  setNames(paste(values, ifelse(is.na(u), "", paste0(gr[1], u, gr[2]))),
+           names(x))
 }
 
 .cat_units_table <- function(x) {
   cat("Mixed units: ")
   if (!length(x)) return()
-  x <- as.character(units(x))
-  u <- unique(x)
-  n <- tabulate(factor(x, u))
+  if (!length(attr(x, "units"))) return(cat("\n"))
+  n <- tabulate(attr(x, "index"), length(attr(x, "units")))
+  u <- format.symbolic_units(attr(x, "units"))
   cat(paste(u, " (", n, ")", sep = "", collapse = ", "), "\n")
 }
 
 #' @export
-print.mixed_units = function(x, ...) {
+print.mixed_units <- function(x, ...) {
   .cat_units_table(x)
   values <- format(x, ...)
   if (!is.null(names(x)))
@@ -202,137 +362,7 @@ print.mixed_units = function(x, ...) {
 }
 
 #' @export
-str.mixed_units = function(object, ...) {
+str.mixed_units <- function(object, ...) {
   .cat_units_table(object)
-  cat(capture.output(str(unclass(object), ...))[-1], sep="\n")
+  str(drop_units(object), ...)
 }
-
-#' @name drop_units
-#' @export
-drop_units.mixed_units = function(x) {
-  # Dispatch/preparation costs outweigh batching for very small lists.
-  if (length(x) < 16L) return(sapply(x, drop_units))
-  grouped <- .mixed_drop_units_grouped(x)
-  if (!is.null(grouped)) return(grouped)
-  sapply(x, drop_units)
-}
-
-# Delegate stripping to the ordinary method, without representing mixed units
-# as one homogeneous vector. Only plain scalar inputs/results can be batched.
-.mixed_drop_units_grouped <- function(x) {
-  if (length(x) < 2L || !identical(class(x), c("mixed_units", "list")) ||
-      !all(names(attributes(x)) %in% c("class", "names"))) return(NULL)
-  # Classify the full list so profitability does not depend on unit ordering.
-  # Retain batching only with at least two elements per group on average.
-  prepared <- mixed_prepare(unclass(x))
-  if (is.null(prepared) || 2 * length(prepared$units) > length(x)) return(NULL)
-  tryCatch(withCallingHandlers({
-    groups <- split(seq_along(x), prepared$id)
-    out <- numeric(length(x))
-    for (i in groups) {
-      u <- .as.units(prepared$values[i], prepared$units[[prepared$id[i[1L]]]])
-      result <- drop_units(u)
-      if (typeof(result) != "double" || length(result) != length(i) ||
-          length(attributes(result))) return(NULL)
-      out[i] <- result
-    }
-    names(out) <- names(x)
-    out
-  }, warning = function(w) stop("use element-wise drop_units"),
-     message = function(m) stop("use element-wise drop_units")),
-  error = function(e) NULL)
-}
-
-#' @export
-Ops.mixed_units = function(e1, e2) {
-  if (inherits(e2, "units"))
-    e2 = mixed_units(e2)
-  if (!missing(e2) && .Generic %in% c("==", "!=", "*", "/", "+", "-")) {
-    grouped <- .mixed_ops_grouped(e1, e2, .Generic)
-    if (!is.null(grouped)) return(grouped)
-  }
-  ret = switch(.Generic,
-    "==" = mapply(function(x, y) { x == y }, e1, e2, SIMPLIFY = TRUE),
-    "!=" = mapply(function(x, y) { x != y }, e1, e2, SIMPLIFY = TRUE),
-    "*"  = mapply(function(x, y) { x * y  }, e1, e2, SIMPLIFY = FALSE),
-    "/"  = mapply(function(x, y) { x / y  }, e1, e2, SIMPLIFY = FALSE),
-    "+"  = mapply(function(x, y) { x + y  }, e1, e2, SIMPLIFY = FALSE),
-    "-"  = mapply(function(x, y) { x - y  }, e1, e2, SIMPLIFY = FALSE),
-    stop(paste("operation", .Generic, "not supported"))
-  )
-  if (is.list(ret))
-    ret = .as.mixed_units(ret)
-  ret
-}
-
-# Group only ordinary operands. All unit policy remains in the ordinary methods;
-# diagnostics or unsupported data cause a replay through the original method.
-.mixed_ops_grouped <- function(e1, e2, op) {
-  n1 <- length(e1)
-  n2 <- length(e2)
-  if (!n1 || !n2 || max(n1, n2) < 2L || max(n1, n2) %% min(n1, n2)) return(NULL)
-  operand <- function(x) {
-    if (identical(class(x), c("mixed_units", "list")))
-      return(mixed_prepare(unclass(x)))
-    if (!is.object(x) && (is.numeric(x) || is.logical(x)) && !is.complex(x) &&
-        all(names(attributes(x)) %in% "names")) {
-      attributes(x) <- NULL
-      return(list(values = x, id = rep.int(0L, length(x)), units = list()))
-    }
-    NULL
-  }
-  tryCatch(withCallingHandlers({
-    a <- operand(e1)
-    if (is.null(a)) return(NULL)
-    b <- operand(e2)
-    if (is.null(b)) return(NULL)
-    n <- max(n1, n2)
-    a$values <- rep_len(a$values, n)
-    a$id <- rep_len(a$id, n)
-    b$values <- rep_len(b$values, n)
-    b$id <- rep_len(b$id, n)
-    groups <- ud_pairs(a$id, b$id)
-    # Scalar reconstruction and per-group dispatch outweigh batching when unit
-    # pairs are scarcely reused. Keep at least two elements per group on average.
-    if (2 * length(groups) > n) return(NULL)
-    comparison <- op %in% c("==", "!=")
-    out <- if (comparison) logical(n) else vector("list", n)
-    for (i in groups) {
-      left <- a$values[i]
-      right <- b$values[i]
-      ua <- a$id[i[1L]]
-      ub <- b$id[i[1L]]
-      if (ua) left <- .as.units(left, a$units[[ua]])
-      if (ub) right <- .as.units(right, b$units[[ub]])
-      result <- do.call(op, list(left, right))
-      if (length(result) != length(i)) return(NULL)
-      if (comparison) {
-        if (!is.logical(result) || length(attributes(result))) return(NULL)
-        out[i] <- result
-      }
-      else {
-        # Reject unexpected method results rather than discard their attributes.
-        if (!identical(class(result), "units") ||
-            !all(names(attributes(result)) %in% c("class", "units"))) return(NULL)
-        # Extract the already-computed result without another method dispatch:
-        # drop_units() could apply policy absent from the element-wise path.
-        values <- unclass(result)
-        attributes(values) <- NULL
-        out[i] <- mixed_reconstruct(values, attr(result, "units", exact = TRUE))
-      }
-    }
-    # mapply() uses names from the first operand, padding with NA on recycling.
-    names(out) <- names(e1)
-    if (comparison) out else .as.mixed_units(out)
-  }, warning = function(w) stop("use element-wise arithmetic"),
-     message = function(m) stop("use element-wise arithmetic")),
-  error = function(e) NULL)
-}
-
-#' @export
-unique.mixed_units <- function(x, incomparables = FALSE, ...) {
-  .as.mixed_units(NextMethod())
-}
-
-#' @export
-as.data.frame.mixed_units <- as.data.frame.AsIs

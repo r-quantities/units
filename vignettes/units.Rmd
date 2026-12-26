@@ -34,18 +34,17 @@ d
 We see here that the `units` method is used to retrieve and modify the
 unit of time differences. 
 
-The `units` package generalizes this idea to other physical units, building upon the
-[udunits2](https://www.unidata.ucar.edu/software/udunits) C library.
-The `udunits2` library provides the following operations:
+The `units` package generalizes this idea to other physical units. It includes
+udu++, a C++ library that provides the following operations:
 
 * validating whether an expression, such as `m/s` is a valid physical unit
 * verifying whether two units such as `m/s` and `km/h` are convertible
-* converting values between two convertible units 
-* providing names and symbols for specific units
-* handle different character encodings (utf8, ascii, iso-8859-1 and latin1)
+* converting values between two convertible units
+* multiplying, dividing, raising and simplifying units
+* a database with names, symbols and prefixes, derived from the one of
+[udunits2](https://www.unidata.ucar.edu/software/udunits)
 
-The `units` R package uses the
-[udunits2](https://www.unidata.ucar.edu/software/udunits) C library to extend
+With it, the package extends
 R with functionality for manipulating numeric vectors that have
 physical measurement units associated with them, in a similar way as
 `difftime` objects behave.
@@ -204,7 +203,7 @@ can be defined as unit, and also parsed by `as_units`:
 ```{r}
 (x = 1:10 * as_units("m2 s-1"))
 ```
-udunits understands such string, and can convert them
+Both ways of writing a unit are the same
 ```{r}
 y = 1:10 * make_units(m^2/s)
 x + y

@@ -9,16 +9,18 @@ convert_to_base(x, simplify = TRUE, keep_fraction = TRUE)
 \arguments{
 \item{x}{object of class \code{units}.}
 
-\item{simplify}{logical; if \code{TRUE} (default), the resulting units are simplified.}
+\item{simplify}{logical; if \code{TRUE} (default), the resulting units are
+replaced by the derived unit with the same meaning, if any (e.g., \code{J}).}
 
-\item{keep_fraction}{logical; if \code{TRUE} (default), the result is kept as a fraction.}
+\item{keep_fraction}{logical; if \code{TRUE} (default), the numerator and
+the denominator are converted separately.}
 }
 \value{
 An object of class \code{units} with units converted to base units.
 }
 \description{
 Convert the units of a \code{units} object to their base units, as defined by
-the udunits database (SI units).
+the units database (SI units).
 }
 \examples{
 x <- set_units(32, mJ/g)

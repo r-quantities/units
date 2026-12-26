@@ -8,20 +8,29 @@
 #' Ops functions for units objects, including comparison, product and divide,
 #' add, subtract.
 #'
-#' Users are advised against performing arithmetical operations with
-#' temperatures in different units. The \pkg{units} package ensure that results
-#' 1) are arithmetically correct, and 2) satisfy dimensional analysis, but could
-#' never ensure that results are physically meaningful. Temperature units are
-#' special because there is an absolute unit, Kelvin, and relative ones, Celsius
-#' and Fahrenheit degrees. Arithmetic operations between them are meaningless
-#' from the physical standpoint. Users are thus advised to convert all
-#' temperatures to Kelvin before operating.
+#' Units with their own zero (temperatures in Celsius or Fahrenheit, levels such
+#' as dBm, and dates) follow the rules for points and differences. The
+#' subtraction of two of them gives a difference (\code{delta_degC}, \code{dB},
+#' \code{d}), a difference can be added to them or subtracted from them, and
+#' their sum is an error. A unit without its own zero, kelvin included, is
+#' always a difference in sums and subtractions. Comparisons take the zero into
+#' account.
+#'
+#' Products and divisions use the difference: \code{2 * x} with \code{x} in
+#' Celsius is a difference of temperature. Use \code{set_units(2, degC)}, not
+#' \code{2 * as_units("degC")}, to get a temperature. There is a warning if the
+#' other operand is a number, with or without units (\code{1}, \code{\%}).
+#' To scale the values of a temperature, convert it first to kelvin. Levels
+#' cannot be multiplied: add a gain in decibels, or convert them to the quantity
+#' that they measure.
+#'
+#' Any rational exponent is accepted, as long as it is a simple fraction.
 #'
 #' @param e1 object of class \code{units},
 #'        or something that can be coerced to it by \code{as_units(e1)}
 #' @param e2 object of class \code{units},
 #'        or something that can be coerced to it by \code{as_units(e2)},
-#'        or in case of power a number (integer n or 1/n)
+#'        or in case of power a number
 #'
 #' @return object of class \code{units}
 #' @export
@@ -41,165 +50,89 @@
 #' set_units(1:5, m^2) %/% set_units(2, m)
 #' a %% a
 #' a %% set_units(2)
+#' # temperatures
+#' x <- set_units(20, degC)
+#' x + set_units(5, K)
+#' x - set_units(50, degF)
 Ops.units <- function(e1, e2) {
   if (missing(e2))
     return(NextMethod())
 
-  cmp <- .Generic %in% c("==", "!=", "<", ">", "<=", ">=") # comparison-type
-  div <- .Generic %in% c("/", "%/%")                       # division-type
-  mul <- .Generic %in% "*"                                 # multiplication-only
-  prd <- .Generic %in% c("*", "/", "%/%", "%%")            # product-type
-  pw  <- .Generic %in% c("**", "^")                        # power-type
-  mod <- .Generic %in% c("%/%", "%%")                      # modulo-type
-  pm  <- .Generic %in% c("+", "-")                         # addition-type
+  if (inherits(e1, "mixed_units") || inherits(e2, "mixed_units"))
+    return(.mixed_ops(e1, e2, .Generic))
 
-  if (! any(cmp, pm, prd, pw, mod))
-    stop(paste("operation", .Generic, "not allowed"))
+  has_units <- c(inherits(e1, "units"), inherits(e2, "units"))
+  simplify <- !isFALSE(.units.simplify()) # see #355
 
-  e1_inherits_units <- inherits(e1, "units")
-  e2_inherits_units <- inherits(e2, "units")
-  both_inherit_units <- e1_inherits_units && e2_inherits_units
-
-  if ((pm || cmp) && !both_inherit_units)
-    stop("both operands of the expression should be \"units\" objects") # nocov
-
-  if (cmp) {
-    if (!ud_are_convertible(units(e1), units(e2)))
-      stop("cannot compare non-convertible units")
-
-    if (length(e1) >= length(e2)) {
-      e1 <- ud_compare(e1, e2, ud_char(units(e1)), ud_char(units(e2)))
-      attr <- attributes(e2)
-      e2 <- rep(0, length(e2))
-      attributes(e2) <- attr
-    } else {
-      e2 <- ud_compare(e2, e1, ud_char(units(e2)), ud_char(units(e1)))
-      attr <- attributes(e1)
-      e1 <- rep(0, length(e1))
-      attributes(e1) <- attr
-    }
-    return(NextMethod())
-  }
-
-  if (!isFALSE(.units.simplify())) { # see #355
-    # Special cases for identical unit division and inverse unit multiplication
-    # which may not be otherwise divisible by udunits (see #310)
-    identical_units <-
-      both_inherit_units &&
-      identical(units(e1), units(e2))
-
-    inverse_units <-
-      both_inherit_units &&
-      identical(units(e1)$numerator, units(e2)$denominator) &&
-      identical(units(e1)$denominator, units(e2)$numerator)
-
-    if ((div && identical_units) || (mul && inverse_units)) {
-      e1 <- drop_units(e1)
-      e2 <- drop_units(e2)
-      return(set_units(NextMethod(), 1))
-    }
-  }
-
-  if (mod) {
-    div <- e1 / e2
-    int <- floor(div)
-    if (.Generic == "%/%") {
-      return(int)
-    } else {
-      return(e1 - int*e2)
-    }
-  } else if (prd) {
-    if (!e1_inherits_units)
-      e1 <- set_units(e1, 1) # TODO: or warn?
-
-    if (!e2_inherits_units)
-      e2 <- set_units(e2, 1) # TODO: or warn?
-
-    ve1 <- unclass(e1) ; ue1 <- units(e1)
-    ve2 <- unclass(e2) ; ue2 <- units(e2)
-
-    if (.Generic == "*") {
-      numerator <- sort(c(ue1$numerator, ue2$numerator))
-      denominator <- sort(c(ue1$denominator, ue2$denominator))
-    } else {
-      numerator <- sort(c(ue1$numerator, ue2$denominator))
-      denominator <- sort(c(ue1$denominator, ue2$numerator))
-    }
-    return(.simplify_units(NextMethod(), .symbolic_units(numerator, denominator)))
-
-  } else if (pw) {
-    if (e2_inherits_units && identical(units(e2), unitless)) {
-      e2 <- drop_units(e2)
-      if (!e1_inherits_units)
-        return(NextMethod())
-
-    } else if (e2_inherits_units) {
-      if (e1_inherits_units && identical(units(e1), unitless))
-        e1 <- drop_units(e1)
-
-      # code to manage things like exp(log(...)) and 10^log10(...) follows
-      # this is not supported in udunits2, so we are on our own
-      u <- units(e2)
-      invalid_lengths <- length(u$numerator) > 1 || length(u$denominator)
-      if (u == unitless || invalid_lengths || !grepl("\\(re", u$numerator))
-        stop("power operation only allowed with logarithmic unit")
-
-      sp <- strsplit(u$numerator, "\\(re ")[[1]]
-
-      # only works for the same base
-      type <- strsplit(sp[1], " ")[[1]]
-      fc <- if (length(type) == 1) 1 else as.numeric(type[1])
-      base <- switch(type[length(type)], lb=2, lg=10, ln=exp(1/fc))
-      if (!isTRUE(all.equal(e1, base)))
-        stop("wrong base in power operation")
-
-      # this is the next unit after "undoing" the outer logarithm
-      nxt_u <- paste(sp[-1], collapse="(re ")   # next unit
-      nxt_u <- substr(nxt_u, 1, nchar(nxt_u)-1) # remove last parenthesis
-
-      if (length(sp) > 2) { # another logarithm!
-        mult <- 1
-        attr(e2, "units")$numerator <- sub("^1 ", "", nxt_u)
-      } else {
-        nxt_u <- strsplit(nxt_u, " ")[[1]]
-        mult <- as.numeric(nxt_u[1])
-        nxt_u <- as_units(nxt_u[2])
-        attr(e2, "units") <- units(nxt_u)
+  switch(
+    .Generic,
+    "+" = , "-" = ,
+    "==" = , "!=" = , "<" = , ">" = , "<=" = , ">=" = {
+      if (!all(has_units))
+        stop("both operands of the expression should be \"units\" objects")
+      op <- ud_ops(e1, e2, .Generic, simplify)
+      e1 <- op[[1L]]
+      e2 <- op[[2L]]
+      if (is.null(op[[3L]])) NextMethod() else .as.units(NextMethod(), op[[3L]])
+    },
+    "*" = , "/" = {
+      if (!has_units[1L]) .check_number(e1)
+      if (!has_units[2L]) .check_number(e2)
+      op <- ud_ops(e1, e2, .Generic, simplify)
+      .warn_difference(attr(op, "point"), op[[3L]])
+      e1 <- op[[1L]]
+      e2 <- op[[2L]]
+      .as.units(NextMethod(), op[[3L]])
+    },
+    "%/%" = floor(e1 / e2),
+    "%%" = e1 - floor(e1 / e2) * e2,
+    "^" = {
+      if (has_units[2L] && !.is_unitless(e2)) {
+        # exp(log(x)), 10^log10(x)
+        base <- unique(as.numeric(e1))
+        if (has_units[1L] && !.is_unitless(e1) || length(base) != 1L)
+          stop("power operation only allowed with a number as base")
+        op <- ud_exp(units(e2), base)
+        out <- .as.units(NextMethod(), op$unit)
+        return(if (op$factor == 1) out else out * op$factor)
       }
-      return(mult * NextMethod())
-    }
+      if (has_units[2L]) {
+        e2 <- drop_units(e2)
+        if (!has_units[1L])
+          return(NextMethod())
+      }
+      exponents <- unique(as.numeric(e2))
+      if (length(exponents) == 1L)
+        return(.as.units(NextMethod(), ud_pow(units(e1), exponents)))
+      u <- vapply(exponents, function(i) .text(ud_pow(units(e1), i)), "")
+      ud_mixed_make(as.numeric(e1)^e2,
+                    rep_len(match(e2, exponents), max(length(e1), length(e2))),
+                    as.character(u))
+    },
+    stop(paste("operation", .Generic, "not allowed"))
+  )
+}
 
-    if (length(e2) > 1L) {
-      if (length(unique(e2)) == 1) # all identical
-        e2 = e2[1]
-      else # return mixed units:
-        return(.as.mixed_units(mapply("^", e1, e2, SIMPLIFY=FALSE)))
-    }
+# The same function, so that R does not complain when an operation has one
+# operand of each class.
+#' @export
+Ops.mixed_units <- Ops.units
 
-    # we repeat each unit the number of times given by e2. They are already
-    # sorted so they will remain sorted. We need to flip numerator and denominator
-    # when the power is negative and we have a special case when it is zero where
-    # units should be removed.
-    if (e2 == 0) {
-      u <- unitless
-    } else {
-      tbl_den <- tabulate(factor(units(e1)$denominator))
-      tbl_num <- tabulate(factor(units(e1)$numerator))
-      if (any((tbl_den*e2) %% 1 != 0) || any((tbl_num*e2) %% 1 != 0))
-        stop("powers not divisible") # work on wording
-      u <- if (e2 > 0) .symbolic_units(
-        rep(unique(units(e1)$numerator), tbl_num*e2),
-        rep(unique(units(e1)$denominator), tbl_den*e2))
-      else .symbolic_units(
-        rep(unique(units(e1)$denominator), tbl_den*abs(e2)),
-        rep(unique(units(e1)$numerator), tbl_num*abs(e2)))
-    }
-  } else { # pm:
-    units(e2) <- units(e1)
-    u <- units(e1)
-  }
+.is_unitless <- function(x) identical(units(x), unitless)
 
-  .as.units(NextMethod(), u)
+# `from` is NULL if there is nothing to say
+.warn_difference <- function(from, to) {
+  if (is.null(from))
+    return(invisible())
+  warning("the result of multiplying or dividing '", as.character(from),
+          "' is in '", as.character(to), "', a difference without the zero of ",
+          "the scale; to give units to numbers, use set_units(x, \"",
+          .text(from), "\")", call. = FALSE)
+}
+
+.check_number <- function(x) {
+  if (is.logical(x) && !all(is.na(x)))
+    stop("x must be numeric, non-NA logical not supported")
 }
 
 #' S3 matrixOps Group Generic Functions for units objects
@@ -226,6 +159,9 @@ matrixOps.units <- function(x, y) {
   if (! any(mul))
     stop(paste("operation", .Generic, "not allowed"))
 
-  u <- units(x[0] * y[0])
-  .as.units(NextMethod(), u)
+  op <- ud_ops(x, y, "*", !isFALSE(.units.simplify()))
+  .warn_difference(attr(op, "point"), op[[3L]])
+  x <- op[[1L]]
+  y <- op[[2L]]
+  .as.units(NextMethod(), op[[3L]])
 }

@@ -25,7 +25,7 @@ make_unit_label = function(lab, u,
 
   if (parse) {
     str = paste0("group('", group[1], "',",
-                 as.character(units(u), escape_units = TRUE, plot_sep = sep[2]),
+                 format(units(u), escape_units = TRUE, plot_sep = sep[2]),
                  ",'", group[2], "')")
 
 	  if (length(grep("[^\t ]", lab)) > 0) {
@@ -37,7 +37,7 @@ make_unit_label = function(lab, u,
     parse(text = str)
 
   } else {
-    paste0(lab, " ", group[1], as.character(units(u)), group[2])
+    paste0(lab, " ", group[1], format(units(u)), group[2])
   }
 }
 

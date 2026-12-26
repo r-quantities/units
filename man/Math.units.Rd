@@ -15,25 +15,18 @@
 Mathematical operations for units objects
 }
 \details{
-Logarithms receive a special treatment by the underlying \pkg{udunits2}
-library. If a natural logarithm is applied to some \code{unit}, the result is
-\code{ln(re 1 unit)}, which means \emph{natural logarithm referenced to
-\code{1 unit}}. For base 2 and base 10 logarithms, the output \code{lb(...)}
-and \code{lg(...)} respectively instead of \code{ln(...)}.
+The logarithm of a quantity is a level: its unit is \code{ln(re
+unit)}, which means \emph{natural logarithm referenced to 1 unit}. For base 2
+and base 10 logarithms, the unit is \code{lb(re unit)} and \code{lg(re unit)}
+respectively. The units database contains names for some of them that are
+typically expressed in a logarithmic scale: e.g., \code{BW} (bel-Watts) is
+\code{lg(re 1 W)}, and \code{Bm} (bel-milliWatts) is \code{lg(re 1 mW)}. They
+are more common with the \emph{deci-} prefix: \code{dBW}, \code{dBm}. See the
+output of \code{valid_units()} for further reference. The difference between
+two levels is a ratio, whose unit is \code{B} (\emph{bel}) or \code{dB}.
 
-This is particularly important for some units that are typically expressed in
-a logarithmic scale (e.g., \emph{bels}, or, more commonly, \emph{decibels}),
-such as Watts or Volts. For some of these units, the default \pkg{udunits2}
-database contains aliases: e.g., \code{BW} (bel-Watts) is an alias of
-\code{lg(re 1 W)}; \code{Bm} (bel-milliWatts) is an alias of
-\code{lg(re 0.001 W)}; \code{BV} is an alias of \code{lg(re 1 V)} (bel-Volts).
-See the output of \code{valid_udunits()} for further reference.
-
-Additionally, the \pkg{units} package defines \code{B}, the \emph{bel}, by
-default (because it is not defined by \pkg{udunits2}) as an alias of
-\code{lg(re 1)}, unless a user-provided XML database already contains a
-definition of \code{B}, or the \code{define_bel} option is set to \code{FALSE}
-(see \code{help(units_options)}).
+\code{exp} and powers undo logarithms with the same base. The logarithm of a
+level is an error, as well as its cumulative sum.
 }
 \examples{
 # roundings, cummulative functions

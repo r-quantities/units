@@ -9,3 +9,5 @@ README.md
 ^revdep$
 ^\.positai$
 ^\.claude$
+^tools$
+^src/udupp/.*\.o$

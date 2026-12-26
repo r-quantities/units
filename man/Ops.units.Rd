@@ -12,7 +12,7 @@ or something that can be coerced to it by \code{as_units(e1)}}
 
 \item{e2}{object of class \code{units},
 or something that can be coerced to it by \code{as_units(e2)},
-or in case of power a number (integer n or 1/n)}
+or in case of power a number}
 }
 \value{
 object of class \code{units}
@@ -22,14 +22,23 @@ Ops functions for units objects, including comparison, product and divide,
 add, subtract.
 }
 \details{
-Users are advised against performing arithmetical operations with
-temperatures in different units. The \pkg{units} package ensure that results
-1) are arithmetically correct, and 2) satisfy dimensional analysis, but could
-never ensure that results are physically meaningful. Temperature units are
-special because there is an absolute unit, Kelvin, and relative ones, Celsius
-and Fahrenheit degrees. Arithmetic operations between them are meaningless
-from the physical standpoint. Users are thus advised to convert all
-temperatures to Kelvin before operating.
+Units with their own zero (temperatures in Celsius or Fahrenheit, levels such
+as dBm, and dates) follow the rules for points and differences. The
+subtraction of two of them gives a difference (\code{delta_degC}, \code{dB},
+\code{d}), a difference can be added to them or subtracted from them, and
+their sum is an error. A unit without its own zero, kelvin included, is
+always a difference in sums and subtractions. Comparisons take the zero into
+account.
+
+Products and divisions use the difference: \code{2 * x} with \code{x} in
+Celsius is a difference of temperature. Use \code{set_units(2, degC)}, not
+\code{2 * as_units("degC")}, to get a temperature. There is a warning if the
+other operand is a number, with or without units (\code{1}, \code{\%}).
+To scale the values of a temperature, convert it first to kelvin. Levels
+cannot be multiplied: add a gain in decibels, or convert them to the quantity
+that they measure.
+
+Any rational exponent is accepted, as long as it is a simple fraction.
 }
 \examples{
 a <- set_units(1:3, m/s)
@@ -46,4 +55,8 @@ a \%/\% set_units(2)
 set_units(1:5, m^2) \%/\% set_units(2, m)
 a \%\% a
 a \%\% set_units(2)
+# temperatures
+x <- set_units(20, degC)
+x + set_units(5, K)
+x - set_units(50, degF)
 }

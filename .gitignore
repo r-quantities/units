@@ -2,12 +2,6 @@
 .Rhistory
 .RData
 .Ruserdata
-# Autotools
-config.*
-Makevars
-autom4te.cache
-autoscan.log
-configure.scan
 # Compiled Object files
 *.slo
 *.lo
@@ -38,3 +32,7 @@ configure.scan
 .DS_Store
 inst/doc
 .positai
+# Clone of udu++, see tools/update-udupp.sh
+/tools/udupp/
+# Measurements of tools/benchmark.R
+/tools/benchmark.rds

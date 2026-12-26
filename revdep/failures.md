@@ -1,17 +1,16 @@
-# WISP.data (1.0.0)
+# gasanalyzer (0.4.3)
 
-* GitHub: <https://github.com/oggioniale/WISP.data>
-* Email: <mailto:alessandro.oggioni@cnr.it>
-* GitHub mirror: <https://github.com/cran/WISP.data>
+* Email: <mailto:thalecress+p@gmail.com>
+* GitHub mirror: <https://github.com/cran/gasanalyzer>
 
-Run `revdepcheck::revdep_details(, "WISP.data")` for more info
+Run `revdepcheck::revdep_details(, "gasanalyzer")` for more info
 
 ## Newly broken
 
-*   checking whether package ‘WISP.data’ can be installed ... ERROR
+*   checking whether package ‘gasanalyzer’ can be installed ... ERROR
      ```
      Installation failed.
-     See ‘/mnt/revdep/checks/WISP.data/new/WISP.data.Rcheck/00install.out’ for details.
+     See ‘/mnt/revdep/checks/gasanalyzer/new/gasanalyzer.Rcheck/00install.out’ for details.
      ```
 
 ## Installation
@@ -19,49 +18,48 @@ Run `revdepcheck::revdep_details(, "WISP.data")` for more info
 ### Devel
 
 ```
-* installing *source* package ‘WISP.data’ ...
-** this is package ‘WISP.data’ version ‘1.0.0’
-** package ‘WISP.data’ successfully unpacked and MD5 sums checked
+* installing *source* package ‘gasanalyzer’ ...
+** this is package ‘gasanalyzer’ version ‘0.4.3’
+** package ‘gasanalyzer’ successfully unpacked and MD5 sums checked
 ** using staged installation
 ** R
 ** inst
 ** byte-compile and prepare package for lazy loading
 ** help
 *** installing help indices
-*** copying figures
+** building package indices
 ...
 ** installing vignettes
 ** testing if installed package can be loaded from temporary location
-Error: package or namespace load failed for ‘WISP.data’:
- .onLoad failed in loadNamespace() for 'WISP.data', details:
+Error: package or namespace load failed for ‘gasanalyzer’:
+ .onLoad failed in loadNamespace() for 'gasanalyzer', details:
   call: NULL
-  error: name "Nephelometric Turbidity Unit" cannot be installed: udunits does not read it as this unit
+  error: '​' cannot name a unit: it must be a single word that does not start with a digit.
 Error: loading failed
 Execution halted
 ERROR: loading failed
-* removing ‘/mnt/revdep/checks/WISP.data/new/WISP.data.Rcheck/WISP.data’
+* removing ‘/mnt/revdep/checks/gasanalyzer/new/gasanalyzer.Rcheck/gasanalyzer’
 
 
 ```
 ### CRAN
 
 ```
-* installing *source* package ‘WISP.data’ ...
-** this is package ‘WISP.data’ version ‘1.0.0’
-** package ‘WISP.data’ successfully unpacked and MD5 sums checked
+* installing *source* package ‘gasanalyzer’ ...
+** this is package ‘gasanalyzer’ version ‘0.4.3’
+** package ‘gasanalyzer’ successfully unpacked and MD5 sums checked
 ** using staged installation
 ** R
 ** inst
 ** byte-compile and prepare package for lazy loading
 ** help
 *** installing help indices
-*** copying figures
 ** building package indices
 ** installing vignettes
 ** testing if installed package can be loaded from temporary location
 ** testing if installed package can be loaded from final location
 ** testing if installed package keeps a record of temporary installation path
-* DONE (WISP.data)
+* DONE (gasanalyzer)
 
 
 ```

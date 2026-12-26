@@ -5,8 +5,8 @@
 \title{set one or more units global options}
 \usage{
 units_options(..., sep, group, negative_power, parse, set_units_mode,
-  strict_tokenizer, auto_convert_names_to_symbols, simplify, allow_mixed,
-  unitless_symbol, define_bel)
+  strict_tokenizer, unit_style, simplify, allow_mixed, unitless_symbol,
+  auto_convert_names_to_symbols, define_bel)
 }
 \arguments{
 \item{...}{named options (character) for which the value is queried}
@@ -21,9 +21,9 @@ units_options(..., sep, group, negative_power, parse, set_units_mode,
 
 \item{set_units_mode}{character; either \code{"symbols"} or \code{"standard"}; see \link{set_units}; default is \code{"symbols"}}
 
-\item{strict_tokenizer}{logical, default \code{FALSE}; non-strict tokenization attaches constants to the following symbol.}
+\item{strict_tokenizer}{logical, default \code{FALSE}: a number that divides takes the next factor with it, so that \code{"ml/min/1.73m^2"} is \code{"ml/min/(1.73*m^2)"}. If \code{TRUE}, products and divisions are read strictly from left to right, and it is \code{"(ml/min/1.73)*m^2"}}
 
-\item{auto_convert_names_to_symbols}{logical, default \code{TRUE}: should names, such as \code{degree_C} be converted to their usual symbol?}
+\item{unit_style}{character; either \code{"symbols"} (default) or \code{"names"}: whether units are printed and plotted as \code{km/h} or as \code{kilometer/hour}, however they were written. Units without a name or without a symbol are always shown with what they have. It does not change the objects, nor the text of \code{as.character(units(x))} and \code{\link{deparse_unit}}}
 
 \item{simplify}{logical, default \code{NA}; simplify units in expressions?}
 
@@ -31,7 +31,9 @@ units_options(..., sep, group, negative_power, parse, set_units_mode,
 
 \item{unitless_symbol}{character; set the symbol to use for unitless (1) units}
 
-\item{define_bel}{logical; if \code{TRUE}, define the unit \code{B} (i.e., the \emph{bel}, widely used with the \emph{deci-} prefix as \code{dB}, \emph{decibel}) as an alias of \code{lg(re 1)}. \code{TRUE} by default, unless \code{B} is already defined in the existing XML database.}
+\item{auto_convert_names_to_symbols}{defunct: units are always kept with symbols; see \code{unit_style}}
+
+\item{define_bel}{defunct: \code{B} (\emph{bel}) is part of the units database}
 }
 \value{
 in case options are set, invisibly a named list with the option values that are being set; if an option is queried, the current option value.
@@ -50,4 +52,10 @@ old
 ## set back to defaults:
 units_options(sep = c("~", "~"), group = c("[", "]"), negative_power = FALSE, parse = TRUE)
 units_options("group")
+# names instead of symbols:
+x <- set_units(1, km/h)
+old <- units_options(unit_style = "names")
+x
+units_options(old)
+x
 }
