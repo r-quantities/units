@@ -95,6 +95,10 @@ slower.
 
 * Unknown units are reported with a suggestion.
 
+* Errors and warnings have classes, such as `units_error_not_convertible`, so
+  that they can be handled without looking at the message. All of them are in
+  ``?`units-conditions` ``; suggested by @billdenney in #461.
+
 * Conversions do not accumulate rounding errors in the factor, so that
   `set_units(3.6, km/h) == set_units(1, m/s)`, and they keep `dimnames` and
   other attributes.

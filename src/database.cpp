@@ -25,12 +25,12 @@ String first(const std::vector<std::string>& v) {
 // [[Rcpp::export(rng=false)]]
 void ud_load(std::string path, bool add) {
   if (add) {
-    value(units::system().try_load_file(path));
+    value(units::system().try_load_file(path), "", "definition");
   } else if (path.empty()) {
     units::system() = udu::System();
   } else {
     udu::System next = udu::System::empty();
-    value(next.try_load_file(path));
+    value(next.try_load_file(path), "", "definition");
     units::system() = std::move(next);
   }
 }
@@ -62,7 +62,8 @@ CharacterVector ud_install(CharacterVector symbol, CharacterVector name,
   d.override_existing = override;
   d.strict = units::options().strict;
   std::vector<std::string> redefined;
-  for (const auto& r : value(units::system().try_install(std::move(d))))
+  for (const auto& r : value(units::system().try_install(std::move(d)), "",
+                             "definition"))
     redefined.push_back("'" + r.identifier + "' (was " + describe(r.before) +
                         ")");
   return units::strings(redefined);
@@ -79,7 +80,7 @@ CharacterVector ud_remove(CharacterVector id) {
     else if (system.lookup(s).entry)
       foreign.push_back(s);
   }
-  value(system.try_remove(installed));
+  value(system.try_remove(installed), "", "definition");
   return units::strings(foreign);
 }
 

@@ -86,10 +86,10 @@ units_options = function(..., sep, group, negative_power, parse, set_units_mode,
 		ret$strict_tokenizer = .setopt(strict_tokenizer)
 	}
 	if (!missing(define_bel))
-		warning("option 'define_bel' is defunct and has no effect")
+		.warning("option 'define_bel' is defunct and has no effect")
 	if (!missing(auto_convert_names_to_symbols))
-		warning("option 'auto_convert_names_to_symbols' is defunct and has no effect: ",
-		        "see 'unit_style'")
+		.warning("option 'auto_convert_names_to_symbols' is defunct and has no effect: ",
+		         "see 'unit_style'")
 	if (!missing(unit_style)) {
 		stopifnot(is.character(unit_style), length(unit_style) == 1,
 		          unit_style %in% c("symbols", "names"))
@@ -110,7 +110,7 @@ units_options = function(..., sep, group, negative_power, parse, set_units_mode,
 	dots = list(...)
 	if (length(dots)) {
 		if (length(ret) > 0)
-			stop("either set, or get units_option, but don't try to do both in one function call")
+			.stop("either set, or get units_option, but don't try to do both in one function call")
 		if (is.list(dots[[1]]))
 			do.call(units_options, dots[[1]])
 		else

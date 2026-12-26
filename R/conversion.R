@@ -48,11 +48,11 @@
 
   if (inherits(value, "units")) {
 	if (any(is.na(value)))
-	  stop("a missing value for units is not allowed")
+	  .stop("a missing value for units is not allowed")
   if (isTRUE(.units.simplify()))
     x <- x * unclass(value)
 	else if (any(unclass(value) != 1.0))
-	  warning(paste("numeric value", unclass(value), "is ignored in unit assignment"))
+	  .warning(paste("numeric value", unclass(value), "is ignored in unit assignment"))
     value <- units(value)
   }
 
@@ -106,7 +106,7 @@
 #' @export
 `units<-.logical` <- function(x, value) {
   if (!all(is.na(x)))
-    stop("x must be numeric, non-NA logical not supported")
+    .stop("x must be numeric, non-NA logical not supported")
 
   # x <- as.numeric(x) ## see https://github.com/r-quantities/units/issues/413
   storage.mode(x) = "numeric"
@@ -170,7 +170,8 @@ as_difftime <- function(x) {
   else if (u == "d")
     as.difftime(x, units = "days")
   else
-    stop(paste("cannot convert unit", u, "to difftime object"))
+    .stop(paste("cannot convert unit", u, "to difftime object"),
+          type = "not_convertible")
 }
 
 # #' Convert units to hms
@@ -222,7 +223,7 @@ set_units.numeric <- function(x, value, ..., mode = units_options("set_units_mod
   else if (mode == "symbols") {
     value <- substitute(value)
     if(is.numeric(value) && !identical(value, 1) && !identical(value, 1L))
-      stop("The only valid number defining a unit is '1', signifying a unitless unit")
+      .stop("The only valid number defining a unit is '1', signifying a unitless unit")
     if (is.name(value) || is.call(value))
       value <- .expression_text(value)
   }

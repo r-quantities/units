@@ -22,10 +22,10 @@
 # A wrong path in the environment must not prevent the package from loading
 .load_default_database <- function() {
   tryCatch(load_units_db(), error = function(e) {
-    warning(conditionMessage(e), "\nUsing the built-in units database ",
-            "instead; check the environment variable ",
-            if (nzchar(Sys.getenv("UNITS_DB_PATH"))) "UNITS_DB_PATH"
-            else "UDUNITS2_XML_PATH", call. = FALSE)
+    .warning(conditionMessage(e), "\nUsing the built-in units database ",
+             "instead; check the environment variable ",
+             if (nzchar(Sys.getenv("UNITS_DB_PATH"))) "UNITS_DB_PATH"
+             else "UDUNITS2_XML_PATH", call. = FALSE)
     load_units_db("")
   })
 }
@@ -117,7 +117,7 @@
 load_units_db <- function(path = .default_database(), add = FALSE) {
   stopifnot(is.logical(add), length(add) == 1, !is.na(add))
   if (add && (missing(path) || !nzchar(path)))
-    stop("a path is needed to add units")
+    .stop("a path is needed to add units", type = "definition")
   # for the message, in case the working directory changes
   if (nzchar(path)) path <- normalizePath(path, mustWork = FALSE)
   ud_load(path, add)

@@ -6,7 +6,8 @@
 Summary.units = function(..., na.rm = FALSE) {
   OK <- switch(.Generic, "sum" = , "min" = , "max" = , "range" = TRUE, FALSE)
   if (! OK)
-    stop(paste("Summary operation", .Generic, "not allowed"))
+    .stop(paste("Summary operation", .Generic, "not allowed"),
+          type = "not_meaningful")
 
   args <- list(...)
   if (length(args) > 1) {

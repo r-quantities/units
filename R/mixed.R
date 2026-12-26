@@ -62,9 +62,9 @@ mixed_units.numeric <- function(x, values, ...) {
   if (inherits(value, "symbolic_units") || inherits(value, "mixed_symbolic_units"))
     value <- .text(value)
   if (!is.character(value))
-    stop("use character string to denote target unit")
+    .stop("use character string to denote target unit")
   if (!length(value))
-    stop("no target units")
+    .stop("no target units")
   out <- ud_mixed_convert(x, value)
   names(out) <- names(x)
   out
@@ -289,9 +289,10 @@ as.data.frame.mixed_units <- function(x, row.names = NULL, optional = FALSE, ...
     if (!classed(e2)) .check_number(e2)
   } else if (op %in% c("+", "-", "==", "!=", "<", ">", "<=", ">=")) {
     if (!classed(e1) || !classed(e2))
-      stop("both operands of the expression should be \"units\" objects")
+      .stop("both operands of the expression should be \"units\" objects",
+            type = "missing_units")
   } else {
-    stop(paste("operation", op, "not supported"))
+    .stop(paste("operation", op, "not supported"), type = "not_meaningful")
   }
   out <- ud_mixed_ops(e1, e2, op, !isFALSE(.units.simplify()))
   if (!is.null(attr(out, "point"))) {
@@ -306,8 +307,8 @@ as.data.frame.mixed_units <- function(x, row.names = NULL, optional = FALSE, ...
 
 # The numbers alone have no meaning, because their units differ.
 .mixed_error <- function(what)
-  stop("'", what, "' is not available for mixed units: convert them first to a ",
-       "single unit with as_units()", call. = FALSE)
+  .stop("'", what, "' is not available for mixed units: convert them first to a ",
+        "single unit with as_units()", type = "not_meaningful", call. = FALSE)
 
 #' @export
 Math.mixed_units <- function(x, ...) .mixed_error(.Generic)

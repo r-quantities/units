@@ -20,8 +20,8 @@ ud_are_convertible <- function(from, to, ...) {
   if (length(dots <- list(...))) {
     if (exists("x", dots)) from <- dots$x
     if (exists("y", dots)) to   <- dots$y
-    warning("variables `x` and `y` were unfortunate names, and are deprecated",
-            "; please use `from` and `to` instead")
+    .warning("variables `x` and `y` were unfortunate names, and are deprecated",
+             "; please use `from` and `to` instead")
   }
   ud_convertible_text(.text(from), .text(to))
 }
@@ -51,7 +51,7 @@ ud_convert <- function(x, from, to) {
   to <- .text(to)
   n <- c(length(x), length(from), length(to))
   if (all(n > 0) && any(max(n) %% n != 0))
-    warning("longer argument not a multiple of length of shorter")
+    .warning("longer argument not a multiple of length of shorter")
   out <- ud_convert_text(as.numeric(x), from, to)
   if (!is.null(names(x)) && length(x) == length(out))
     names(out) <- names(x)

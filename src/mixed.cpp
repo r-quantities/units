@@ -27,7 +27,8 @@ struct Operand {
 
 R_xlen_t common_size(R_xlen_t a, R_xlen_t b) {
   if (a && b && std::max(a, b) % std::min(a, b))
-    warning("longer object length is not a multiple of shorter object length");
+    units::warn(
+        "longer object length is not a multiple of shorter object length");
   return a == 0 || b == 0 ? 0 : std::max(a, b);
 }
 
@@ -49,7 +50,7 @@ Operand operand(const NumericVector& x, R_xlen_t n) {
   const RObject units = x.attr("units"), id = x.attr("index");
   if (!is<CharacterVector>(units) || !is<IntegerVector>(id) ||
       as<IntegerVector>(id).size() != x.size())
-    stop("this object with mixed units is not valid");
+    units::raise("this object with mixed units is not valid");
   return {recycled(x, n), recycled(as<IntegerVector>(id), n),
           units_from(as<CharacterVector>(units))};
 }
@@ -116,7 +117,7 @@ NumericVector ud_mixed(NumericVector x, CharacterVector units) {
 NumericVector ud_mixed_make(NumericVector x, IntegerVector id,
                             CharacterVector units) {
   if (x.size() != id.size())
-    stop("the values and the units have different sizes");
+    units::raise("the values and the units have different sizes");
   return mixed(rep_len(x, x.size()), clone(id), units_from(units));
 }
 
@@ -167,7 +168,8 @@ RObject ud_mixed_ops(NumericVector e1, NumericVector e2, std::string op,
 NumericVector ud_mixed_convert(NumericVector x, CharacterVector units) {
   const R_xlen_t n = x.size();
   if (n && (units.size() == 0 || n % units.size()))
-    stop("%i units cannot be given to %i values", units.size(), n);
+    units::raise(tfm::format("%i units cannot be given to %i values",
+                             units.size(), n));
   Operand from = operand(x, n), to = typed(units, n);
   NumericVector out(n);
   value(try_convert(from.view(), to.view(), span(out)));

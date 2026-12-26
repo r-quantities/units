@@ -69,7 +69,8 @@ Ops.units <- function(e1, e2) {
     "+" = , "-" = ,
     "==" = , "!=" = , "<" = , ">" = , "<=" = , ">=" = {
       if (!all(has_units))
-        stop("both operands of the expression should be \"units\" objects")
+        .stop("both operands of the expression should be \"units\" objects",
+              type = "missing_units")
       op <- ud_ops(e1, e2, .Generic, simplify)
       e1 <- op[[1L]]
       e2 <- op[[2L]]
@@ -91,7 +92,8 @@ Ops.units <- function(e1, e2) {
         # exp(log(x)), 10^log10(x)
         base <- unique(as.numeric(e1))
         if (has_units[1L] && !.is_unitless(e1) || length(base) != 1L)
-          stop("power operation only allowed with a number as base")
+          .stop("power operation only allowed with a number as base",
+                type = "not_meaningful")
         op <- ud_exp(units(e2), base)
         out <- .as.units(NextMethod(), op$unit)
         return(if (op$factor == 1) out else out * op$factor)
@@ -109,7 +111,7 @@ Ops.units <- function(e1, e2) {
                     rep_len(match(e2, exponents), max(length(e1), length(e2))),
                     as.character(u))
     },
-    stop(paste("operation", .Generic, "not allowed"))
+    .stop(paste("operation", .Generic, "not allowed"), type = "not_meaningful")
   )
 }
 
@@ -124,15 +126,15 @@ Ops.mixed_units <- Ops.units
 .warn_difference <- function(from, to) {
   if (is.null(from))
     return(invisible())
-  warning("the result of multiplying or dividing '", as.character(from),
-          "' is in '", as.character(to), "', a difference without the zero of ",
-          "the scale; to give units to numbers, use set_units(x, \"",
-          .text(from), "\")", call. = FALSE)
+  .warning("the result of multiplying or dividing '", as.character(from),
+           "' is in '", as.character(to), "', a difference without the zero of ",
+           "the scale; to give units to numbers, use set_units(x, \"",
+           .text(from), "\")", type = "difference", call. = FALSE)
 }
 
 .check_number <- function(x) {
   if (is.logical(x) && !all(is.na(x)))
-    stop("x must be numeric, non-NA logical not supported")
+    .stop("x must be numeric, non-NA logical not supported")
 }
 
 #' S3 matrixOps Group Generic Functions for units objects
@@ -157,7 +159,7 @@ matrixOps.units <- function(x, y) {
   mul <- .Generic %in% c("%*%") # multiplication-only
 
   if (! any(mul))
-    stop(paste("operation", .Generic, "not allowed"))
+    .stop(paste("operation", .Generic, "not allowed"), type = "not_meaningful")
 
   op <- ud_ops(x, y, "*", !isFALSE(.units.simplify()))
   .warn_difference(attr(op, "point"), op[[3L]])

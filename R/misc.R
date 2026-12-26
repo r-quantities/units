@@ -41,7 +41,8 @@ c.units <- function(..., recursive = FALSE, allow_mixed = units_options("allow_m
   if (allow_mixed || any(vapply(args, inherits, TRUE, "mixed_units")))
     return(do.call(c, lapply(args, mixed_units)))
 
-  stop("units are not convertible, and cannot be mixed; try setting units_options(allow_mixed = TRUE)?")
+  .stop("units are not convertible, and cannot be mixed; try setting units_options(allow_mixed = TRUE)?",
+        type = "not_convertible")
 }
 
 #' @export
