@@ -146,6 +146,9 @@ as.list.units <- function(x, ...)
 
 #' convert units object into difftime object
 #'
+#' Units of time without an equivalent in \code{difftime} objects, such as
+#' \code{ms}, are converted to seconds.
+#'
 #' @param x object of class \code{units}
 #'
 #' @export
@@ -160,18 +163,13 @@ as.list.units <- function(x, ...)
 #' dt
 as_difftime <- function(x) {
   stopifnot(inherits(x, "units"))
-  u <- as.character(units(x))
-  if (u == "s")
-    as.difftime(x, units = "secs")
-  else if (u == "min")
-    as.difftime(x, units = "mins")
-  else if (u == "h")
-    as.difftime(x, units = "hours")
-  else if (u == "d")
-    as.difftime(x, units = "days")
-  else
-    .stop(paste("cannot convert unit", u, "to difftime object"),
-          type = "not_convertible")
+  units <- switch(as.character(units(x)), s = "secs", min = "mins", h = "hours",
+                  d = "days", week = "weeks")
+  if (is.null(units)) {
+    x <- set_units(x, "s", mode = "standard")
+    units <- "secs"
+  }
+  as.difftime(x, units = units)
 }
 
 # #' Convert units to hms

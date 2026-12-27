@@ -93,6 +93,9 @@ slower.
   `ly`, `P`, `dyn`, `G` and `Mx`, and the prefixes `quetta`, `ronna`, `ronto`
   and `quecto`.
 
+* `as_difftime()` accepts any unit of time: weeks are kept, and those that
+  `difftime` objects do not have, such as `ms`, are converted to seconds.
+
 * Unknown units are reported with a suggestion.
 
 * Errors and warnings have classes, such as `units_error_not_convertible`, so

@@ -51,7 +51,9 @@ vec_ptype2.units.units = function(x, y, ..., x_arg = "", y_arg = "") {
   y_units = units(y)
 
   if (!ud_are_convertible(x_units, y_units))
-    vctrs::stop_incompatible_type(x, y, x_arg = x_arg, y_arg = y_arg)
+    vctrs::stop_incompatible_type(
+      x, y, x_arg = x_arg, y_arg = y_arg,
+      class = .condition_class("units_error", "not_convertible"))
 
   x_bare = drop_units(x)
   y_bare = drop_units(y)
@@ -66,7 +68,9 @@ vec_cast.units.units = function(x, to, ..., x_arg = "", to_arg = "") {
   to_units = units(to)
 
   if (!ud_are_convertible(x_units, to_units))
-    vctrs::stop_incompatible_cast(x, to, x_arg = x_arg, to_arg = to_arg)
+    vctrs::stop_incompatible_cast(
+      x, to, x_arg = x_arg, to_arg = to_arg,
+      class = .condition_class("units_error", "not_convertible"))
 
   # Convert to target units before converting base type. Unit
   # conversion might change the type and so must happen first.

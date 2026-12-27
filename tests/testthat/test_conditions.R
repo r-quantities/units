@@ -38,6 +38,16 @@ test_that("errors of conversion have a class", {
   expect_unit_error(set_units(mixed, c("s", "m")), "not_convertible")
 })
 
+test_that("errors of vctrs have our classes too", {
+  skip_if_not_installed("vctrs", "0.3.1")
+
+  for (class in c("units_error_not_convertible", "units_error",
+                  "vctrs_error_incompatible_type")) {
+    expect_error(vctrs::vec_c(m, s), class = class)
+    expect_error(vctrs::vec_cast(m, s), class = class)
+  }
+})
+
 test_that("errors of operations have a class", {
   expect_unit_error(m + 1, "missing_units")
   expect_unit_error(1 < m, "missing_units")
