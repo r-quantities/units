@@ -14,7 +14,7 @@ std::string legacy_text(const List& unit) {
   const char* fields[] = {"numerator", "denominator"};
   for (int i = 0; i < 2; ++i) {
     if (!unit.containsElementNamed(fields[i]))
-      stop("not a unit");
+      raise("not a unit");
     parts[i] = text_of(as<CharacterVector>(unit[fields[i]]));
   }
   // A lone logarithm or offset is not a factor.
@@ -25,6 +25,38 @@ std::string legacy_text(const List& unit) {
     for (const std::string& s : parts[i])
       out += (i ? "/(" : "*(") + s + ")";
   return out;
+}
+
+/// For programs, errors have less detail in R than in the library.
+std::string type_of(udu::Errc code, bool reading) {
+  switch (code) {
+    case udu::Errc::unknown_identifier:
+      return "unknown_unit";
+    case udu::Errc::syntax:
+    case udu::Errc::invalid_utf8:
+    case udu::Errc::invalid_date:
+      return "parse";
+    case udu::Errc::not_convertible:
+    case udu::Errc::reciprocal_only:
+      return "not_convertible";
+    case udu::Errc::offset_in_operation:
+    case udu::Errc::level_in_operation:
+    case udu::Errc::wrong_base:
+      return reading ? "parse" : "not_meaningful";
+    case udu::Errc::already_defined:
+    case udu::Errc::circular_definition:
+    case udu::Errc::invalid_database:
+    case udu::Errc::not_installed:
+      return "definition";
+    default:
+      return reading ? "parse" : "";
+  }
+}
+
+CharacterVector classes(const std::string& name, const std::string& type) {
+  if (type.empty())
+    return CharacterVector::create(name);
+  return CharacterVector::create(name + "_" + type, name);
 }
 
 }  // namespace
@@ -42,7 +74,24 @@ udu::ParseOptions& options() {
 
 // ---- Errors ----
 
-void fail(const udu::Error& e, const std::string& text) {
+void raise(const std::string& message, const std::string& type) {
+  // Rcpp::stop() cannot set the class
+  const Function condition("errorCondition", R_BaseNamespace);
+  const Function signal("stop", R_BaseNamespace);
+  signal(condition(strings({message}),
+                   _["class"] = classes("units_error", type)));
+  stop("%s", message);  // never reached
+}
+
+void warn(const std::string& message) {
+  const Function condition("warningCondition", R_BaseNamespace);
+  const Function signal("warning", R_BaseNamespace);
+  signal(condition(strings({message}),
+                   _["class"] = classes("units_warning", "")));
+}
+
+void fail(const udu::Error& e, const std::string& text,
+          const std::string& type) {
   std::string message = e.message;
   if (!text.empty() && e.code != udu::Errc::unknown_identifier)
     message = "cannot read '" + text + "' as a unit: " + message;
@@ -59,7 +108,7 @@ void fail(const udu::Error& e, const std::string& text) {
     message +=
         "\nTo scale a level, add a gain in decibels, or convert it "
         "first to the quantity that it measures.";
-  stop("%s", message);
+  raise(message, type.empty() ? type_of(e.code, !text.empty()) : type);
 }
 
 // ---- Objects ----
@@ -85,7 +134,7 @@ CharacterVector strings(const std::vector<std::string>& x) {
 
 Unit read(const String& s) {
   if (s.get_sexp() == NA_STRING)
-    stop("a missing value for units is not allowed");
+    raise("a missing value for units is not allowed");
   const std::string text = text_of(s);
   return value(system().try_parse(text, options()), text);
 }
@@ -123,7 +172,7 @@ Unit unit_of(const RObject& x) {
   if (is_string(x))
     return read(as<CharacterVector>(x)[0]);
   if (!is<List>(x))
-    stop("not a unit");
+    raise("not a unit");
   const std::string text = legacy_text(as<List>(x));
   return value(system().try_parse(text), text);
 }

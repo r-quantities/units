@@ -10,7 +10,8 @@ as_difftime(x)
 \item{x}{object of class \code{units}}
 }
 \description{
-convert units object into difftime object
+Units of time without an equivalent in \code{difftime} objects, such as
+\code{ms}, are converted to seconds.
 }
 \examples{
 

@@ -48,11 +48,11 @@
 
   if (inherits(value, "units")) {
 	if (any(is.na(value)))
-	  stop("a missing value for units is not allowed")
+	  .stop("a missing value for units is not allowed")
   if (isTRUE(.units.simplify()))
     x <- x * unclass(value)
 	else if (any(unclass(value) != 1.0))
-	  warning(paste("numeric value", unclass(value), "is ignored in unit assignment"))
+	  .warning(paste("numeric value", unclass(value), "is ignored in unit assignment"))
     value <- units(value)
   }
 
@@ -106,7 +106,7 @@
 #' @export
 `units<-.logical` <- function(x, value) {
   if (!all(is.na(x)))
-    stop("x must be numeric, non-NA logical not supported")
+    .stop("x must be numeric, non-NA logical not supported")
 
   # x <- as.numeric(x) ## see https://github.com/r-quantities/units/issues/413
   storage.mode(x) = "numeric"
@@ -146,6 +146,9 @@ as.list.units <- function(x, ...)
 
 #' convert units object into difftime object
 #'
+#' Units of time without an equivalent in \code{difftime} objects, such as
+#' \code{ms}, are converted to seconds.
+#'
 #' @param x object of class \code{units}
 #'
 #' @export
@@ -160,17 +163,13 @@ as.list.units <- function(x, ...)
 #' dt
 as_difftime <- function(x) {
   stopifnot(inherits(x, "units"))
-  u <- as.character(units(x))
-  if (u == "s")
-    as.difftime(x, units = "secs")
-  else if (u == "min")
-    as.difftime(x, units = "mins")
-  else if (u == "h")
-    as.difftime(x, units = "hours")
-  else if (u == "d")
-    as.difftime(x, units = "days")
-  else
-    stop(paste("cannot convert unit", u, "to difftime object"))
+  units <- switch(as.character(units(x)), s = "secs", min = "mins", h = "hours",
+                  d = "days", week = "weeks")
+  if (is.null(units)) {
+    x <- set_units(x, "s", mode = "standard")
+    units <- "secs"
+  }
+  as.difftime(x, units = units)
 }
 
 # #' Convert units to hms
@@ -222,7 +221,7 @@ set_units.numeric <- function(x, value, ..., mode = units_options("set_units_mod
   else if (mode == "symbols") {
     value <- substitute(value)
     if(is.numeric(value) && !identical(value, 1) && !identical(value, 1L))
-      stop("The only valid number defining a unit is '1', signifying a unitless unit")
+      .stop("The only valid number defining a unit is '1', signifying a unitless unit")
     if (is.name(value) || is.call(value))
       value <- .expression_text(value)
   }

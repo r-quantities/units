@@ -90,6 +90,15 @@ test_that("we can convert units objects to difftime objects", {
   y <- as_difftime(x)
 
   expect_equal(d, y)
+
+  time <- function(unit) as_difftime(set_units(2, unit, mode = "standard"))
+  expect_equal(time("min"), as.difftime(2, units = "mins"))
+  expect_equal(time("h"), as.difftime(2, units = "hours"))
+  expect_equal(time("d"), as.difftime(2, units = "days"))
+  expect_equal(time("week"), as.difftime(2, units = "weeks"))
+  expect_equal(time("ms"), as.difftime(0.002, units = "secs"))
+  expect_equal(time("fortnight"), as.difftime(28 * 86400, units = "secs"))
+  expect_error(time("m"), "cannot convert")
 })
 
 #test_that("we can convert units objects to and from hms objects", {

@@ -11,12 +11,14 @@
 #' @export
 Ops.symbolic_units <- function(e1, e2) {
   if (nargs() == 1)
-    stop(paste("unary", .Generic, "not defined for \"units\" objects"))
+    .stop(paste("unary", .Generic, "not defined for \"units\" objects"),
+          type = "not_meaningful")
   switch(
     .Generic,
     "==" = .text(e1) == .text(e2),
     "!=" = .text(e1) != .text(e2),
-    stop(paste("operation", .Generic, "not allowed for symbolic operators"))
+    .stop(paste("operation", .Generic, "not allowed for symbolic operators"),
+          type = "not_meaningful")
   )
 }
 
@@ -74,7 +76,7 @@ print.symbolic_units <- function(x, ...) {
 `[[<-.symbolic_units` <- function(x, i, value) {
   parts <- .parts(x)
   if (!i %in% c(names(parts), seq_along(parts)))
-    stop("only the numerator and the denominator of a unit can be changed")
+    .stop("only the numerator and the denominator of a unit can be changed")
   parts[[i]] <- as.character(value)
   .from_parts(parts)
 }
@@ -85,7 +87,7 @@ print.symbolic_units <- function(x, ...) {
   fields <- names(parts)
   parts[i] <- if (is.null(value)) list(NULL) else value
   if (!identical(names(parts), fields))
-    stop("only the numerator and the denominator of a unit can be changed")
+    .stop("only the numerator and the denominator of a unit can be changed")
   .from_parts(lapply(parts, as.character))
 }
 

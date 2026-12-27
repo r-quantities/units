@@ -18,8 +18,16 @@ udu::System& system();
 /// How texts are read. Those of the objects mean the same in any case.
 udu::ParseOptions& options();
 
-/// Raises an R error.
-[[noreturn]] void fail(const udu::Error&, const std::string& text = "");
+/// Raises an R error with class "units_error". `type` is the last part of a
+/// more specific class, if any: see ?`units-conditions`.
+[[noreturn]] void raise(const std::string& message,
+                        const std::string& type = "");
+/// The same for a warning, with class "units_warning".
+void warn(const std::string& message);
+/// Raises an R error from one of the library. `text` is the one that was being
+/// read, if any. The type is given by the error by default.
+[[noreturn]] void fail(const udu::Error&, const std::string& text = "",
+                       const std::string& type = "");
 
 /// Text in UTF-8, from R and to R.
 std::string text_of(Rcpp::String);
@@ -65,9 +73,10 @@ udu::Unit scaled_point(udu::Unit, udu::Unit);
 udu::Operation operation(const std::string& op);
 
 template <class T>
-T value(udu::Result<T> r, const std::string& text = "") {
+T value(udu::Result<T> r, const std::string& text = "",
+        const std::string& type = "") {
   if (!r)
-    fail(r.error(), text);
+    fail(r.error(), text, type);
   return std::move(r).value();
 }
 

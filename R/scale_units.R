@@ -111,7 +111,7 @@ scale_linewidth_units <- function(..., unit = NULL) {
 
 make_scale_units <- function(parent, unit) {
   if (!requireNamespace("ggplot2", quietly=TRUE))
-    stop("package 'ggplot2' is required for this functionality", call.=FALSE)
+    .stop("package 'ggplot2' is required for this functionality", call.=FALSE)
 
   ggplot2::ggproto(
     paste0(class(parent)[1], "Units"),
@@ -172,7 +172,7 @@ set_sec_axis <- function(sec.axis, scale) {
     if (inherits(sec.axis, "formula"))
       sec.axis <- ggplot2::sec_axis(sec.axis)
     if (!inherits(sec.axis, "AxisSecondary"))
-      stop("Secondary axes must be specified using \"sec_axis()\"", call.=FALSE)
+      .stop("Secondary axes must be specified using \"sec_axis()\"", call.=FALSE)
     sec.axis$units <- scale$units
     scale$secondary.axis <- sec.axis
   }
@@ -182,8 +182,8 @@ set_sec_axis <- function(sec.axis, scale) {
 # registered in .onLoad()
 scale_type.units <- function(x) {
   if (!"units" %in% .packages())
-    stop("Variable of class 'units' found, but 'units' package is not attached.\n",
-         "  Please, attach it using 'library(units)' to properly show scales with units.")
+    .stop("Variable of class 'units' found, but 'units' package is not attached.\n",
+          "  Please, attach it using 'library(units)' to properly show scales with units.")
   c("units", "continuous")
 }
 
@@ -192,7 +192,7 @@ utils::globalVariables("caller_env")
 # registered in .onLoad()
 limits.units <- function(lims, var, call = caller_env())  {
   if (length(lims) != 2)
-    stop("`", var, "` must be a two-element vector", call.=FALSE)
+    .stop("`", var, "` must be a two-element vector", call.=FALSE)
 
   trans <- if (!any(is.na(lims)) && lims[1] > lims[2])
     "reverse" else "identity"

@@ -90,7 +90,8 @@ Math.units = function(x, ...) {
   )
 
   if (is.null(u)) {
-    warning(paste("Operation", .Generic, "not meaningful for units"))
+    .warning(paste("Operation", .Generic, "not meaningful for units"),
+             type = "units_dropped")
     x <- drop_units(x)
     return(NextMethod())
   }
@@ -100,8 +101,8 @@ Math.units = function(x, ...) {
 # 20 degC + 20 degC has no meaning, and neither has 20 dBm + 20 dBm
 .check_sum <- function(u, what) {
   if (ud_is_point(u))
-    stop("the ", what, " of values in ", as.character(u), ", which has its ",
-         "own zero, has no meaning", call. = FALSE)
+    .stop("the ", what, " of values in ", as.character(u), ", which has its ",
+          "own zero, has no meaning", type = "not_meaningful", call. = FALSE)
 }
 
 #' @export

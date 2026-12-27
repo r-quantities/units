@@ -116,14 +116,15 @@ install_unit <- function(symbol=character(0), def=character(0), name=character(0
 .check_ids <- function(symbol, name) {
   stopifnot(is.character(symbol), is.character(name))
   if (!length(symbol) && !length(name))
-    stop("at least one symbol or name must be specified")
+    .stop("at least one symbol or name must be specified", type = "definition")
   if (!all(validEnc(c(symbol, name))))
-    stop("symbols and names must be valid strings in the current locale")
+    .stop("symbols and names must be valid strings in the current locale",
+          type = "definition")
   for (what in c("symbol", "name")) {
     if (anyNA(get(what)))
-      stop("a ", what, " cannot be NA")
+      .stop("a ", what, " cannot be NA", type = "definition")
     if (!all(nzchar(trimws(get(what)))))
-      stop("a ", what, " cannot be empty")
+      .stop("a ", what, " cannot be empty", type = "definition")
   }
 }
 
@@ -134,9 +135,9 @@ remove_unit <- function(symbol=character(0), name=character(0)) {
 
   foreign <- ud_remove(unique(c(symbol, name)))
   if (length(foreign))
-    warning("not installed by install_unit(), left unchanged: ",
-            paste0("'", foreign, "'", collapse = ", "),
-            "; use install_unit(..., override = TRUE) to redefine them",
-            call. = FALSE)
+    .warning("not installed by install_unit(), left unchanged: ",
+             paste0("'", foreign, "'", collapse = ", "),
+             "; use install_unit(..., override = TRUE) to redefine them",
+             call. = FALSE)
   invisible(NULL)
 }

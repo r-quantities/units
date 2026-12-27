@@ -149,7 +149,7 @@ as_units.default <- function(x, value = unitless, ...) {
 #' @export
 as_units.units <- function(x, value, ...) {
   if(!missing(value) && !identical(units(value), units(x)))
-    warning("Use set_units() to perform unit conversion. Return unit unmodified")
+    .warning("Use set_units() to perform unit conversion. Return unit unmodified")
   x
 }
 
@@ -157,7 +157,7 @@ as_units.units <- function(x, value, ...) {
 #' @export
 as_units.symbolic_units <- function(x, value, ...) {
   if(!missing(value))
-    warning("supplied value ignored")
+    .warning("supplied value ignored")
   .as.units(1, ud_unit(x))
 }
 
@@ -180,7 +180,7 @@ as_units.difftime <- function(x, value, ...) {
     u <- "days"
   }
   symbol <- switch(u, secs = "s", mins = "min", hours = "h", days = "d",
-                   stop(paste("unknown time units", u, "in difftime object")))
+                   .stop(paste("unknown time units", u, "in difftime object")))
   units(x) <- symbol
 
   if (!missing(value)) # convert optionally:
@@ -237,7 +237,7 @@ as_units.character <- function(x, ...,
   stopifnot(is.character(x), length(x) == 1)
 
   if (is.na(x))
-    stop("a missing value for units is not allowed")
+    .stop("a missing value for units is not allowed")
   # The text is kept as it is, and read when it is needed
   if (!isTRUE(check_is_valid) && !ud_is_parseable(x))
     return(.as.units(1, structure(enc2utf8(x), class = "symbolic_units")))

@@ -42,7 +42,7 @@ keep_units <- function(FUN, x, ..., unit=units(x)) {
   if (inherits(try(unit, silent = TRUE), "symbolic_units")) {
     set_units(do.call(FUN, list(x, ...)), unit, mode = "standard")
   } else {
-    warning("wrong `unit` specification.")
+    .warning("wrong `unit` specification.", type = "units_dropped")
     do.call(FUN, list(x, ...))
   }
 }
