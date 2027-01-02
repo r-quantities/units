@@ -176,15 +176,15 @@ Ops.units <- function(e1, e2) {
         return(.as.mixed_units(mapply("^", e1, e2, SIMPLIFY=FALSE)))
     }
 
-    # we repeat each unit the number of times given by e2. They are already
-    # sorted so they will remain sorted. We need to flip numerator and denominator
+    # we repeat each unit the number of times given by e2, in the order in which
+    # they appear. We need to flip numerator and denominator
     # when the power is negative and we have a special case when it is zero where
     # units should be removed.
     if (e2 == 0) {
       u <- unitless
     } else {
-      tbl_den <- tabulate(factor(units(e1)$denominator))
-      tbl_num <- tabulate(factor(units(e1)$numerator))
+      tbl_den <- tabulate(factor(units(e1)$denominator, unique(units(e1)$denominator)))
+      tbl_num <- tabulate(factor(units(e1)$numerator, unique(units(e1)$numerator)))
       if (any((tbl_den*e2) %% 1 != 0) || any((tbl_num*e2) %% 1 != 0))
         stop("powers not divisible") # work on wording
       u <- if (e2 > 0) .symbolic_units(
