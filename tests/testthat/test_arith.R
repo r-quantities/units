@@ -170,6 +170,14 @@ test_that("we can compute powers if the result is an integer", {
   expect_error(set_units(1:10, m^3) ^ -1.5, "powers not divisible")
 })
 
+test_that("powers do not depend on the order of the units", {
+  x <- set_units(2, W/(m^2*K))
+  y <- set_units(2, m^3*bar)
+  expect_equal(x^2, set_units(4, W^2/(m^4*K^2)))
+  expect_equal(x^-1, set_units(0.5, m^2*K/W))
+  expect_equal(y^2, set_units(4, m^6*bar^2))
+})
+
 test_that("we can undo logatithms", {
   x <- set_units(1:5, cm^2)
   y <- set_units(1e6*x, dam^2)
